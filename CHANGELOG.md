@@ -1,0 +1,41 @@
+# Changelog
+
+## v5.1.0 (2026-12-23)
+
+- **扩展脱敏语料库至 37 份样本（新增“数媒创赛”双件套骨架）**：在 `references/empirical-lessons-and-patterns.md` 增补第 6 类骨架（作品申报书 + 设计说明书双件套）及缺陷 #11—#14（累计 PNG 媒体膨胀、全篇 `Normal` 假标题、重复长段与零起始编号、空白 `1×1` 占位框）；在 `references/competition-guides.md` 增补 5.1 数媒创赛适配参考；在 `references/visual-design-system.md` 增补色盲友好双编码原则。
+- **强化版式审计 (`scripts/audit_docx_layout.py` v5.1)**：新增 `total_media_mb` / `png_over_0_8mb` 累计膨胀告警、`word_heading_style_count == 0` 无书签/无自动目录告警、`.0` 零起始二级编号告警、过滤代码行的重复长段检测，并修复 `<w:tab/>` 丢失导致漏检 Word 手工目录页码的缺陷。
+
+## v5.0.0 (2026-12-23)
+
+- **去 AI 模板味视觉设计规范 (`references/visual-design-system.md`)**：确立 60-30-10 中性纸墨配色与“视内容选图或打表”决策树，告别满屏单色实心绿/蓝表头与重复底色框。
+- **扩展 8 类多色语义图表 (`scripts/generate_diagrams.py` v5.0)**：全面转向白底中性 + 语义多色（海蓝/靛灰/松绿/琥珀/砖红），新增 **`horizontal_bar_notes`**（痛点排行条形+响应注解图）、**`quadrant_matrix`**（2×2 竞争定位四象限气泡图）、**`risk_heatmap`**（3×3 风险概率—影响热力矩阵）。
+- **升级编辑杂志风排版引擎 (`scripts/build_docx.py` v5.0)**：白底奢简封面、三线极简目录、淡灰大号章头、细竖线白底引语、无底色 KPI 数字条、语义 `numbered_list`，以及 **5 种独立表格风格**（`three_line` / `editorial_minimal` / `financial_ledger` 双底线负数砖红 / `matrix_badge` / `accent_header`）。
+- **新增表格单调性审计 (`scripts/audit_docx_layout.py` v5.0)**：自动检测并告警同一文档过多数据表共用同一实心表头底色。
+
+## v4.0.0 (2026-12-23)
+
+- **新增视觉流程图与图表引擎 (`scripts/generate_diagrams.py`)**：原生支持 5 类 300-DPI 中文专业图表并自动继承文档主题配色（`eco_teal` / `academic_blue` / `innovation_red`）：`process_flow`（阶段工作流+产出胶囊）、`architecture_layers`（分层架构+实时反馈弧）、`ecosystem_cycle`（多方协同价值/数据流图）、`roadmap_gantt`（季度甘特与里程碑图）、`bar_line_chart`（分组/堆叠柱线统计图）。
+- **升级视觉排版引擎 (`scripts/build_docx.py` v4.0)**：新增高级双段式章头 `chapter_header`、并排卡片网格 `card_grid`、居中定位横幅 `pull_quote` 与内联图表块 `diagram`；修复 `prepare_image_stream()` 返回 `str` 路径兼容 `python-docx`。
+- **正稿纯净表达防线 (`scripts/validate_application.py` + `references/writing-and-fact-checking.md`)**：新增 AI 自指/免责性描述检测，提醒移除正稿中“本文件由 AI 生成 / 仅供参考 / 演示设定”等元表述，将核验与待补追踪统一归入内部清单。
+- **修复编号审计误报 (`scripts/audit_docx_layout.py`)**：收敛 `SEC_NUM_RE` 避免纯财务小数（如 `18.00`、`105.00`）误报为跳过标题编号，并仅对 `>=3行且>=3列` 的数据表检查 `tblHeader`。
+
+## v3.0.0 (2026-12-23)
+
+- **新增政策符合性与配套材料模块 (`references/policy-compliance-and-forms.md`)**：覆盖政策响应四元闭环表、原创性/AI 使用披露承诺书（签章留白）、推荐汇总表核验口径、7 大类佐证材料目录册、网报系统 200/500/1000 字符速填包及行业专项合规自查卡。
+- **基于真实脱敏语料库固化十大缺陷防线 (`references/empirical-lessons-and-patterns.md` + `scripts/audit_docx_layout.py`)**：自动检测文件体积超限（> 20 MB）、过大媒体、危险页边距（< 1.2 cm）、字体大杂烩、缺失 `tblHeader`/`cantSplit`、缺少 `keepNext`、标题跳号（如 `4.4 -> 4.6`）、重复标题（如 SWOT 重复）、标点混用、手工过期目录及文档属性残留。
+- **升级排版与表单引擎 (`scripts/build_docx.py` v3.0)**：新增 `modern_clean` / `gb_official`（黑体+宋体）字体预设、安全页边距钳制（`>= 1.5 cm`）、Pillow 大图自动压缩（防超 20 MB），以及 3 类配套表单组件：`signature_block`（空白签章框）、`checklist`（合规自查表）、`field_box`（实时字数校验速填框）。
+- **扩展合规校验 (`scripts/validate_application.py` + `scripts/init_workspace.py`)**：新增 `--max-mb`、`--policy-alignment`、标题跳号/重复检查及 `06_compliance/` 工作区初始化模板（`policy-alignment.csv`、`portal-fields.json`）。
+
+## v2.0.0 (2026-12-23)
+
+- **通用多 Agent 与 GitHub 开源化**：移除单一工具链私有命名，新增 `README.md`、`LICENSE` (MIT)、`requirements.txt`、`.gitignore`、`examples/` 及打包校验脚本 `scripts/pack_skill.py`。
+- **新增无模板专业排版引擎 (`scripts/build_docx.py`)**：支持三套主题配色（`eco_teal` / `academic_blue` / `innovation_red`）、封面页、目录指引页、KPI 指标卡片、提示框、防跨页断行表格（`tblHeader` + `cantSplit`）、高清插图题注、自动 `PAGE/NUMPAGES` 页码与盲审元数据清理。
+- **新增跨平台 PDF 预览渲染器 (`scripts/render_pdf_preview.py`)**：优先调用 LibreOffice，Windows 下自动回退 Microsoft Word COM，并使用 `pymupdf` 切分逐页 PNG 供视觉验收。
+- **多后端 PDF 工具层 (`scripts/pdf_utils.py`)**：`ingest_materials.py` 与 `validate_application.py` 自动兼容 `pymupdf`、`pypdf` 与 `pdfplumber`，不再因缺少单一库直接报错。
+- **修复 OOXML 换行吞并问题 (`scripts/docx_xml_utils.py`)**：`set_paragraph_text()` 将 `\n` 正确转换为 `<w:br/>`；`fill_docx.py` 新增 `overridden_by_paragraph_locator` 诊断提示。
+- **增强合规与盲审深扫 (`scripts/validate_application.py`)**：补充 `word/charts/*.xml`、`word/diagrams/*.xml`、`word/media/` 文件名及 **PDF 正文** 的匿名禁用词扫描；新增非空文档属性提示、AI 腔高频词 / 绝对化表述 / 常见标点错漏警告。
+- **更新赛事参考 (`references/competition-guides.md`)**：补充 2026 届次变化提醒（如挑战杯第十五届主体赛奖级命名、国创赛“人工智能+”类别等，并强调以当届官方通知核验）。
+
+## v1.0.0
+
+- 初始版本：赛事工作区初始化、材料去重索引、模板解析填充、数字陈述提取与基础合规检查。

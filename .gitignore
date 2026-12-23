@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+dist/
+*.skill
+my-comp-work/
+03_materials/
+04_drafts/
+05_output/
