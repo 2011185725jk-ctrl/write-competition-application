@@ -55,17 +55,46 @@ write-competition-application/
 
 ## 快速安装
 
-### 1. 安装 Python 依赖
+推荐使用 Python 3.10+，并建议创建独立的虚拟环境（如 `.venv`、`conda`），避免依赖污染全局 Python 环境。
 
-推荐 Python 3.10+：
+### 1. 创建并激活虚拟环境
+
+Windows PowerShell：
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+```powershell
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. 安装 Python 依赖
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 > 说明：`fill_docx.py` / `inspect_docx.py` 仅需 `lxml`；`build_docx.py` 需要 `python-docx`；PDF 读取自动兼容 `pymupdf`、`pypdf`、`pdfplumber` 任一库；逐页渲染 PNG 需要 `pymupdf` 及本地已安装的 **LibreOffice** 或 **Windows Microsoft Word**。
 
-### 2. 安装为 Agent Skill
+如果下载较慢或出现 SSL 连接错误，可以使用国内镜像：
+
+```
+python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### 3.验证安装
+
+```
+python -m pip list
+```
+
+### 4. 安装为 Agent Skill
 
 **方式 A：Antigravity 全局 Skill（推荐，所有项目通用）**
 
