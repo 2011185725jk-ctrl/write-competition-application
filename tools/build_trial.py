@@ -6,10 +6,15 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+if __package__:
+    from .brand import MARK, illustration, write_banners
+else:
+    from brand import MARK, illustration, write_banners
+
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = {"showcase", "fulltext", "deck", "speech", "excerpt", "award_list"}
-FIELDS = "title year event track school country level award kind summary locator".split()
+FIELDS = "key title year event track school country level award kind summary locator".split()
 
 
 def link(value):
@@ -47,6 +52,8 @@ def main():
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
     html = Path(__file__).with_name("trial-template.html").read_text(encoding="utf-8")
+    write_banners(ROOT)
+    html = html.replace('@MARK@', MARK).replace('@FIGURE@', illustration())
     for tag in ("style", "script"):
         content, = re.findall(f"<{tag}>(.*?)</{tag}>", html, re.S)
         digest = b64encode(sha256(content.encode()).digest()).decode()

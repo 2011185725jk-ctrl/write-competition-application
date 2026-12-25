@@ -32,6 +32,37 @@ class TrialTests(unittest.TestCase):
             digest = b64encode(sha256(block.encode()).digest()).decode()
             self.assertIn(f"{tag}-src 'sha256-{digest}'", html)
 
+    def test_index_matches_readme_and_preserves_supplement_pairs(self):
+        rows = list(build_trial.cases())
+        groups = {}
+        for row in rows:
+            identity = tuple(row.get(k) for k in ("event", "year", "school", "title"))
+            groups.setdefault(identity, set()).add(row["kind"])
+        self.assertEqual(len({r["key"] for r in rows}), len(rows))
+        self.assertIn({"excerpt", "deck"}, groups.values())
+        self.assertIn({"fulltext", "deck"}, groups.values())
+        for name, project_unit, record_unit in (("README.md", "个项目", "条公开资料"),
+                                                ("README.en.md", "projects", "records")):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(f"{len(groups)} {project_unit}", text)
+            self.assertIn(f"{len(rows)} {record_unit}", text)
+
+    def test_brand_and_public_examples_are_built(self):
+        from brand import banner, illustration
+        from xml.etree import ElementTree
+        page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+        self.assertIn(illustration(), page)
+        self.assertNotIn("@FIGURE@", page)
+        for name, en, mobile in (("masthead", False, False), ("masthead-mobile", False, True),
+                                  ("masthead-en", True, False)):
+            text = (ROOT / "assets" / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertEqual(text, banner(en, mobile))
+            ElementTree.fromstring(text)
+        for path in ("README.md", "README.en.md"):
+            readme = (ROOT / path).read_text(encoding="utf-8")
+            for fragment in re.findall(r"github\.io/write-competition-application/#([a-z]+)", readme):
+                self.assertIn(fragment + ":[", page)
+
     def test_no_private_schemes(self):
         for link in ("javascript:alert(0)", "file:///a", "http://example.org", "https://a@x.org/",
                      "https://example.org:8080", "https://bad\\x"):

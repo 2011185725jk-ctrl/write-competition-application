@@ -1,88 +1,94 @@
-# 竞赛助手
-
-**[在线查作品 ↗](https://2011185725jk-ctrl.github.io/write-competition-application/)**　 [安装](#安装)　 [案例库](references/case-library.md)　 [English](README.en.md)
-
-查获奖作品，下载答辩 PPT 和官方模板。安装 Skill 后还能给项目书配图，排成 Word。
-
-<a href="https://2011185725jk-ctrl.github.io/write-competition-application/#defense">
+<a href="https://2011185725jk-ctrl.github.io/write-competition-application/">
   <picture>
-    <source media="(max-width: 560px)" srcset="assets/search-mobile.png">
-    <img src="assets/search-preview.png" width="100%" alt="搜索算子优化，查看北京邮电大学挑战杯一等奖团队公开的决赛 PPT">
+    <source media="(max-width: 560px)" srcset="assets/masthead-mobile.svg">
+    <img width="100%" src="assets/masthead.svg" alt="竞赛助手 · 获奖作品检索与参赛材料编排">
   </picture>
 </a>
 
-## 最近收进来的几份作品
+<p align="center">
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线检索 ↗</a></strong> &ensp; <a href="#安装">安装</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">下载</a> &ensp; <a href="#使用文档">文档</a> &ensp; <a href="README.en.md">English</a>
+</p>
 
-**[北邮的 27 页答辩 PPT](https://2011185725jk-ctrl.github.io/write-competition-application/#defense) · 挑战杯揭榜挂帅一等奖**
+**网页版**收录 **85 个项目的 96 条公开资料**，支持按选题、学校和赛事检索。
 
-建议先把 PPT 第 5 页和技术文档第 11 页并排打开。两页讲的是同一套架构，正好能看出团队上台时省掉了哪些细节。想看他们怎么证明模型跑得更快，再翻到 PPT 第 16–19 页。
+**竞赛助手 Skill** 适用于 Codex、Antigravity 等工具。安装后可下载公开原件，对读报告与答辩稿，按当届模板为项目书配图、排版并导出 Word。
 
-[团队仓库](https://github.com/dinosaur666/Challenge-Cup-2025) · [华为赛题终审名单，搜 515501](https://developer.huaweicloud.com/tags/200035/post_2)
+## 案例选读
 
-**[《夏小满》的路演稿](https://2011185725jk-ctrl.github.io/write-competition-application/#museum) · 第七届互联网+金奖**
+| 项目与赛事 | 公开材料与阅读重点 |
+| :--- | :--- |
+| [推理加速](https://2011185725jk-ctrl.github.io/write-competition-application/#defense)<br>挑战杯专项 | **北京邮电大学 · 一等奖**<br>对照决赛 PPT 与技术文档里的架构图，再看团队如何比较推理速度和精度。 |
+| [夏小满](https://2011185725jk-ctrl.github.io/write-competition-application/#museum)<br>互联网+ | **宁波工程学院 · 全国金奖**<br>路演稿节选从敦煌文创合作讲起，分别说明设计费、销售分成和版税三种收入来源。 |
+| [慧眼识瑕](https://2011185725jk-ctrl.github.io/write-competition-application/#pcb)<br>挑战杯专项 | **华中科技大学 · 特等奖**<br>对照答辩稿开头的四个电路板质检难点，逐项查看团队给出的解决方案。 |
+| [Lightspeed](https://2011185725jk-ctrl.github.io/write-competition-application/#finance)<br>CFA 研究赛 | **滑铁卢大学 · 全球冠军**<br>从答辩演示回到研究报告第 2 页，核对团队如何用业务指标支持估值假设。 |
 
-团队讲完和敦煌文创的合作，接着就拆开了收入来源。设计费、销售分成、版税，分别由谁付钱，读这几段就明白了。[学校公开的讲稿](https://cxcyxy.gdjdxy.edu.cn/info/1042/1460.htm)有删节，库里收了六段。
+<details>
+<summary><strong>阅读示例</strong>　北邮团队如何把一份技术文档讲成 27 页答辩 PPT</summary>
 
-**[《慧眼识瑕》的答辩讲稿](https://2011185725jk-ctrl.github.io/write-competition-application/#pcb) · 挑战杯揭榜挂帅特等奖**
+在检索页输入 `北邮` 或作品编号 `515501`，可以同时打开两份材料。
 
-华中科技大学的队员把讲稿写在了 [GitHub](https://github.com/HUSTMiracle/BLBDGCD_huawei2024) 上，还告诉读者哪些话是上台讲的。可以顺着开头的四个质检难点，往下找每个问题是怎么解决的。
+- **架构设计**　把 PPT 第 5 页和原合订本第 11 页并排打开。如果用的是本地节选，对应第 5 页。先找两边都保留的模块，再看哪些细节只在书面稿里解释。
+- **性能验证**　看 PPT 第 16–19 页。先确认各表的基线，再比较推理速度和精度，避免把不同测试条件下的数字放在一起。
 
-也可以直接查 [爬壁机器人](https://2011185725jk-ctrl.github.io/write-competition-application/#robot)、[城市热岛](https://2011185725jk-ctrl.github.io/write-competition-application/#heat) 或 [CFA 财务分析](https://2011185725jk-ctrl.github.io/write-competition-application/#finance)。
+[团队公开仓库](https://github.com/dinosaur666/Challenge-Cup-2025) · [华为赛题终审名单](https://developer.huaweicloud.com/tags/200035/post_2) · [本地复现](examples/defense-match.json)
+
+</details>
 
 ## 安装
 
-只想翻作品，用[网页版](https://2011185725jk-ctrl.github.io/write-competition-application/)就够了。想把文件存到电脑里，复制下面这段给 Codex 或 Antigravity，把最后一行换成自己的项目。
+把下面两行发给能运行命令的 AI 助手。第一次建库需要联网。
 
 ```text
-请安装这个 Skill 和依赖，在我的项目目录建一个本地案例库。
+请安装竞赛助手及其 Python 依赖，并在项目工作区建立本地案例库。
 https://github.com/2011185725jk-ctrl/write-competition-application
-
-我要参加挑战杯，做电路板缺陷检测。帮我下载同类国奖作品，找出最值得看的几页。
 ```
 
 <details>
-<summary>命令行安装和手动下载</summary>
+<summary>命令行安装与离线使用</summary>
 
-用 [Skills CLI](https://github.com/vercel-labs/skills) 安装需要 Node.js。
+使用 [Skills CLI](https://github.com/vercel-labs/skills) 需要 Node.js。也可以[下载技能包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill)，按[手动安装说明](references/commands.md)配置。
 
 ```bash
 npx skills add 2011185725jk-ctrl/write-competition-application
 ```
 
-然后在技能目录用 Python 3.10 或更高版本运行 `python -m pip install -r requirements.txt`。也可直接[下载 ZIP](https://github.com/2011185725jk-ctrl/write-competition-application/archive/refs/heads/main.zip)，按[手动安装说明](references/commands.md)操作。
+进入安装后的技能目录，用 Python 3.10 或更新版本执行以下命令。
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+只需离线检索时，保存[单文件网页版](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search.html)，用浏览器打开即可。访问原始来源需要联网。
 
 </details>
 
-## 手头已经有一份初稿
+## 使用示例
 
-把比赛通知、项目书和原图放进同一个文件夹，告诉助手你要改什么。例如下面这两件事可以分开做。
+**查找同类作品**　可以先给出比赛、题目和最关心的问题。
 
-> 按今年的评分表读一遍第三章。哪些地方只说了效果好，却没给对照数据？把原句和缺的证据列在一起。
+> 我要参加挑战杯，项目是电路板缺陷检测。请下载同类国奖作品，标出团队如何证明漏检率下降，并列出原文页码或段落。只有报道的项目单独列出。
 
-> 用我拍的三张样机照片说明结构。背景图可以去找高清原图，注明出处。按官网的申报书模板排好，给我能改的 Word。
+**整理参赛材料**　把比赛通知、初稿、照片和实验记录放在同一目录下。
+
+> 按今年的申报书模板整理初稿。用我的样机照片说明结构，把测试条件和对照结果排在同一页。缺少的证据请标注，最后交付可编辑的 Word。
 
 <details>
-<summary>看一页排好的 Word，含零件分解图和对照表</summary>
+<summary>查看排版样张 · 工程结构图与同条件对照表</summary>
 
-<p align="center"><img src="examples/engineering-preview.png" width="610" alt="读码工位的分层结构、图注与测试表，数据为教学示例"></p>
+<p align="center"><img src="examples/engineering-preview.png" width="610" alt="教学示例中的读码工位分解图、图注与测试表"></p>
 
-这里用的是教学数据。导出 PDF 需要 LibreOffice 或 Windows 版 Word。[复现示例](references/commands.md)
+样张使用教学数据。导出 PDF 需要 LibreOffice 或 Windows 版 Word。[复现示例](references/commands.md)
 
 </details>
 
-## 案例库里有什么
+## 资料范围
 
-网页可以搜 **96 条公开资料**。本地建库还会从挑战杯和国创赛名单中提取 **9,183 条项目线索**，方便按学校和题目继续找。两边都可能有同一项目的不同材料。
+网页收录 **21 份完整作品、11 份演示、1 份讲稿、1 份技术文档节选和 62 条项目介绍**。完整作品涵盖数模、统计、科研写作和商业研究。演示材料包括北邮团队的 PPTX 及 10 份 CFA 全球冠军演示 PDF。
 
-| 资料 | 这次实际找到的内容 |
-| --- | --- |
-| 完整作品 | 21 份，包括数模论文、科学写作和商业研究报告 |
-| 答辩演示 | 北邮的 1 份 PPTX、CFA 全球冠军的 10 份演示 PDF |
-| 讲稿和技术文档 | 华科的 1 份讲稿、北邮的 36 页技术正文节选 |
-| 项目介绍 | 62 条展示和报道，包括《夏小满》的路演摘录 |
+本地建库另可提取挑战杯和国创赛的 **9,183 条名单记录**，用于按学校和题名查找原件。名单记录与项目介绍不计入全文。两项赛事的完整获奖申报书和商业计划书仍待核实收录。
 
-**挑战杯和国创赛的完整获奖申报书、商业计划书还在找。** 如果你是参赛队员，或见过学校、团队公开的原稿，欢迎[推荐作品](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml)。贴公开网址就好，请别把报名表和私有文件传到这里。
+原件保存在本地。下载、引用和参赛时请遵守发布方许可及当届比赛的 AI 使用规定。欢迎[推荐公开作品](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml)，请只提交公开来源，勿上传报名表或私有项目文件。
 
-原件下载到自己的电脑，能否下载取决于发布方。引用请注明出处，参赛前请核对当届关于原创和 AI 辅助的规定。
+## 使用文档
 
-[全部命令](references/commands.md) · [案例来源](references/case-library.md) · [写作分析](references/award-learning.md) · [配图与排版](references/auto-production.md) · [其他国家和赛事](references/global-playbook.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
+[安装与命令](references/commands.md) · [案例库与来源](references/case-library.md) · [获奖稿分析](references/award-learning.md) · [配图与排版](references/auto-production.md) · [全球赛事](references/global-playbook.md) · [版本记录](CHANGELOG.md) · [MIT](LICENSE)

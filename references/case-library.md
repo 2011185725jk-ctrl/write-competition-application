@@ -4,6 +4,20 @@
 
 把比赛通知和项目书交给助手即可。以下命令供 Agent 和维护者使用。Python 3.10+，先按[安装说明](commands.md)安装依赖。案例库和任务输出放在技能目录之外。阅读下载作品时遵守来源方条件，未获许可不转发原件。
 
+## 在线检索
+
+[网页版](https://2011185725jk-ctrl.github.io/write-competition-application/)按赛事、年份、学校和标题合并同一项目的不同材料。用空格隔开关键词，例如 `挑战杯 大模型`。赛事、年份和材料类型同时生效。展开“来源与阅读说明”可查看原发布页与奖项定位。网页只含公开索引，查完整名单和生成阅读笔记请使用本地库。
+
+<details>
+<summary>网页版界面预览</summary>
+
+<picture>
+  <source media="(max-width: 560px)" srcset="../assets/search-mobile.png">
+  <img src="../assets/search-preview.png" width="100%" alt="网页按赛事、年份和材料类型筛选，北邮获奖作品的答辩与技术文档合并展示">
+</picture>
+
+</details>
+
 ## 第一次运行
 
 ```bash
