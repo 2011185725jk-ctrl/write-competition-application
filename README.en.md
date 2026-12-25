@@ -21,6 +21,18 @@ cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
 ```
 
+## Download originals and prepare an illustrated draft
+
+Ask the agent to locate the organizer, download permitted past entries and official templates, retrieve high-resolution images and match them to your text. The agent creates the job file and checks the originals. Try this independent practice example.
+
+```bash
+python scripts/prepare_submission.py examples/heat-island.json --out ../heat-practice
+```
+
+Open `index.html` in the output folder. The job retrieves a public past paper and looks for two diagrams. Results vary with site availability and licensing. Images are screened by topic, rights metadata and actual dimensions (default long edge 1600 px, short edge 900 px). The agent inspects the pictures before final use. Word is editable. PDF and page previews require LibreOffice or Windows Word.
+
+Use `--materials-only` for files alone, `--reuse path/to/manifest.json` to reflow verified local bytes, or `--offline` for explicitly supplied local files. Use a fresh output folder. [Configuration and review](references/auto-production.md) covers approved hosts, figure slots, topic aliases, original SHA-256 checks and filling a verified DOCX copy. Organizer documents are kept separately from illustrative images. Never treat third-party work as evidence of your own results.
+
 ## Build an offline directory
 
 ```bash

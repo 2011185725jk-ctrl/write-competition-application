@@ -1,4 +1,4 @@
 interface:
   display_name: "全球竞赛素材与参赛助手"
-  short_description: "查全球赛事规则和往届作品，搜集数据、论文、代码和图片，核对参赛文件"
-  default_prompt: "用 $write-competition-application 查找这场比赛的当届要求和可用素材，按原始来源、使用许可和提交格式列出优先清单。"
+  short_description: "下载全球赛事模板、往届作品和高清图片，按项目内容自动选图、配图和排版"
+  default_prompt: "用 $write-competition-application 根据我的项目和当届规则下载适用的官方模板、往届作品和高清图，核对原图后按段落配图排版，交付原件和可编辑稿。"

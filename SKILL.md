@@ -1,7 +1,7 @@
 ---
 name: write-competition-application
 description: >-
-  Research worldwide competitions and awards, find official rules, briefs, past entries, datasets, papers, code and images, and prepare or review contest submissions in the required language and format. 全球赛事检索、参赛素材搜集、赛题与获奖案例分析、申报书撰写、识图排版和提交检查。适用于学科奥赛、数模、编程、数据挑战、科研、工程、设计、摄影影视、写作辩论、技能体育、公益、创业和其他赛事。仅在与竞赛、奖项或征集活动相关时触发。
+  Research worldwide competitions and awards, find official rules, briefs, past entries, datasets, papers, code and images, download public originals, match images to sections, and prepare or review contest submissions in the required language and format. 全球赛事检索、参赛素材搜集、下载高清图片与往届获奖作品和官方模板、赛题分析、申报书撰写、自动配图排版和提交检查。适用于学科奥赛、数模、编程、数据挑战、科研、工程、设计、摄影影视、写作辩论、技能体育、公益、创业和其他赛事。仅在与竞赛、奖项或征集活动相关时触发。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
@@ -13,9 +13,16 @@ Answer in the user's language. Produce entry text in the language required by th
 ## 按任务选择路径
 
 - **找比赛、查规则或比较多个地区的机会**。用[全球赛事指南](references/global-playbook.md)和[来源检索](references/collecting-materials.md)。从参赛者条件、地区、年龄/身份、主题、语言、费用和日期筛选。目录只作线索，未收录时从主办方原文继续查。不要把往年举办等同于仍在报名。
-- **找素材、历届作品、真题、数据、代码或图片**。按[素材搜集流程](references/collecting-materials.md)实际检索，精读候选并打开关键原件。说明哪一项能用在哪里、原始位置、限制和缺口。图像另读[识图与选图](references/visual-research.md)。没有证据时不拿图库图冒充自己的成果。
+- **搜集高清图、往届获奖作品、官方模板或配图排版**。优先执行[下载与配图流程](references/auto-production.md)。自己读材料、找官网、生成任务文件，运行 `python scripts/prepare_submission.py ../job.json --out ../materials`。按请求写入必需类别。交付可用原件、索引和所需成稿。仅要求来源时给来源。下载失败检查原因并尝试其他原始来源，只有名单就如实标注。未核实的模板不直接套用。
+- **找真题、数据、代码和研究材料**。按[素材搜集流程](references/collecting-materials.md)检索并打开关键原件。说明适用范围、出处和缺口。
 - **准备作品、报名、训练或审稿**。按[赛制与交付物](references/global-playbook.md)判断是现场表现、文件测试、作品评选、研究报告或申请表。核实当届 AI、外援、原创、外部数据和代码许可，区分训练与正在进行的受限比赛。只提供规则允许的协助。遵守用户“只诊断不重写”等范围。
 - **交付前自查**。以官方样例和门户实际约束检查。CSV、ZIP、图像、限字文本及其他文件见[文件检查](references/entry-checks.md)。Word 要求见下文。未核实的项目列为待确认，程序检查不代表获准参赛。
+
+## 选图、配图与原件
+
+1. 把项目里的具体对象、动作、对照和图位变成检索条件。只发送通用公开词，用多语别名连接检索词和段落。将获奖全文、官方空表、团队证据、外部背景图分开。不要让用户先找齐链接。
+2. 打开 `index.html` 和入选原图，按[识图与选图](references/visual-research.md)核对画面、单位、作者与参赛许可。剔除错图，补充准确的图注和标签。用 `--reuse` 复用已下载原件重新排版。证据段只用经核实的团队原件。图库图片和往届作品不得用于证明团队成果。
+3. 区分自由排版稿与官方模板副本。核对 `manifest.json` 的缺失项、匹配段落和印刷分辨率。实看每页渲染结果。需要素材包时交付私有目录及本地文件，只有元数据的项目单列说明。
 
 ## 用证据决定写法
 

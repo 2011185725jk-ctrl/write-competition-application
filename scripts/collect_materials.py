@@ -159,6 +159,18 @@ def export_html(result, path):
               "access","author","year","license","license_url","width","height","id","review")
     public = {"items":[{k:r[k] for k in fields if k in r} for r in result["candidates"]],
               "failures":len(result["errors"]), "date":result["created_utc"][:10]}
+    for item, row in zip(public["items"], result["candidates"]):
+        # Keep original-file references in exported picks, never auto-load them.
+        if row.get("kind") == "image":
+            for key in ("asset_url", "license_url"):
+                url = canonical(row.get(key))
+                if url and not any(re.search(r"token|secret|password|credential|auth|signature|api.?key|policy|expires",
+                                             k, re.I) for k, _ in parse_qsl(urlsplit(url).query)):
+                    item[key] = url
+                else:
+                    item.pop(key, None)
+            if row.get("restrictions"):
+                item["restrictions"] = row["restrictions"]
     payload = json.dumps(public,ensure_ascii=False).replace("<",r"\u003c").replace(">",r"\u003e").replace("&",r"\u0026")
     template = TEMPLATE.read_text(encoding="utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)

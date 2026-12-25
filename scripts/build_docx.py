@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an editorial-grade Chinese competition proposal or compliance pack DOCX (v5.0).
+"""Build an editable competition proposal or compliance pack DOCX.
 
 Anti-monotony visual design upgrades:
 - Neutral paper-and-ink base (white / charcoal / slate / hairlines) + restrained brand accent
@@ -301,6 +301,28 @@ def put_picture(p, src, width, height, block):
                                '</a:outerShdw></a:effectLst>'))
 
 
+def credit_links(paragraph, block, theme, font):
+    """External hyperlinks only. No linked images or live document fields."""
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from urllib.parse import urlsplit
+    zh = block.get("link_language", "zh") == "zh"
+    for key, text in [("source_url", "原图" if zh else "Source"),
+                      ("license_url", "许可" if zh else "License")]:
+        url = block.get(key)
+        if not url:
+            continue
+        p = urlsplit(url)
+        if p.scheme != "https" or not p.hostname or p.username or p.password:
+            raise ValueError("Image credits require public HTTPS URLs")
+        hyperlink = OxmlElement("w:hyperlink")
+        hyperlink.set(qn("r:id"), paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True))
+        run = paragraph.add_run("   " + text)
+        set_run_font(run, font, 8.5, theme["primary"])
+        run.underline = True
+        hyperlink.append(run._r)
+        paragraph._p.append(hyperlink)
+
+
 def add_caption(container, block, theme, font):
     for key in ("caption", "source"):
         if not block.get(key):
@@ -312,6 +334,8 @@ def add_caption(container, block, theme, font):
         cp.paragraph_format.keep_together = True
         cp.paragraph_format.keep_with_next = key == "caption" and bool(block.get("source"))
         set_run_font(cp.add_run(block[key]), font, 9.2 if key == "caption" else 8.5, theme["slate"])
+        if key == "source":
+            credit_links(cp, block, theme, font)
 
 
 def render_figures(doc, block, theme, font, usable_w, base_dir, max_image_px):

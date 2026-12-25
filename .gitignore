@@ -24,3 +24,14 @@ requirements-matrix.csv
 metric-register.csv
 section-blueprint.csv
 review-map.csv
+
+# Private material runs live outside the skill directory.
+**/files/image/
+**/files/template/
+**/files/winner/
+**/contact-*.jpg
+**/illustrated.json
+**/manifest.json
+**/filled.docx
+**/draft.docx
+**/draft.pdf

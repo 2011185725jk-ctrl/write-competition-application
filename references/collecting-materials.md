@@ -1,6 +1,6 @@
 # 搜集可用素材 · Material collection
 
-**先找对原件，再决定能不能用。** Begin with the requested deliverable. Pick sources that can answer each question and return a shortlist with original links, exact locations, intended use and remaining restrictions. Do not simply return the first page of search results or the raw tool output. All commands below run from the skill root. Use a private project folder outside the repository.
+**需要图片、获奖原稿、模板或配图稿时，先执行[下载与配图流程](auto-production.md)。** For actual materials use `prepare_submission.py` to retrieve originals and prepare the requested files. Use the discovery tools below to find sources, refine weak searches or produce a link-only shortlist when requested. Do not simply return the first page of search results or the raw tool output. All commands below run from the skill root. Use a private project folder outside the repository.
 
 ## A. Locate the event · 从赛事名定位官网
 
