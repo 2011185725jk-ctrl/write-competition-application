@@ -15,16 +15,17 @@ from acquire_materials import add_file, checked, issues, read_json, safe_page
 from auto_illustrate import fold, strings
 from case_catalog_ui import write_catalog
 from case_match import body_terms, rank, readable_terms
-from entry_strategy import ROUTES, checked_record
-from material_download import fetch_bytes, store_file
+from entry_strategy import ROUTES, checked_record, material_kind
+from material_download import fetch_bytes
 from source_files import discover
 from winner_profile import profile
+from case_study import SUPPORT, guide_path, reviewed_span, save_selected, study, write_study
 
 
 PACK = Path(__file__).resolve().parents[1] / "references" / "case-sources.json"
 DB = "cases.sqlite3"
-KINDS = {"fulltext", "showcase", "award_list", "related", "unknown"}
-POLICIES = ("proof_type", "country", "school", "verified", "level", "family", "award", "event", "track", "year", "checked_on",
+KINDS = {*SUPPORT, "fulltext", "showcase", "award_list", "related", "unknown"}
+POLICIES = ("kind", "proof_type", "country", "school", "verified", "level", "family", "award", "event", "track", "year", "checked_on",
             "proof_url", "locator", "sha256", "topics", "visual_checks")
 LIMIT = 25_000_000
 
@@ -42,7 +43,10 @@ def key_for(row):
         if not re.fullmatch(r"[A-Za-z0-9._-]{2,96}", row["key"]):
             raise ValueError("Use a stable source key with letters, digits, dots or hyphens")
         return row["key"]
-    return digest(encode([fold(str(row.get(k, ""))) for k in ("event", "year", "title", "school")]).encode())[:24]
+    fields = ["event", "year", "title", "school"]
+    if row.get("kind") in SUPPORT:
+        fields.append("kind")
+    return digest(encode([fold(str(row.get(k, ""))) for k in fields]).encode())[:24]
 
 
 def connection(root, create=False):
@@ -81,7 +85,7 @@ def public(row):
 
 
 def status(row):
-    return (3 if row.get("eligible") else 2 if row["kind"] == "showcase" and row.get("verified")
+    return (3 if row.get("eligible") or row.get("study_ready") else 2 if row["kind"] == "showcase" and row.get("verified")
             else 1 if row.get("path") else 0)
 
 
@@ -94,9 +98,9 @@ def save_row(db, row, stamp):
         # A host-page candidate may later arrive as a checked full entry with a new key.
         prior = db.execute("SELECT id,data FROM cases WHERE id!=? AND json_extract(data,'$.sha256')=?",
                            (key, row["sha256"])).fetchall()
-        if any(json.loads(previous)["eligible"] for _, previous in prior):
+        if any(status(json.loads(previous)) == 3 for _, previous in prior):
             return "duplicate"
-        if row["eligible"]:
+        if status(row) == 3:
             for other, previous in prior:
                 db.execute("INSERT INTO history VALUES(?,?,?)", (other, previous, stamp))
                 db.execute("DELETE FROM cases WHERE id=?", (other,))
@@ -135,6 +139,31 @@ def make_record(root, raw, stored=None):
     row = metadata(raw)
     if stored:
         file = Path(stored["path"])
+        # Use the format validated from source bytes, never a manifest extension.
+        if "kind" not in raw and raw.get("verified") is True:
+            row["kind"] = material_kind(raw, stored["format"])
+        if row["kind"] in SUPPORT or stored["format"] == "pptx":
+            if stored["format"] == "pptx" and row["kind"] != "deck":
+                row["kind"] = "unknown"
+            kind = row["kind"] if row["kind"] in SUPPORT else "deck"
+            if (kind == "deck" and stored["format"] not in {"pdf", "pptx"}
+                    or kind == "excerpt" and stored["format"] != "pdf"
+                    or kind == "speech" and stored["format"] != "txt"):
+                raise ValueError("Inconsistent case material format")
+            info = study(file, kind, raw.get("span"))
+            row.update(path=file.relative_to(root).as_posix(), sha256=stored["sha256"],
+                       format=stored["format"], pages=info.get("slides", info.get("pages", stored.get("pages"))),
+                       _text=info.get("text_sha256"), reasons=info["reasons"], _terms=info.get("terms", []))
+            if raw.get("span"):
+                row.update(source_sha256=raw["sha256"], span=raw["span"])
+            binding = dict(row, sha256=row.get("source_sha256", row["sha256"]))
+            row["verified"] = row["kind"] in SUPPORT and checked_record(raw, binding)
+            row["study_ready"] = row["verified"] and info["usable"]
+            if row["study_ready"]:
+                row.update(notes=guide_path(row), _study=info)
+            elif not row["verified"]:
+                row["kind"] = "unknown"
+            return row
         if stored["format"] not in {"pdf", "docx"}:
             raise ValueError("Case study requires a PDF or DOCX")
         info = profile(file)
@@ -149,7 +178,7 @@ def make_record(root, raw, stored=None):
             from entry_strategy import confirm_visuals
             confirm_visuals(info, raw)
             row["visual_checks"] = raw["visual_checks"]
-    elif row["kind"] == "fulltext":
+    elif row["kind"] in {*SUPPORT, "fulltext"}:
         row["kind"] = "unknown"
     elif row["kind"] == "showcase":
         row["verified"] = bool(raw.get("verified") is True and row["proof_url"] and row["locator"]
@@ -161,11 +190,16 @@ def cache_file(db, root, raw, base, offline, refresh, stamp):
     """Check old bytes before reuse. Changing a remote file never inherits the old verification."""
     key = key_for(raw)
     fingerprint = digest(encode({k: raw.get(k) for k in ("url", "sha256", "layout")}).encode())
+    if reviewed_span(raw):
+        fingerprint = digest(encode([fingerprint, raw["kind"], raw["span"]]).encode())
     cached = db.execute("SELECT fingerprint,sha,path FROM sources WHERE id=?", (key,)).fetchone()
     if raw.get("path"):
         data = read_original(base, raw["path"])
     elif cached and cached[0] == fingerprint and (offline or not refresh):
         data = read_original(root, cached[2], cached[1])
+        if raw.get("span"):
+            path = root / cached[2]
+            return data, {"format": path.suffix[1:], "sha256": cached[1], "path": str(path)}
     elif offline:
         raise ValueError("No matching local cache in offline mode")
     else:
@@ -174,13 +208,16 @@ def cache_file(db, root, raw, base, offline, refresh, stamp):
         if not page:
             raise ValueError("Provide a public source page for every URL")
         hosts = {urlsplit(page).hostname, *strings(raw.get("file_hosts"))}
-        data, _ = fetch_bytes(raw["url"], hosts)
+        if raw.get("span") and raw.get("kind") == "excerpt" and raw.get("sha256"):
+            data, _ = fetch_bytes(raw["url"], hosts, max_bytes=32_000_000)
+        else:
+            data, _ = fetch_bytes(raw["url"], hosts)
     if raw.get("sha256") and digest(data) != raw["sha256"]:
         raise ValueError("Source digest changed. Verify the edition, award and current bytes.")
     folder = root / ("rosters" if raw.get("layout") else "originals")
     if folder.is_symlink():
         raise ValueError("Library subfolders must be local")
-    stored = store_file(data, folder, "winner")
+    stored = save_selected(data, folder, raw)
     db.execute("INSERT OR REPLACE INTO sources VALUES(?,?,?,?,?)",
                (key, fingerprint, stored["sha256"], Path(stored["path"]).relative_to(root).as_posix(), stamp))
     return data, stored
@@ -210,6 +247,8 @@ def discover_rows(config, offline, errors):
     if offline:
         return
     from urllib.parse import urlsplit
+    from case_public_sources import discover_public
+    yield from discover_public(config, errors)
     for group in config.get("organizers", []):
         try:
             pages = strings(group["pages"])
@@ -250,6 +289,7 @@ def render_catalog(root, language="zh"):
     write_catalog(root, rows, language)
     return {"records": len(rows), "by_kind": dict(Counter(r["kind"] for r in rows)),
             "eligible": sum(1 for r in rows if r["eligible"]),
+            "study_ready": dict(Counter(r["kind"] for r in rows if r.get("study_ready"))),
             "report_excerpts": sum(1 for r in rows if r.get("report_sha256"))}
 
 
@@ -261,11 +301,11 @@ def sync(root, config, base, *, offline=False, refresh=False, language="zh"):
     limit = config.get("max_discovered", 12)
     if type(limit) is not int or not 0 <= limit <= 50:
         raise ValueError("max_discovered must be 0..50")
-    if limit and not offline and (config.get("organizers") or config.get("searches")):
+    if limit and not offline and any(config.get(k) for k in ("organizers", "searches", "repositories", "articles")):
         # Existing links must not exhaust the budget before a new paper is reached.
         seen = {safe_page(r.get("url")) for r in sources if isinstance(r, dict)}
         if (root / DB).exists():
-            seen.update(r["url"] for r in records(root) if r["eligible"] or not refresh)
+            seen.update(r["url"] for r in records(root) if status(r) == 3 or not refresh)
         for found in discover_rows(config, offline, errors):
             url = safe_page(found["url"])
             if not url or url in seen:
@@ -296,7 +336,8 @@ def sync(root, config, base, *, offline=False, refresh=False, language="zh"):
                         if raw.get("report_sha256"):
                             from case_reports import report_file
                             try:
-                                report_file(root, row, raw["report_sha256"], reports, offline, refresh)
+                                report_file(root, row, raw["report_sha256"], reports, offline, refresh,
+                                            raw.get("report_sections"))
                             except (ValueError, OSError) as exc:
                                 gaps.append({"id": row["id"], "reason": str(exc)[:150]})
                                 if not offline:
@@ -304,7 +345,12 @@ def sync(root, config, base, *, offline=False, refresh=False, language="zh"):
                                         report_file(root, row, raw["report_sha256"], reports, True, False)
                                     except (ValueError, OSError):
                                         pass
-                    counts[save_row(db, row, stamp)] += 1
+                    # A rejected duplicate must never overwrite the accepted work's guide.
+                    info = row.pop("_study", None)
+                    change = save_row(db, row, stamp)
+                    if info is not None and change in {"added", "updated", "unchanged"}:
+                        write_study(root, row, info)
+                    counts[change] += 1
             except (ValueError, TypeError, OSError, RuntimeError, KeyError) as exc:
                 errors.append({"stage": "source", "key": str(raw.get("key", ""))[:90], "reason": str(exc)[:180]})
     result = {"time": stamp, "changes": dict(counts), "errors": errors, "report_gaps": gaps,
@@ -318,7 +364,7 @@ def match_library(root, job, spec, options):
     if type(top) is not int or not 1 <= top <= 5:
         raise ValueError("top_k must be 1..5")
     family, rows = rank(records(root), job, spec, options)
-    selected, leads, seen = [], [], set()
+    selected, supplements, leads, seen = [], [], [], set()
     def project(row):
         return tuple(fold(row.get(k, "")).replace(" ", "") for k in ("event", "year", "school", "title"))
     enriched = {project(r) for r in rows if r["verified"]}
@@ -330,6 +376,10 @@ def match_library(root, job, spec, options):
             if identity not in seen and len(selected) < top:
                 selected.append(public(row))
                 seen.add(identity)
+        elif row.get("selected_for_study"):
+            if identity not in seen and len(supplements) < top:
+                supplements.append(public(row))
+                seen.add(identity)
         elif len(leads) < 15 and identity not in seen:
             item = public(row)
             if row["kind"] in {"showcase", "award_list"} and row.get("school"):
@@ -339,9 +389,10 @@ def match_library(root, job, spec, options):
                                           f'"{title}" site:edu.cn 项目书 OR 论文 OR 计划书']
             leads.append(item)
             seen.add(identity)
-    for item in selected + leads:
+    for item in selected + supplements + leads:
         item["matched"] = readable_terms(item, spec, options)
-    return {"family": family, "fulltext": selected, "leads": leads, "hits": len(rows)}
+    return {"family": family, "fulltext": selected, "supplements": supplements,
+            "leads": leads, "hits": len(rows)}
 
 
 def attach_library(root, job, spec, options, out, report):
@@ -360,7 +411,17 @@ def attach_library(root, job, spec, options, out, report):
         if not any(r.get("sha256") == row["sha256"] for r in config["verified_samples"]):
             config["verified_samples"].append({k: row[k] for k in POLICIES if k in row})
         row["path"] = next(r["path"] for r in report["files"] if r["sha256"] == row["sha256"])
+    for row in result["supplements"]:
+        data = read_original(root, row["path"], row["sha256"])
+        base = out / "study"
+        base.mkdir(exist_ok=True)
+        dest = base / Path(row["path"]).name
+        with dest.open("xb") as stream:
+            stream.write(data)
+        row["path"] = dest.relative_to(out).as_posix()
+        row["notes"] = write_study(out, row, study(dest, row["kind"], row.get("span")))
     for row in result["leads"]:
+        row.pop("notes", None)
         if row.get("report_sha256"):
             content = read_original(root, row["path"], row["report_sha256"])
             dest = out / "reports" / (row["report_sha256"] + ".txt")
@@ -371,15 +432,16 @@ def attach_library(root, job, spec, options, out, report):
         else:
             row.pop("path", None)
     (out / "case-matches.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_catalog(out, result["fulltext"] + result["leads"], report["language"], matches=True)
+    write_catalog(out, result["fulltext"] + result["supplements"] + result["leads"], report["language"], matches=True)
     report["outputs"].extend(["case-matches.html", "case-matches.json"])
-    report["case_matches"] = {k: [r["id"] for r in result[k]] for k in ("fulltext", "leads")}
+    report["case_matches"] = {k: [r["id"] for r in result[k]] for k in ("fulltext", "supplements", "leads")}
 
 
 def ingest_run(root, run_dir, job, manifest=None):
     """Learn only from verified original work in a prior private run, never from generated drafts."""
     original = manifest if manifest is not None else read_json(run_dir / "manifest.json")
-    existing = {r["sha256"] for r in records(root) if r.get("eligible")} if (root / DB).exists() else set()
+    existing = {r.get("source_sha256", r.get("sha256")) for r in records(root)
+                if status(r) == 3} if (root / DB).exists() else set()
     known = False
     checks = {r["sha256"]: r for r in (job.get("learning") or {}).get("verified_samples", [])}
     entries = []
@@ -393,7 +455,9 @@ def ingest_run(root, run_dir, job, manifest=None):
         path = (run_dir / item["path"]).resolve()
         if not path.is_relative_to(run_dir.resolve() / "files" / "winner"):
             raise ValueError("Expected a verified winner path")
-        entries.append({**check, "kind": "fulltext", "page": item.get("page", ""),
+        if "kind" in check and check["kind"] not in {*SUPPORT, "fulltext"}:
+            continue
+        entries.append({**check, "page": item.get("page", ""),
                         "title": item["title"], "path": item["path"]})
     if not entries:
         if known or manifest is not None:
@@ -462,6 +526,7 @@ def match_notes(result, lang):
     zh = lang == "zh"
     lines = ["", "## 项目匹配记录" if zh else "## Local matches", ""]
     for key, label in (("fulltext", "可比较的全文" if zh else "Comparable full texts"),
+                       ("supplements", "答辩与节选，单独分析" if zh else "Presentation and excerpt studies"),
                        ("leads", "其他线索，不参与写作分析" if zh else "Other leads, excluded from analysis")):
         lines.extend([f"### {label}", ""])
         if not result[key]:
@@ -471,6 +536,9 @@ def match_notes(result, lang):
             title = " · ".join(str(s) for s in (scope, r["event"], r["year"], r.get("school"), r["title"],
                                                 r.get("award"), r.get("locator"), " / ".join(r["matched"][:5])) if s)
             lines.append("- " + re.sub(r"([\\`*_{}\[\]<>])", r"\\\1", " ".join(title.split())))
+            if key == "supplements" and r.get("notes"):
+                label = "查看结构笔记" if zh else "Reading guide"
+                lines.append(f'  [{label}]({r["notes"]})')
             if r.get("summary"):
                 notes = re.sub(r"([\\`*_{}\[\]<>])", r"\\\1", " ".join(r["summary"].split()))
                 lines.append("  " + notes)
@@ -517,7 +585,8 @@ def main():
                     with args.out.open("x", encoding="utf-8") as f:
                         json.dump(result, f, ensure_ascii=False, indent=2)
                     result = {"out": str(args.out), "hits": result["hits"],
-                              "fulltext": len(result["fulltext"]), "leads": len(result["leads"])}
+                              "fulltext": len(result["fulltext"]), "supplements": len(result["supplements"]),
+                              "leads": len(result["leads"])}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result.get("errors") else 0
     except (ValueError, OSError, KeyError, sqlite3.Error) as exc:

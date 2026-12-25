@@ -62,6 +62,11 @@ PROOF = {"results", "validation", "impact", "feasibility"}
 VISUALS = {"map": "地图", "chart": "比较图", "plot": "曲线或散点图", "diagram": "结构示意",
            "photo": "现场或实物图", "flow": "流程图"}
 LEVELS = {"national", "international", "regional", "other"}
+CFA_EVENT = "CFA Institute Research Challenge"
+
+
+def is_cfa(event):
+    return bool(re.search(r"\bcfa(?: institute)? research challenge\b", fold(event)))
 
 
 def purpose(block):
@@ -86,7 +91,12 @@ def choose_route(event, spec, config):
     for key, (_, pattern, *_) in ROUTES.items():
         signals[key] = sum(w * min(3, len(set(re.findall(pattern, s.casefold()))))
                            for w, s in zip((10, 4, 1), cues))
-    best = max(signals, key=signals.get)
+    # The proper name is more specific than the generic word "research".
+    if is_cfa(event):
+        signals["venture"] = max(10, signals["venture"])
+        best = "venture"
+    else:
+        best = max(signals, key=signals.get)
     family = requested if requested != "auto" else best if signals[best] else "general"
     return family, signals, topics
 
@@ -105,6 +115,11 @@ def checked_record(record, row):
         return False
     return (bool(safe_page(record.get("proof_url"))) and bool(re.fullmatch(r"\d{4}", record["year"]))
             and (not row.get("year") or str(row["year"]) == record["year"]))
+
+
+def material_kind(record, fmt):
+    """Only legacy DOCX checks imply a manuscript. PDF can also be a slide deck."""
+    return record.get("kind", {"docx": "fulltext", "pptx": "deck"}.get(fmt, "unknown"))
 
 
 def confirm_visuals(metrics, rec):
@@ -145,8 +160,14 @@ def compare(files, out, config, family, event, topics, language):
         if (not path.is_relative_to(out.resolve() / "files" / "winner")
                 or path.stat().st_size > 25_000_000 or hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]):
             raise ValueError("Invalid award reference path or changed bytes")
-        if row["format"] not in {"docx", "pdf"}:
+        if row["format"] not in {"docx", "pdf"} or path.suffix.lower() != "." + row["format"]:
             item["status"] = "unsupported"
+            continue
+        rec = by_hash.get(row["sha256"])
+        kind = material_kind(rec or {}, row["format"])
+        if kind != "fulltext":
+            if checked_record(rec, row):
+                item["status"] = "separate_study" if kind in ("deck", "speech", "excerpt") else "kind_required"
             continue
         try:
             metrics = profile(path)
@@ -154,7 +175,6 @@ def compare(files, out, config, family, event, topics, language):
             item.update(status="unreadable", error=type(exc).__name__)
             continue
         item["profile"] = metrics
-        rec = by_hash.get(row["sha256"])
         if not metrics["usable"]:
             item["status"] = "insufficient"
             continue
@@ -489,6 +509,7 @@ def study_report(plan, language="zh"):
 
     def local(code):
         labels = {"selected": "已选用", "reserve": "备选", "unverified": "待核验奖项", "insufficient": "正文不足或名单",
+                  "kind_required": "待确认材料类型", "separate_study": "演示、讲稿或节选，单独分析",
                   "other_level": "奖项级别不符", "different_event": "其他比赛", "different_track": "组别不符",
                   "different_family": "赛制不符", "duplicate_text": "重复稿", "unsupported": "格式暂不支持",
                   "unreadable": "无法读取", "above": "上方", "below": "下方", "table": "表格",

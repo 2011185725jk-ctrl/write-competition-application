@@ -2,7 +2,7 @@
 
 **Find winning entries close to your own idea.** Read the original files, compare how teams presented their evidence and prepare an editable draft.
 
-[简体中文](README.md) · [Install manually](references/commands.en.md) · [Search example](examples/case-search.png) · [Example page](examples/engineering-preview.png) · [Case library](references/case-library.md)
+[Search the public collection ↗](https://2011185725jk-ctrl.github.io/write-competition-application/) · [简体中文](README.md) · [Install manually](references/commands.en.md) · [Search example](examples/case-search.png) · [Example page](examples/engineering-preview.png) · [Case library](references/case-library.md)
 
 ## Start with one question
 
@@ -22,7 +22,9 @@ Prefer a terminal? Run `npx skills add 2011185725jk-ctrl/write-competition-appli
 
 Our urban heat example matched a [Challenge Cup project](https://www.hznu.edu.cn/c/2023-10-31/2891267.shtml) in China and retrieved [three complete M3 Challenge solutions](https://m3challenge.siam.org/resources/archives/2025-year-at-a-glance/2025-winning-solutions/). We could study the topic from the university's account and compare writing, charts and page layout in the full solutions.
 
-The current sources yielded **9,183 award-list entries** from two Chinese competitions, **57 showcases and news records** and **16 full works** across modelling, research, essays and business. Counts describe records, so one project may have multiple sources. We have yet to verify a complete competition manuscript from the Challenge Cup or China International College Students’ Innovation Competition. Availability varies by publisher.
+For a Chinese national first-prize entry, open [the BUPT team’s Challenge Cup presentation](https://2011185725jk-ctrl.github.io/write-competition-application/#defense). Compare slide 5 with page 11 of the original technical document, then see how slides 16–19 handle speed and accuracy. Only pages 7–42 of the compiled PDF go into the local library.
+
+The public page indexes **96 records**. These include 21 complete works, 11 presentations (one Challenge Cup PPTX and ten CFA global champion slide decks), one team script, one technical excerpt and 62 showcases or reports. The local library also indexes **9,183 award-list entries** from two Chinese competitions. One project can have several records. We are still looking for verified complete application forms and business plans from those two competitions. [Recommend a public source](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml).
 
 ## Try it on your own work
 

@@ -1,7 +1,7 @@
 ---
 name: write-competition-application
 description: >-
-  Find past winning entries and official templates, match a project to similar work, and prepare illustrated contest submissions. 用于挑战杯、国创赛、数模等国内外比赛。找获奖全文、查规则、建案例库、配图排版、写申报书或审稿。仅在竞赛、评奖或征集任务中使用。
+  Find past winning entries and official templates, match a project to similar work, and prepare illustrated contest submissions. 用于挑战杯、国创赛、数模等国内外比赛。找获奖论文、答辩 PPT、商业计划书和团队讲稿，查规则、建案例库、配图排版、写申报书或审稿。仅在竞赛、评奖或征集任务中使用。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
@@ -23,7 +23,9 @@ Answer in the user's language. Produce entry text in the language required by th
 - 用户找往届作品、要求持续学习或要按国奖稿改写时，先看[案例库](references/case-library.md)。由 Agent 执行安装依赖、建库、更新、下载和匹配，使用项目工作区内固定的私有库，避免每次启动新库。首次可运行 `python scripts/case_library.py sync --library ../case-library`。只找国内可加 `--pack china`。离线或用户限制来源时遵守限制。只问一条规则或润色一句话时跳过建库。
 - 读取项目书，抽取要解决的问题、技术方法、应用对象和可用证据。对照[示例](examples/case-match.json)生成任务，写入正确的本地库路径。默认配置 `update_after_days: 7` 和 `auto_ingest: true`。查近期主办方发布页并按需新增来源，绑定列表不会自行找到新一届页面。仅限同赛国奖时必须同时限制赛事、国家、级别及指定组别，设置 `learning.require_official: true`。
 - 打开 `case-matches.html`，给出哪些作品值得借鉴以及不宜照搬的条件。没找到同赛原稿时，用 `case-matches.json` 的公开题名和学校继续查组委会、学校、获奖团队和机构库，然后运行新的来源同步。找到真实完整原件后查奖项与版本，再按下节流程学习。只读到介绍就指出阅读边界。需要全文却未找到时列出缺口，不能拿普通论文或海外获奖稿顶替。
-- 用户只想试用时可运行[城市热岛练习](examples/case-match.json)，选择新输出目录，打开匹配结果和 `strategy.md`。不要将练习数据混入用户稿件。
+- 要申报书、商业计划书、答辩 PPT 或讲稿时，用公开题名、团队、年份、赛道和作品编号交叉搜索。查高校官网、公开公众号文章、团队主页和 GitHub，配置 [repositories 或 articles](references/case-library.md#跟踪团队和高校)。下载真正开放的附件，核实作品身份后再入库。别把培训模板、报名表、校赛版本或获奖报道算作国奖原稿。不得联系团队索取文件、提交个人信息、绕过访问限制或公开转载原件。
+- 打开 `case-matches.json` 的 `supplements` 和对应阅读笔记，回看原页。区分 PPT、演示 PDF、节选和讲稿。对同一项目先比书面材料与上台讲法，再按用户自己的证据提出删留建议，标出页码。不能由单份讲稿推断幻灯片设计。PDF 参与全文分析必须核实完整性并写 `kind: "fulltext"`。
+- 用户只想试用时可打开[网页](https://2011185725jk-ctrl.github.io/write-competition-application/)，也可运行[答辩材料示例](examples/defense-match.json)或[城市热岛练习](examples/case-match.json)，选择新输出目录，打开匹配结果和 `strategy.md`。不要将练习数据混入用户稿件。
 
 ## 按比赛和项目选写法
 

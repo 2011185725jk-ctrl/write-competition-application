@@ -16,6 +16,9 @@ else:
 PAGE_SIZE = 20
 KINDS = {
     "fulltext": ("作品全文", "Full text"),
+    "deck": ("答辩演示", "Presentations"),
+    "speech": ("答辩讲稿", "Speeches"),
+    "excerpt": ("文档节选", "Excerpts"),
     "showcase": ("作品展示与报道", "Showcases & news"),
     "award_list": ("获奖名单条目", "Award list entries"),
     "related": ("相关材料", "Related material"),
@@ -158,6 +161,7 @@ function card(r) {
         : r.kind === 'showcase' ? tr('报道摘录', 'Report excerpt')
         : r.kind === 'award_list' ? tr('名单原页', 'Award list page') : tr('本地原件', 'Local file');
       add(links, 'a', label, 'local').href = r.local;
+      if (r.notes) add(links, 'a', tr('查看结构笔记', 'Reading guide'), 'local').href = r.notes;
     }
     for (const [url, label] of [[r.page, tr('材料原页', 'Source page')], [r.proof_url, tr('奖项依据', 'Award source')]]) {
       if (!url) continue;
@@ -297,6 +301,9 @@ def _record(root, row, paths=None):
         data["local"] = paths[path]
     else:
         data["local"] = _local(root, path)
+    if (row.get("study_ready") and isinstance(row.get("notes"), str)
+            and re.fullmatch(r"study/[0-9a-f]{64}\.html", row["notes"])):
+        data["notes"] = relative(root, row["notes"])
     if data["local"] and kind == "award_list" and re.fullmatch(r"p\.\d+", data["locator"]):
         data["local"] += "#page=" + data["locator"][2:]
     for key in ("page", "proof_url"):

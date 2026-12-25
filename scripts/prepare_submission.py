@@ -218,7 +218,7 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
                 issues(report, check, message)
                 report["incomplete"] = True
         if (not report["files"] and not any(s.endswith(".docx") for s in report["outputs"])
-                and not report.get("case_matches", {}).get("leads")):
+                and not any(report.get("case_matches", {}).values())):
             issues(report, "files", "No materials or drafts produced")
             report["incomplete"] = True
     except Exception as exc:

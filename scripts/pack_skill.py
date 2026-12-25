@@ -57,7 +57,7 @@ def main() -> int:
                         continue
                     parents = p.parents[:len(p.relative_to(skill_dir).parts)-1]
                     if (p.name in {"last-sync.json", "case-matches.json", "case-matches.html", "strategy.json", "strategy.md"} or ".sqlite3" in p.name
-                            or any(q.name in {"originals", "rosters", "reports"} or q.name.startswith("case-library")
+                            or any(q.name in {"originals", "rosters", "reports", "study", "private-archives"} or q.name.startswith("case-library")
                                    or (q / "cases.sqlite3").exists() or (q / "manifest.json").is_file()
                                    for q in parents)):
                         continue

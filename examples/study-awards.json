@@ -26,6 +26,7 @@
       {
         "sha256": "029c06c25871946f5ec3a4c0fbcc1a8d108a6baa974d7585d837f1c9d59c4393",
         "verified": true,
+        "kind": "fulltext",
         "level": "national",
         "award": "総務大臣賞",
         "year": "2024",
@@ -45,6 +46,7 @@
       {
         "sha256": "54e66dcbb6ebc8fbb5324c3f5531427fa8350de322998c89133d5b7b8d39ff82",
         "verified": true,
+        "kind": "fulltext",
         "level": "national",
         "award": "総務大臣賞",
         "year": "2025",

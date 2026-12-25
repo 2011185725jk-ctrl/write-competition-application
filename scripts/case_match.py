@@ -8,13 +8,16 @@ import re
 import unicodedata
 
 from auto_illustrate import fold, strings, terms
-from entry_strategy import ROUTES, choose_route
+from entry_strategy import CFA_EVENT, ROUTES, choose_route, is_cfa
 
 CHALLENGE = "“挑战杯”全国大学生课外学术科技作品竞赛"
 ENTERPRISE = "“挑战杯”中国大学生创业计划竞赛"
 INNOVATION = "中国国际大学生创新大赛"
 CN = (CHALLENGE, ENTERPRISE, INNOVATION)
 ALIASES = {
+    "大模型": ["LLM", "large language model", "语言模型", "推理模型"],
+    "算子优化": ["融合算子", "算子加速", "算子融合", "kernel optimization"],
+    "质检": ["视觉检测", "瑕疵检测", "缺陷检测", "defect detection"],
     "热岛": ["urban heat island", "urban heat", "heat wave", "高温热浪"],
     "制冷": ["cooling", "空调", "热管理", "air conditioning", "温控"],
     "农业": ["agriculture", "farming", "农田", "农作物"],
@@ -38,12 +41,14 @@ def event_group(event):
         return {INNOVATION}
     if "小挑" in label or ("挑战杯" in label and ("创业计划" in label or "创业赛" in label)):
         return {ENTERPRISE}
-    if "大挑" in label or ("挑战杯" in label and ("课外" in label or "学术" in label)):
+    if "大挑" in label or "揭榜挂帅" in label or ("挑战杯" in label and ("课外" in label or "学术" in label)):
         return {CHALLENGE}
     if "挑战杯" in label:
         return {CHALLENGE, ENTERPRISE}
     if label.strip() in {"m3", "m3 challenge", "mathworks math modeling challenge"}:
         return {"MathWorks Math Modeling Challenge"}
+    if is_cfa(label):
+        return {CFA_EVENT}
     return {fold(event)} if event else set()
 
 
@@ -104,6 +109,9 @@ def rank(rows, job, spec, options):
     config = job.get("learning") or {}
     family, _, text = choose_route(event, spec, config)
     groups = event_group(event)
+    if family == "general" and config.get("family", "auto") == "auto" and re.search(
+            r"大模型|算子|昇腾|电路板|质检|pcb|\bllm\b", text, re.I):
+        family = "engineering"
     if config.get("family", "auto") == "auto" and family == "general" and groups == {"MathWorks Math Modeling Challenge"}:
         family = "modeling"
     if config.get("family", "auto") == "auto" and family == "general":
@@ -167,10 +175,15 @@ def rank(rows, job, spec, options):
         score = round(24 * same + 9 * compatible + 6 * track_same +
                       sum(weight(w) * (3 if w in primary else 1) for w in hits[:12]), 2)
         # A cross-family match may be useful as a lead, never as a layout voter.
-        usable = bool(row.get("eligible") and compatible and
+        usable = bool(row.get("eligible") and row.get("kind") == "fulltext" and compatible and
                       (not config.get("require_official") or row.get("proof_type") == "organizer"))
+        # Older indexes may contain unsliced excerpts. Never copy those into a run.
+        safe_study = row.get("kind") == "deck" or (row.get("kind") in {"excerpt", "speech"}
+                     and row.get("span") and row.get("source_sha256"))
         results.append(dict(row, score=score, matched=hits[:10], same_event=same,
-                            same_family=compatible, selected_for_learning=usable))
+                            same_family=compatible, selected_for_learning=usable,
+                            selected_for_study=bool(row.get("study_ready") and safe_study and compatible and
+                                (not config.get("require_official") or row.get("proof_type") == "organizer"))))
     results.sort(key=lambda r: (not r["same_event"], -r["score"], not r.get("verified"),
                                 -int(r.get("year") or 0), r["id"]))
     return family, results
