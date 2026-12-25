@@ -17,7 +17,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from lxml import etree
 from docx_xml_utils import (
     PLACEHOLDER_RE, editable_parts, load_part, normalize_key,
-    paragraph_text, paragraphs_by_locator, replace_placeholders, set_paragraph_text,
+    paragraph_text, paragraphs_by_locator, fill_inline, set_paragraph_text,
 )
 
 
@@ -53,10 +53,7 @@ def main() -> int:
                 part_changed = False
 
                 for locator, p in locators.items():
-                    text = paragraph_text(p)
-                    new_text = replace_placeholders(text, replacements, used_replacements)
-                    if new_text != text:
-                        set_paragraph_text(p, new_text)
+                    if fill_inline(p, replacements, used_replacements):
                         replaced_locators.add(locator)
                         part_changed = True
 
@@ -74,12 +71,8 @@ def main() -> int:
 
                 # Resolve intentionally nested placeholders once.
                 for locator, p in locators.items():
-                    text = paragraph_text(p)
-                    if PLACEHOLDER_RE.search(text) and replacements:
-                        new_text = replace_placeholders(text, replacements, used_replacements)
-                        if new_text != text:
-                            set_paragraph_text(p, new_text)
-                            part_changed = True
+                    if replacements and fill_inline(p, replacements, used_replacements):
+                        part_changed = True
 
                 if part_changed:
                     changed[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone="yes")

@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -22,13 +23,16 @@ def export_with_libreoffice(docx_path: Path, pdf_path: Path) -> bool:
         return False
     out_dir = pdf_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(out_dir), str(docx_path)]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    generated = out_dir / (docx_path.stem + ".pdf")
-    if proc.returncode == 0 and generated.exists():
-        if generated.resolve() != pdf_path.resolve():
-            shutil.move(str(generated), str(pdf_path))
-        return True
+    # Isolate the export so a stale PDF cannot masquerade as the latest render.
+    with tempfile.TemporaryDirectory(dir=out_dir) as temp:
+        profile = (Path(temp) / "profile").as_uri()
+        cmd = [soffice, f"-env:UserInstallation={profile}", "--headless", "--convert-to",
+               "pdf", "--outdir", temp, str(docx_path)]
+        proc = subprocess.run(cmd, capture_output=True, timeout=180)
+        generated = Path(temp) / (docx_path.stem + ".pdf")
+        if proc.returncode == 0 and generated.is_file() and generated.stat().st_size:
+            generated.replace(pdf_path)
+            return True
     return False
 
 
@@ -42,6 +46,7 @@ def export_with_word_com(docx_path: Path, pdf_path: Path) -> tuple[bool, str]:
         "$ErrorActionPreference = 'Stop'; "
         "$word = New-Object -ComObject Word.Application; "
         "$word.Visible = $false; "
+        "$word.AutomationSecurity = 3; "
         "$word.DisplayAlerts = 0; "
         "try { "
         f"  $doc = $word.Documents.Open('{src}', $false, $true); "
@@ -71,6 +76,8 @@ def main() -> int:
 
     docx_path = args.docx.resolve()
     pdf_path = args.pdf.resolve()
+    if docx_path == pdf_path or pdf_path.suffix.lower() != ".pdf":
+        raise SystemExit("请另存为 PDF，不可覆盖原件")
     if not docx_path.exists():
         raise SystemExit(f"DOCX 不存在：{docx_path}")
 
@@ -108,7 +115,7 @@ def main() -> int:
             result["render_warning"] = str(exc)
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
+    return 2 if "render_warning" in result else 0
 
 
 if __name__ == "__main__":

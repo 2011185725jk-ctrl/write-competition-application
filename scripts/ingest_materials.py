@@ -223,14 +223,17 @@ def main() -> int:
             record["text_sha256"] = text_hash
             record["non_whitespace_characters"] = len(re.sub(r"\s+", "", text))
             record["suggested_kind"] = suggest_kind(path.name, text, record["pages"])
-            if text_hash in text_hashes:
+            # Matching text can conceal different scans, figures or stamps.
+            visual = bool(record.get("media_files") or record.get("pages_with_little_text"))
+            if text_hash in text_hashes and not visual and record["extension"] != ".pdf":
                 record.update({"status": "text_duplicate", "text_duplicate_of": text_hashes[text_hash], "text_path": None})
             else:
-                text_hashes[text_hash] = material_id
+                if not visual and record["extension"] != ".pdf":
+                    text_hashes[text_hash] = material_id
                 text_path = text_dir / f"{material_id}.txt"
                 text_path.write_text(text, encoding="utf-8")
                 record["text_path"] = str(text_path.relative_to(out))
-                record["status"] = "needs_ocr" if record["pages_with_little_text"] and record["non_whitespace_characters"] < 1000 else "indexed"
+                record["status"] = "needs_ocr" if record["pages_with_little_text"] or (visual and not text.strip()) else "indexed"
             (record_dir / f"{material_id}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         except (BadZipFile, KeyError, OSError, ValueError, RuntimeError, etree.XMLSyntaxError) as exc:
             record.update({"status": "error", "error": f"{type(exc).__name__}: {exc}", "text_path": None})

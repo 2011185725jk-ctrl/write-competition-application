@@ -27,7 +27,7 @@
 脚本直接处理 OOXML 的 `w:p` 段落文本，覆盖正文、表格内段落、文本框以及常见页眉页脚/脚注部件，并原样复制 DOCX 中其他部件。文本中的 `\n` 会自动转为 OOXML `<w:br/>` 软换行，避免 Word/LibreOffice 把换行吞成空格。
 
 注意限制：
-- **段内混合格式会简化为第一个文本 run 的格式**。含粗体标签+普通内容混排时，优先只替换标签后的占位符，或填充后检查局部格式。
+- 占位符替换保留前后文字的混合格式，即使 Word 把标记拆成多个 run，填入内容也沿用标记起始格式。整段定位替换会沿用首个 run 的格式。复杂域、分页符、嵌套文本框请在填后核对。
 - 不会自动更新目录页码、分页、图片或 Word 内容控件属性。
 
 步骤：
@@ -80,7 +80,7 @@ python <skill-dir>/scripts/fill_docx.py template.docx output.docx --mapping cont
 python <skill-dir>/scripts/build_docx.py build-spec.json output.docx
 ```
 
-内置特性（v5.0）：
+内置特性：
 - **去模板化画报级视觉系统**（详见 `references/visual-design-system.md`）：75–80% 中性白/墨黑/冷灰主导，按章节语义分配多色强调（蓝/靛/松石/赭黄/陶土），告别单一主题色“绿表铺满全文”。
 - 三套克制配色主题：`eco_teal`（生态/绿色/农林）、`academic_blue`（学术/工科/大挑）、`innovation_red`（红旅/文创/社会治理），并支持白底画报封面（`cover_style: "editorial_white"`）。
 - 两套统一字体预设（避免“字体大杂烩”）：`modern_clean`（微软雅黑）与 `gb_official`（黑体标题 + 宋体正文，适合承诺书与正式配套表）。
@@ -104,8 +104,9 @@ python <skill-dir>/scripts/build_docx.py build-spec.json output.docx
 | `chapter_header` | `num`, `text`, `subtitle`, `accent` | 杂志风无底框章头（大号浅序号 + 章节英文 + 底线） |
 | `pull_quote` | `label`, `text`, `accent` | 留白大字核心定位引语（左侧细强调线） |
 | `card_grid` | `cols`, `items: [{tag, title, text, highlight, accent}]` | 语义多色卡片网格（痛点卡 / 创新优势卡） |
-| `diagram` | `width_cm`, `caption`, `spec` | 内联生成 300-DPI 语义多色图表（`process_flow` / `architecture_layers` / `ecosystem_cycle` / `roadmap_gantt` / `bar_line_chart` / `horizontal_bar_notes` / `quadrant_matrix` / `risk_heatmap`） |
-| `figure` | `path`, `width_cm`, `caption` | 嵌入高清 PNG 图表及题注（支持自动压缩） |
+| `diagram` | `width_cm`, `caption`, `spec` | 内联生成 300-DPI 语义多色图表（`isometric_layers` / `process_flow` / `architecture_layers` / `ecosystem_cycle` / `roadmap_gantt` / `bar_line_chart` / `horizontal_bar_notes` / `quadrant_matrix` / `risk_heatmap`） |
+| `figure` | `path`, `width_cm`, `max_height_cm`, `caption`, `source`, `alt`, `depth` | 等比适配页面，按 EXIF 方向摆正，静态位图重新编码并移除元数据，depth 可选原生浅阴影 |
+| `figure_pair` | `items` 含两组 figure 参数，外层可用 `caption`, `source`, `depth`, `max_height_cm` | 一行等高对照，原图比例不变，防跨页，图注和来源为可编辑文字 |
 | `field_box` | `label`, `max_chars`, `text` | 报名系统短文本速填框（自动统计并标红超限字符） |
 | `checklist` | `caption`, `items: [{status, item, detail, note}]` | 政策/行业合规自查表（`ok`/`warn`/`pending`） |
 | `signature_block` | `cols`, `items: [{role, line, date}]` | 空白签字与盖章框（严禁伪造签章） |
@@ -115,6 +116,7 @@ python <skill-dir>/scripts/build_docx.py build-spec.json output.docx
 
 ## 5. 排版、图表与附件
 
+- 图片路径相对构建 JSON 解析。检查图中细字和签章，原始证明文件单独保留。图像插入与立体示意详见[视觉规范](visual-design-system.md)。
 - 有官方格式规定时以规定为准；不要为了“设计感”擅自改变官方申报书字体、行距和页边距。
 - 图片直接嵌入 DOCX（非外链），建议 300 DPI，宽度不超页边距，图题在下、表题在上，编号连续。
 - 附录按官方顺序排列并加证据索引表；文件超限时优先压缩图片分辨率并复核印章/签字清晰度。

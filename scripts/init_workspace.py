@@ -38,14 +38,14 @@ def main() -> int:
         "category": "",
         "project_name": "",
         "anonymous_review": None,
-        "deliverables": ["申报书.docx", "政策符合性与申报配套材料包.docx"],
+        "deliverables": ["申报书.docx"],
         "deadline": "",
         "official_template": "",
         "official_notice_url": "",
         "constraints": {
             "page_limit": None,
             "max_chars": None,
-            "max_mb": 20.0,
+            "max_mb": None,
             "forbidden_terms": [],
             "required_terms": []
         },
@@ -59,18 +59,18 @@ def main() -> int:
         "numeric_consistency_review": "pending",
         "policy_compliance_review": "pending",
         "visual_review": "pending",
-        "submission_ready": False,
+        "review_fingerprint": "",
         "notes": []
     })
     write_json_if_missing(root / "06_compliance" / "portal-fields.json", {
-        "fields": [
-            {"label": "项目简介（200字精简版）", "max_chars": 200, "text": ""},
-            {"label": "项目摘要（500字网报版）", "max_chars": 500, "text": ""},
-            {"label": "核心创新与实践说明（1000字以内）", "max_chars": 1000, "text": ""}
-        ]
+        "fields": []
     })
 
     csv_templates = {
+        "review-map.csv": [
+            "id", "basis", "criterion", "points", "source_locator", "section",
+            "claim", "evidence_ids", "challenge", "decision"
+        ],
         "metric-register.csv": [
             "metric_id", "name", "value", "unit", "scope", "test_conditions",
             "as_of", "history_or_forecast", "evidence_ids", "allowed_variants", "notes"

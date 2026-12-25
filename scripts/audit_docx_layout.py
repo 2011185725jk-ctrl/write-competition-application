@@ -87,13 +87,52 @@ def check_heading_issues(headings: list[str]) -> dict:
     return {"duplicate_headings": dups[:10], "numbering_gaps": gaps[:10], "issues": issues}
 
 
+def picture_quality(zf, root, warnings):
+    """Estimate effective print density for Word body drawings at placed size."""
+    from io import BytesIO
+    import posixpath
+    from PIL import Image
+
+    rels = "word/_rels/document.xml.rels"
+    if rels not in zf.namelist():
+        return []
+    targets = {r.get("Id"): posixpath.normpath(posixpath.join("word", r.get("Target"))).lstrip("/")
+               for r in load_part(zf, rels) if r.get("TargetMode") != "External" and r.get("Target")}
+    metrics = []
+    for i, drawing in enumerate(root.iter(W + "drawing"), 1):
+        blips = drawing.xpath('.//*[local-name()="blip"]/@*[local-name()="embed"]')
+        size = drawing.xpath('.//*[local-name()="extent"]')
+        if not blips or not size:
+            continue
+        try:
+            name = targets[blips[0]]
+            with Image.open(BytesIO(zf.read(name))) as img:
+                w, h = img.size
+            cx, cy = (int(size[0].get(k)) for k in ("cx", "cy"))
+            crop = drawing.xpath('.//*[local-name()="srcRect"]')
+            if crop:
+                w *= 1 - sum(int(crop[0].get(k, 0)) for k in ("l", "r")) / 100000
+                h *= 1 - sum(int(crop[0].get(k, 0)) for k in ("t", "b")) / 100000
+            ppi = round(914400 * min(w/cx, h/cy))
+            distorted = abs((w/h)/(cx/cy)-1) > .05
+            metrics.append({"drawing": i, "media": name, "effective_ppi": ppi,
+                            "width_cm": round(cx/360000, 2), "aspect_warning": distorted})
+            if ppi < 150:
+                warnings.append(f"正文插图 {i} 约 {ppi} ppi，建议缩小版面占宽或找更清晰的原图")
+            if distorted:
+                warnings.append(f"正文插图 {i} 宽高比偏差超过 5%，检查拉伸或旋转")
+        except (OSError, KeyError, ValueError, TypeError, ZeroDivisionError):
+            warnings.append(f"正文插图 {i} 无法估算清晰度，检查原件或矢量渲染")
+    return metrics
+
+
 def audit_docx(path: Path, max_mb: float) -> dict:
     size_mb = round(path.stat().st_size / (1024 * 1024), 2)
     findings: list[str] = []
     warnings: list[str] = []
     metrics: dict = {"file_size_mb": size_mb, "max_mb": max_mb}
 
-    if size_mb > max_mb:
+    if path.stat().st_size > max_mb * 1024 ** 2:
         findings.append(f"文件体积 {size_mb} MB 超过常见上传上限 {max_mb} MB")
     elif size_mb > max_mb * 0.85:
         warnings.append(f"文件体积 {size_mb} MB 已接近 {max_mb} MB 上限，导出 PDF 后可能超限")
@@ -105,6 +144,7 @@ def audit_docx(path: Path, max_mb: float) -> dict:
         names = zf.namelist()
         root = load_part(zf, "word/document.xml")
 
+        metrics["pictures"] = picture_quality(zf, root, warnings)
         # Media bloat (both single giant files and cumulative PNG bloat)
         media = sorted(
             ((n, zf.getinfo(n).file_size) for n in names if n.startswith("word/media/") and not n.endswith("/")),
@@ -290,7 +330,7 @@ def audit_pdf(path: Path, max_mb: float) -> dict:
         "pages": info["page_count"],
         "pdf_backend": info["backend"],
     }
-    if size_mb > max_mb:
+    if path.stat().st_size > max_mb * 1024 ** 2:
         findings.append(f"PDF 体积 {size_mb} MB 超过常见上传上限 {max_mb} MB")
     elif size_mb > max_mb * 0.85:
         warnings.append(f"PDF 体积 {size_mb} MB 已接近 {max_mb} MB 上限")

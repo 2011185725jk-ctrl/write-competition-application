@@ -91,7 +91,7 @@ def read_pdf_info(path: Path) -> dict[str, Any]:
     raise RuntimeError("未检测到可用 PDF 读取库；请安装 pymupdf 或 pypdf（pip install pymupdf 或 pip install pypdf）。")
 
 
-def render_pdf_to_pngs(pdf_path: Path, out_dir: Path, dpi: int = 130, max_pages: int = 60) -> list[Path]:
+def render_pdf_to_pngs(pdf_path: Path, out_dir: Path, dpi: int = 130, max_pages: int | None = None) -> list[Path]:
     """Render PDF pages to PNG images using PyMuPDF when available."""
     mod = None
     for mod_name in ("pymupdf", "fitz"):
@@ -109,7 +109,7 @@ def render_pdf_to_pngs(pdf_path: Path, out_dir: Path, dpi: int = 130, max_pages:
     matrix = mod.Matrix(scale, scale)
     doc = mod.open(str(pdf_path))
     try:
-        count = min(len(doc), max_pages)
+        count = len(doc) if max_pages is None else min(len(doc), max_pages)
         for idx in range(count):
             page = doc[idx]
             pix = page.get_pixmap(matrix=matrix, alpha=False)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "竞赛申报书写作与评审"
+  short_description: "对照当届评分表打磨大学生竞赛申报书，核实证据、数字和盲审要求"
+  default_prompt: "用 $write-competition-application 对照本届评分表审查我的申报书，指出最影响评审的证据缺口，给出可以直接替换的段落。"

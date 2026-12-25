@@ -1,145 +1,71 @@
-# write-competition-application
+# 竞赛申报书写作与评审
 
-面向**大学生创新创业与学术科技汇报类竞赛**的开源 AI Agent Skill，支持：
+**write-competition-application · v6.0**　适用于中国国际大学生创新大赛、挑战杯和其他大学生创新创业、学术科技竞赛的 Agent Skill。
 
-- **中国国际大学生创新大赛**（原“互联网+”）
-- **“挑战杯”系列赛事**（区分“大挑”课外学术科技作品竞赛与“小挑”中国大学生创业计划竞赛）
-- **其他汇报/路演/创新创业类竞赛**（三创赛、节能减排、服务外包、职业规划、校级/省级项目申报等）
+从一段限字摘要到整本申报书，都可以按任务范围使用。它会围绕当届评分表查材料，找出评委可能质疑的句子，给出能由原始记录支持的改写。找图时，先核对团队实拍、测试图和证明文件，再按需查公开背景素材。
 
-它把 **规则检索 → 往届公开案例分层调研（A–E 级）→ 多版本材料去重索引 → 事实台账与指标核对 → 政策符合性与配套表单生成（响应表/承诺书/推荐表/佐证目录/网报短文本） → 官方 Word 模板填充 / 从零专业排版 DOCX → 排版缺陷与体积深度审计 → 跨平台 PDF 渲染验收 → 盲审深扫与合规报告** 固化成可复用工作流和本地 Python 工具链。
+## 看一个改稿例子
 
-> **红线声明**：本 Skill 严禁虚构专利号、实验数据、调研样本、财务实绩、获奖证明或参考文献；找不到往届公开全文时必须如实说明公开程度，绝不拼凑冒充；盲审版本会同时扫描正文、页眉页脚、图表/SmartArt XML、媒体文件名、文档属性及导出 PDF 正文/元数据。
+> 原稿写“效率提升 50%，拿到三家订单”。材料只有同批 120 件包裹的两次测试和三份试用意向函。
 
----
+一次用 18 分钟，一次用 12 分钟。按处理速度算增长 50%，按用时算减少约 33.3%。只测一轮又没有误分数，不能据此断言稳定提效。意向函只能证明试用意向。参见[评分表与改稿全过程](references/jury-review.md)。
 
-## 目录结构
+下图是**虚构教学示例**。分层图解释结构，二维表保留可复核的数字。Word 的正文、标题、表格和图题均可编辑。示意图由 [JSON 参数](examples/depth-demo.json)重绘。
 
-```text
-write-competition-application/
-├── SKILL.md                         # Skill 主工作流与触发描述（通用多 Agent 规范）
-├── README.md                        # 项目说明、安装与开源使用文档
-├── CHANGELOG.md                     # 版本更新日志
-├── LICENSE                          # MIT License
-├── requirements.txt                 # 可选/推荐 Python 依赖
-├── .gitignore
-├── references/                      # 按需加载的深度参考手册（Progressive Disclosure）
-│   ├── competition-guides.md        # 赛事区分、2026 届次变化提醒与写作框架
-│   ├── research-and-evidence.md     # 规则检索、A–E 级往届案例调研与来源登记规范
-│   ├── material-learning-and-blueprints.md # 本地多版本去重筛选、案例卡与蓝图
-│   ├── writing-and-fact-checking.md # 评分导向写作、证据链、反套话与交叉核对
-│   ├── policy-compliance-and-forms.md # 政策符合性响应、承诺书/推荐表/佐证目录/网报字数规范
-│   ├── empirical-lessons-and-patterns.md # 脱敏语料库十大高频缺陷与五类结构骨架
-│   ├── visual-design-system.md          # v5.0 去模板化画报风视觉系统（多语义色+图表决策+五种表型）
-│   └── docx-workflow.md                 # 模板填充(fill_docx)与画报精排版(build_docx v5.0)指南
-├── scripts/                         # 可直接执行的本地 Python 工具脚本
-│   ├── init_workspace.py            # 初始化非破坏性项目与合规工作区
-│   ├── ingest_materials.py          # 本地 DOCX/PDF/TXT/MD 材料建库与哈希去重
-│   ├── inspect_docx.py              # 解析官方 DOCX 模板段落定位符与占位符
-│   ├── fill_docx.py                 # 按占位符或定位符精准填充官方 DOCX（支持换行转 <w:br/>）
-│   ├── build_docx.py                # 去模板化画报排版 / 合规表单包引擎（v5.0，白底封面/五种表型/内联图表）
-│   ├── generate_diagrams.py         # 300-DPI 语义多色图表引擎（流程/架构/协同/甘特/柱线/条形/象限/热力图）
-│   ├── audit_docx_layout.py         # 字体混排、表格单调性、保护、边距、标题跳号、目录过期与体积审计
-│   ├── extract_numeric_claims.py    # 提取草稿数字陈述供口径与财务一致性复核
-│   ├── render_pdf_preview.py        # 跨平台导出 PDF（LibreOffice / Word COM）并切分 PNG 预览
-│   ├── validate_application.py      # 占位符、规则/政策矩阵、台账、体积、盲审深扫与 AI 腔检查
-│   ├── pdf_utils.py                 # 自动兼容 pymupdf / pypdf / pdfplumber 的 PDF 工具层
-│   ├── docx_xml_utils.py            # 共享 OOXML 读写与盲审审计工具
-│   └── pack_skill.py                # 校验并打包为可分发的 .skill 归档文件
-└── examples/                        # 脱敏 starter 配置示例
-    ├── README.md
-    ├── sample-content-map.json
-    └── sample-build-spec.json
-```
+<p align="center"><img src="examples/depth-demo.png" alt="读码工位的分层轴测图和测试对照表" width="640"></p>
 
----
+## 可以直接这样提问
 
-## 快速安装
+| 任务 | 发给 Agent 的请求 |
+|---|---|
+| 评审改稿 | 对照附件里的本届评分表，先列资格风险，再挑出最可能被追问的三句话。保留能核实的数字，给我替换段落和附件页码。 |
+| 找图和识图 | 在指定文件夹、旧计划书和检测报告里找能说明原型迭代的图。先给我带编号的候选总览，说明选择理由和盲审风险。 |
+| 立体排版 | 把有依据的结构画成轴测分解示意图，两版实拍等高并排。数据保留原刻度。给可编辑 Word 和 PDF，逐页看有没有跨页、模糊或遮挡。 |
+| 匿名网报 | 只改项目简介，含标点不超过 200 个字符。核对试用和订单、专利申请和授权，给可粘贴版本。 |
 
-### 1. 安装 Python 依赖
+## 安装与试用
 
-推荐 Python 3.10+：
+把整个仓库作为一个技能目录安装。已有同名副本时，在原仓库确认本地修改后用 `git pull --ff-only` 更新。下面以支持项目级 `.agents/skills` 的环境为例，其他环境请换成其技能目录。仓库保留 Antigravity 兼容的 `SKILL.md` 并提供 Codex 界面元数据。
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
+cd .agents/skills/write-competition-application
+python -m pip install -r requirements.txt
+python scripts/build_docx.py examples/depth-demo.json dist/demo.docx
+python scripts/render_pdf_preview.py dist/demo.docx --pdf dist/demo.pdf --pages-dir dist/pages
 ```
 
-> 说明：`fill_docx.py` / `inspect_docx.py` 仅需 `lxml`；`build_docx.py` 需要 `python-docx`；PDF 读取自动兼容 `pymupdf`、`pypdf`、`pdfplumber` 任一库；逐页渲染 PNG 需要 `pymupdf` 及本地已安装的 **LibreOffice** 或 **Windows Microsoft Word**。
+推荐 Python 3.10+，使用独立虚拟环境。导出 PDF 需要 LibreOffice 或 Windows Word。中文图表需要可用的中文字体，如微软雅黑或 Noto Sans CJK SC。仅使用文字指导时不必运行脚本。
 
-### 2. 安装为 Agent Skill
+## 从材料里找图
 
-**方式 A：Antigravity 全局 Skill（推荐，所有项目通用）**
-
-- Windows PowerShell：
-  ```powershell
-  git clone https://github.com/<your-username>/write-competition-application.git "$env:USERPROFILE\.gemini\config\skills\write-competition-application"
-  ```
-- macOS / Linux：
-  ```bash
-  git clone https://github.com/<your-username>/write-competition-application.git ~/.gemini/config/skills/write-competition-application
-  ```
-
-**方式 B：Antigravity 项目级 Skill**
-
-将仓库克隆或复制到目标项目的 `.agents/skills/write-competition-application/` 目录下。
-
-**方式 C：其他支持 `SKILL.md` 的 Agent**
-
-将本目录放入对应平台的全局或项目 `skills/` 目录即可（如 Claude Code 的 `~/.claude/skills/write-competition-application/`）；本 Skill 不绑定单一厂商私有工具名，可跨平台复用。
-
-**方式 D：发布 `.skill` 单文件归档（GitHub Releases）**
+以下命令从技能目录运行，`../materials` 请换成项目材料目录。输出目录仅存本地，避免与 Git 仓库或同步盘混用。
 
 ```bash
+python scripts/visual_library.py ../materials --out ../private-visuals
+python scripts/visual_library.py --out ../private-visuals --query 灯条 读码 反光
+python scripts/find_public_images.py --public-query "parcel sorting conveyor" --out ../public-images.json
+```
+
+- **本地**　独立图片、Word 和演示文件内嵌图、PDF 页面和位图按字节去重，保留出现位置。看 `visuals.json` 和总览图。检索使用图注附近文字、文件名、OCR 和看图后补充的标签。无文字照片要实际打开看。
+- **可选 OCR**　建库命令追加 `--ocr windows --lang zh-Hans-CN`，或在已安装 Tesseract 与语言包的环境追加 `--ocr tesseract --lang chi_sim+eng`。识别会漏读，不能代替原件核验。
+- **联网**　第三条命令将公开搜索词发送到 Openverse，追加 `--provider commons` 可改查 Wikimedia Commons。仅返回候选原页、尺寸和许可线索，不自动下载。公开配图不能证明团队实际做过项目。详见[素材检索与识图](references/visual-research.md)。
+
+## 全稿工作流
+
+1. [入口与任务选择](SKILL.md) · [赛事差异](references/competition-guides.md) · [通知、附件与往届作品](references/research-and-evidence.md)
+2. [多稿去重与版本选择](references/material-learning-and-blueprints.md) · [证据和计算口径](references/writing-and-fact-checking.md) · [配套表单](references/policy-compliance-and-forms.md)
+3. [官方模板与自主排版](references/docx-workflow.md) · [立体分解和对照图](references/visual-design-system.md) · [本地工作区与终稿检查](references/workspace.md)
+
+**升级提示**　原来的草稿检查命令仍可运行。`passed` 只代表本次自动检查结果。要得到 `submission_ready`，还需填写工作区记录，完成本版内容、数字、规则和逐页视觉复核。换稿后原复核不会沿用。脚本不核定参赛资格、事实真伪或获奖概率。不得代签、伪造实绩或隐瞒应披露的 AI 使用情况。
+
+## 测试和打包
+
+```bash
+python -m unittest discover -s tests -v
 python scripts/pack_skill.py . --out dist/write-competition-application.skill
 ```
 
----
+测试使用临时合成材料，不请求外部服务。打包前仅保留可公开的示例。请勿把真实参赛材料、合同、财务表、校名、个人信息、受保护的往届全文、图片索引或内部检查报告提交到仓库。
 
-## 使用示例（对话提示词）
-
-安装完成后，直接告诉 Agent：
-
-- “帮我用 `write-competition-application` 查一下 2026 年中国国际大学生创新大赛高教主赛道本科生创意组的规则和往届公开案例，然后根据我文件夹里的材料帮我填好本校官方 `.docx` 模板。”
-- “我们要参加第十五届‘挑战杯’中国大学生创业计划竞赛生态文明建设和绿色低碳发展组别，目前没有固定 Word 模板，请帮我规划结构、排版生成一份完整申报书并做合规检查。”
-- “我这里有 6 个版本的旧计划书，帮我去重索引、找出冲突数字并按评审标准输出待补事实清单。”
-
-### 核心脚本 CLI 速查
-
-```bash
-# 1. 初始化工作区
-python scripts/init_workspace.py ./my-comp-work --competition "挑战杯" --edition "第十五届/2026" --stage "校赛" --track "生态文明建设和绿色低碳发展"
-
-# 2. 本地材料去重与索引
-python scripts/ingest_materials.py ./raw_materials --out ./my-comp-work/03_materials/index --recursive
-
-# 3A. 有官方模板：解析并填充
-python scripts/inspect_docx.py template.docx --out inspect.json --text-out template.txt --include-empty
-python scripts/fill_docx.py template.docx 05_output/申报书.docx --mapping content-map.json
-
-# 3B. 无官方模板：按 JSON 规范生成专业排版 DOCX
-python scripts/build_docx.py build-spec.json 05_output/申报书.docx
-
-# 4. 提取数字陈述用于核对
-python scripts/extract_numeric_claims.py 05_output/申报书.docx --out 04_drafts/numeric-claims.csv
-
-# 5. 导出 PDF 并渲染每页 PNG 预览
-python scripts/render_pdf_preview.py 05_output/申报书.docx --pdf 05_output/申报书.pdf --pages-dir 04_drafts/pages
-
-# 6. 执行盲审深扫、台账、AI 腔、字数页数与规则矩阵验收
-python scripts/validate_application.py 05_output/申报书.docx \
-  --brief project-brief.json \
-  --ledger evidence-ledger.json \
-  --requirements requirements-matrix.csv \
-  --pdf 05_output/申报书.pdf \
-  --report 05_output/validation-report.json
-```
-
----
-
-## 开源隐私与贡献规范
-
-- **严禁提交真实参赛材料**：不要把包含姓名、学校、联系方式、未公开技术细节、合同、财务明细或受版权保护的往届全文提交到仓库或 PR。
-- 提交规则补充或脚本改进时，请先运行 `python scripts/pack_skill.py .` 校验 `SKILL.md` frontmatter 与压缩包完整性。
-
-## License
-
-MIT License
+[版本记录](CHANGELOG.md) · [MIT License](LICENSE)

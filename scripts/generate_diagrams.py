@@ -386,18 +386,20 @@ def render_horizontal_bar_notes(spec: dict[str, Any], p: dict[str, str], out: Pa
 
 def render_quadrant_matrix(spec: dict[str, Any], p: dict[str, str], out: Path) -> None:
     """2x2 competitive positioning bubble matrix (replaces repetitive comparison tables)."""
+    if not all(spec.get(key) for key in ("xlabel", "ylabel", "points")):
+        raise ValueError("quadrant_matrix 需提供 xlabel、ylabel 和有依据的 points")
+    for point in spec["points"]:
+        if not all(0 <= float(point[key]) <= 100 for key in ("x", "y")):
+            raise ValueError("四象限坐标必须在 0–100 之间")
     fig, ax = plt.subplots(figsize=(7.6, 3.85), dpi=300)
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
-
-    # Subtle target quadrant highlight (top-right)
-    ax.axvspan(50, 100, ymin=0.5, ymax=1.0, color=p["spruce_soft"], alpha=0.75, zorder=0)
     ax.axvline(50, color=p["line"], linestyle="--", lw=1.0, zorder=1)
     ax.axhline(50, color=p["line"], linestyle="--", lw=1.0, zorder=1)
 
-    quad_labels = spec.get("quadrants", ["高自治 / 高投入", "目标空位：高自治 / 轻投入", "弱自治 / 高投入", "弱自治 / 轻投入"])
+    quad_labels = spec.get("quadrants", ["", "", "", ""])
     ax.text(3, 96, quad_labels[0], fontsize=6.9, color=p["muted"], va="top", ha="left")
-    ax.text(97, 96, quad_labels[1], fontsize=7.1, color=p["spruce"], fontweight="bold", va="top", ha="right")
+    ax.text(97, 96, quad_labels[1], fontsize=6.9, color=p["muted"], va="top", ha="right")
     ax.text(3, 4, quad_labels[2], fontsize=6.9, color=p["muted"], va="bottom", ha="left")
     ax.text(97, 4, quad_labels[3], fontsize=6.9, color=p["muted"], va="bottom", ha="right")
 
@@ -416,11 +418,11 @@ def render_quadrant_matrix(spec: dict[str, Any], p: dict[str, str], out: Path) -
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.set_xticks([15, 50, 85])
-    ax.set_xticklabels(spec.get("x_ticks", ["高成本 / 重改造", "适中", "轻改造 / 快部署"]), fontsize=7.6, color=p["slate"])
+    ax.set_xticklabels(spec.get("x_ticks", ["低", "中", "高"]), fontsize=7.6, color=p["slate"])
     ax.set_yticks([15, 50, 85])
     ax.set_yticklabels(spec.get("y_ticks", ["低", "中", "高"]), fontsize=7.6, color=p["slate"])
-    ax.set_xlabel(spec.get("xlabel", "部署轻量化程度 →"), fontsize=8.6, color=p["ink"], labelpad=6)
-    ax.set_ylabel(spec.get("ylabel", "断网自治与中小场站适配度 →"), fontsize=8.6, color=p["ink"], labelpad=6)
+    ax.set_xlabel(spec["xlabel"], fontsize=8.6, color=p["ink"], labelpad=6)
+    ax.set_ylabel(spec["ylabel"], fontsize=8.6, color=p["ink"], labelpad=6)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     ax.spines["left"].set_color(p["line"])
@@ -601,7 +603,10 @@ def render_bar_line_chart(spec: dict[str, Any], p: dict[str, str], out: Path) ->
     plt.close(fig)
 
 
+from isometric import render_isometric
+
 RENDERERS = {
+    "isometric_layers": render_isometric,
     "process_flow": render_process_flow,
     "architecture_layers": render_architecture_layers,
     "ecosystem_cycle": render_ecosystem_cycle,

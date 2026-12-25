@@ -267,27 +267,91 @@ def set_tbl_grid(table, widths_cm: list[float]) -> None:
     tbl_pr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="{total_dxa}" w:type="dxa"/>'))
 
 
-def prepare_image_stream(img_path: Path, max_image_px: int | None) -> str | io.BytesIO:
-    if not max_image_px:
-        return str(img_path)
-    try:
-        from PIL import Image
-    except Exception:
-        return str(img_path)
-    with Image.open(img_path) as im:
-        w, h = im.size
-        if max(w, h) <= max_image_px and img_path.stat().st_size <= 1_500_000:
-            return str(img_path)
-        im = im.copy()
-        if max(w, h) > max_image_px:
+def prepare_image_stream(img_path, max_image_px):
+    """Orient from EXIF, remove private metadata, preserve line art."""
+    from PIL import Image, ImageOps
+    with Image.open(img_path) as original:
+        photo = original.format == "JPEG"
+        im = ImageOps.exif_transpose(original)
+        if max_image_px:
             im.thumbnail((max_image_px, max_image_px), Image.Resampling.LANCZOS)
+        im = im.convert("RGB" if photo else "RGBA")
+        im.info.clear()
         buf = io.BytesIO()
-        if im.mode in ("RGBA", "LA", "P"):
-            im.save(buf, format="PNG", optimize=True)
+        if photo:
+            im.save(buf, format="JPEG", quality=94, optimize=True)
         else:
-            im.save(buf, format="JPEG", quality=88, optimize=True)
+            im.save(buf, format="PNG", optimize=True)
         buf.seek(0)
-        return buf
+        return buf, im.size
+
+
+def put_picture(p, src, width, height, block):
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(5)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = bool(block.get("caption") or block.get("source"))
+    shape = p.add_run().add_picture(src, width=Cm(width), height=Cm(height))
+    shape._inline.docPr.set("descr", block.get("alt", block.get("caption", "")))
+    if block.get("depth", False):
+        props = shape._inline.graphic.graphicData.pic.spPr
+        props.append(parse_xml(f'<a:effectLst {nsdecls("a")}><a:outerShdw blurRad="62000" '
+                               'dist="29000" dir="5400000" algn="ctr" rotWithShape="0">'
+                               '<a:srgbClr val="153758"><a:alpha val="23000"/></a:srgbClr>'
+                               '</a:outerShdw></a:effectLst>'))
+
+
+def add_caption(container, block, theme, font):
+    for key in ("caption", "source"):
+        if not block.get(key):
+            continue
+        cp = container.add_paragraph()
+        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cp.paragraph_format.space_before = Pt(1)
+        cp.paragraph_format.space_after = Pt(4)
+        cp.paragraph_format.keep_together = True
+        cp.paragraph_format.keep_with_next = key == "caption" and bool(block.get("source"))
+        set_run_font(cp.add_run(block[key]), font, 9.2 if key == "caption" else 8.5, theme["slate"])
+
+
+def render_figures(doc, block, theme, font, usable_w, base_dir, max_image_px):
+    sec = doc.sections[-1]
+    max_h = sec.page_height.cm - sec.top_margin.cm - sec.bottom_margin.cm - 3.0
+    pair = block["type"] == "figure_pair"
+    items = block["items"] if pair else [block]
+    if pair and len(items) != 2:
+        raise ValueError("figure_pair 需要两张可比图片")
+    width = usable_w * (.47 if pair else .96)
+    prepared = []
+    for item in items:
+        stream, (w,h) = prepare_image_stream(base_dir / item["path"], max_image_px)
+        ratio = w/h
+        max_h = min(max_h, float(block.get("max_height_cm", max_h)),
+                    min(width, float(item.get("width_cm",width)))/ratio)
+        prepared.append((stream,ratio))
+    if max_h <= 0:
+        raise ValueError("图片可用高度或宽度不足")
+    if pair:
+        table = doc.add_table(rows=1, cols=2)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        set_table_fixed_layout(table)
+        set_table_no_borders(table)
+        set_tbl_grid(table, [usable_w/2]*2)
+        set_row_cant_split(table.rows[0])
+    for i, (stream,ratio) in enumerate(prepared):
+        item = items[i]
+        if pair:
+            cell = table.cell(0,i)
+            set_cell_margins(cell, 30, 65, 30, 65)
+            set_col_width_cm(cell, usable_w/2)
+            p = cell.paragraphs[0]
+        else:
+            p = doc.add_paragraph()
+        put_picture(p,stream,max_h*ratio,max_h,{"depth":block.get("depth",False), **item})
+        if pair:
+            add_caption(cell,item,theme,font)
+            cell.paragraphs[-1].paragraph_format.keep_with_next = bool(block.get("caption") or block.get("source"))
+    add_caption(doc,block,theme,font)
 
 
 def semantic_color(role: str | None, theme: dict[str, str]) -> str:
@@ -707,7 +771,7 @@ def render_block(
         return
 
     if btype == "heading1":
-        p = doc.add_paragraph()
+        p = doc.add_paragraph(style="Heading 1")
         p.paragraph_format.space_before = Pt(14)
         p.paragraph_format.space_after = Pt(6)
         p.paragraph_format.keep_with_next = True
@@ -716,7 +780,7 @@ def render_block(
         return
 
     if btype == "heading2":
-        p = doc.add_paragraph()
+        p = doc.add_paragraph(style="Heading 2")
         p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
@@ -725,7 +789,7 @@ def render_block(
         return
 
     if btype == "heading3":
-        p = doc.add_paragraph()
+        p = doc.add_paragraph(style="Heading 3")
         p.paragraph_format.space_before = Pt(8)
         p.paragraph_format.space_after = Pt(3)
         p.paragraph_format.keep_with_next = True
@@ -740,7 +804,7 @@ def render_block(
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(block.get("space_after", 5.5))
         p.paragraph_format.line_spacing = block.get("line_spacing", 1.38)
-        add_rich_text(p, block.get("text", ""), b_font, block.get("size", 9.6), theme["text"])
+        add_rich_text(p, block.get("text", ""), b_font, block.get("size", 10.5), theme["text"])
         return
 
     if btype == "bullets":
@@ -957,7 +1021,7 @@ def render_block(
         label = block.get("label", "字段")
         text = str(block.get("text", ""))
         max_chars = block.get("max_chars")
-        actual = len(text.replace("\n", "").replace("\r", ""))
+        actual = len(text)
         over = isinstance(max_chars, int) and actual > max_chars
         badge = f"当前 {actual} 字符" + (f" / 上限 {max_chars} 字符（{'超限！' if over else '合规'}）" if max_chars else "")
         badge_col = theme["terra"] if over else theme["spruce"]
@@ -1109,41 +1173,15 @@ def render_block(
         with tempfile.TemporaryDirectory() as td:
             img_file = Path(td) / "diagram.png"
             generate_diagram(dspec, img_file, theme=active_theme_name, font=h_font)
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.space_before = Pt(4)
-            p.paragraph_format.space_after = Pt(2)
-            p.paragraph_format.keep_with_next = bool(block.get("caption"))
-            p.add_run().add_picture(str(img_file), width=Cm(width_cm))
-        if block.get("caption"):
-            cp = doc.add_paragraph()
-            cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            cp.paragraph_format.space_before = Pt(0)
-            cp.paragraph_format.space_after = Pt(5)
-            set_run_font(cp.add_run(block["caption"]), b_font, 8.2, theme["muted"])
+            render_figures(doc, {**block, "type":"figure", "path":str(img_file), "width_cm":width_cm},
+                           theme, b_font, usable_w, base_dir, max_image_px)
         return
 
-    if btype == "figure":
-        img_path = Path(block["path"])
-        if not img_path.is_absolute():
-            img_path = base_dir / img_path
-        if not img_path.exists():
-            raise FileNotFoundError(f"图片文件不存在：{img_path}")
-        width_cm = min(float(block.get("width_cm", usable_w * 0.94)), usable_w)
-        img_src = prepare_image_stream(img_path, max_image_px)
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(5)
-        p.paragraph_format.space_after = Pt(2)
-        p.paragraph_format.keep_with_next = bool(block.get("caption"))
-        p.add_run().add_picture(img_src, width=Cm(width_cm))
-        if block.get("caption"):
-            cp = doc.add_paragraph()
-            cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            cp.paragraph_format.space_before = Pt(0)
-            cp.paragraph_format.space_after = Pt(5)
-            set_run_font(cp.add_run(block["caption"]), b_font, 8.2, theme["muted"])
+    if btype in ("figure", "figure_pair"):
+        render_figures(doc, block, theme, b_font, usable_w, base_dir, max_image_px)
         return
+
+    raise ValueError(f"未知内容块 {btype}，请核对 build-spec，避免漏排")
 
 
 def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None:
@@ -1171,7 +1209,7 @@ def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None
     sec.right_margin = Cm(safe_margin(margins_in.get("right"), 1.95))
     sec.header_distance = Cm(0.95)
     sec.footer_distance = Cm(0.95)
-    sec.different_first_page_header_footer = True
+    sec.different_first_page_header_footer = bool(spec.get("cover"))
     usable_w = 21.0 - sec.left_margin.cm - sec.right_margin.cm
 
     normal = doc.styles["Normal"]

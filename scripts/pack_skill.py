@@ -11,7 +11,7 @@ EXCLUDE_DIRS = {"__pycache__", ".git", ".venv", "dist", "node_modules"}
 EXCLUDE_FILES = {".DS_Store", "Thumbs.db"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
 INCLUDE_TOP_FILES = {"SKILL.md", "README.md", "LICENSE", "requirements.txt", "CHANGELOG.md"}
-INCLUDE_DIRS = {"references", "scripts", "resources", "examples"}
+INCLUDE_DIRS = {"agents", "references", "scripts", "resources", "examples"}
 
 
 def validate_skill_md(skill_md: Path) -> str:

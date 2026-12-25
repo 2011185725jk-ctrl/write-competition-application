@@ -11,3 +11,16 @@ my-comp-work/
 03_materials/
 04_drafts/
 05_output/
+
+01_requirements/
+02_benchmarks/
+06_compliance/
+project-brief.json
+review-status.json
+evidence-ledger.json
+sources.json
+content-map.json
+requirements-matrix.csv
+metric-register.csv
+section-blueprint.csv
+review-map.csv

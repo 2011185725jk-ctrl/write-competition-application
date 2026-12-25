@@ -30,7 +30,7 @@ def audit_extra_parts(names: list[str]) -> list[str]:
 
 
 def load_part(zf: ZipFile, name: str) -> etree._Element:
-    return etree.fromstring(zf.read(name))
+    return etree.fromstring(zf.read(name), parser=etree.XMLParser(resolve_entities=False, no_network=True))
 
 
 def paragraphs_by_locator(root: etree._Element, part: str) -> dict[str, etree._Element]:
@@ -123,18 +123,36 @@ def normalize_key(key: str) -> str:
     return match.group(1).strip() if match else key
 
 
-def replace_placeholders(
-    text: str,
-    replacements: dict[str, str],
-    used: set[str],
-    missing: set[str] | None = None,
-) -> str:
-    def repl(match: re.Match[str]) -> str:
+def fill_inline(p: etree._Element, replacements: dict[str, str], used: set[str]) -> bool:
+    """Edit just the placeholder span, including when Word splits it across runs."""
+    nodes = [n for n in p.iter(W+"t") if next(n.iterancestors(W+"p"), None) is p]
+    values = [n.text or "" for n in nodes]
+    text = "".join(values)
+    spans = []
+    cursor = 0
+    for value in values:
+        spans.append((cursor, cursor+len(value)))
+        cursor += len(value)
+    # Reverse order keeps offsets valid for multiple fields in the same text node.
+    dirty = set()
+    for match in reversed(list(PLACEHOLDER_RE.finditer(text))):
         key = match.group(1).strip()
-        if key in replacements:
-            used.add(key)
-            return replacements[key]
-        if missing is not None:
-            missing.add(match.group(0))
-        return match.group(0)
-    return PLACEHOLDER_RE.sub(repl, text)
+        if key not in replacements:
+            continue
+        used.add(key)
+        for i, (left, right) in enumerate(spans):
+            if left == right or left >= match.end() or right <= match.start():
+                continue
+            start = max(0, match.start()-left)
+            end = min(right, match.end())-left
+            value = replacements[key] if left <= match.start() else ""
+            values[i] = values[i][:start] + value + values[i][end:]
+            dirty.add(i)
+    for i in dirty:
+        node = nodes[i]
+        parent = node.getparent()
+        temporary = etree.Element(W + "r")
+        _write_text_with_breaks(temporary, values[i])
+        index = parent.index(node)
+        parent[index:index+1] = list(temporary)
+    return bool(dirty)
