@@ -26,7 +26,7 @@ ROUTES = {
     "science": ("实验与研究", r"对照组|科研|实验|研究论文|样本量|统计分析|论文竞赛|\b(?:experiment|research|paper competition|science fair|hypothesis)\b",
                 "summary context gap method results validation discussion limits conclusion",
                 "plot chart diagram", "academic_blue", "从可检验的问题出发，交代样本、对照和方法，分开观察、解释与外推。"),
-    "venture": ("创业与商业", r"创业|融资|商业计划|商业模式|毛利|客户|营收|\b(?:startup|entrepreneurship|business plan|unit economics|customers?)\b",
+    "venture": ("创业与商业", r"创业|融资|商业计划|商业模式|毛利|客户|营收|财务分析|现金流|估值|cfa institute research challenge|equity research|cash flow|valuation|\b(?:startup|entrepreneurship|business plan|unit economics|customers?)\b",
                 "problem gap design validation results feasibility impact limits",
                 "photo chart flow", "innovation_red", "先说明谁因什么付费。按同一口径比较替代方案、交付成本和已验证订单。"),
     "public": ("公益与社会实践", r"公益|乡村振兴|社区服务|社会实践|志愿服务|社会创新|\b(?:community service|social impact|public service|volunteer)\b",
@@ -38,7 +38,7 @@ ROUTES = {
     "writing": ("写作与论辩", r"征文|写作比赛|辩论|文学|诗歌|演讲比赛|\b(?:essay|debate|poetry|creative writing)\b",
                 "context problem gap discussion conclusion", "", "academic_blue",
                 "保留作者声音。用具体细节支撑观点，在关键转折处回应最强反例。默认不配图库图。"),
-    "general": ("综合评审", r"$^", "problem context design method results validation limits impact",
+    "general": ("综合评审", r"(?!)", "problem context design method results validation limits impact",
                 "diagram chart photo", "eco_teal", "先明确评委要判断的事，再给对应证据和适用边界。"),
 }
 PURPOSE = {
@@ -162,11 +162,19 @@ def compare(files, out, config, family, event, topics, language):
             continue
         confirm_visuals(metrics, rec)
         item["award"] = {k: rec[k] for k in ("level", "event", "award", "year", "locator", "proof_url",
-                                            "checked_on", "family", "track") if rec.get(k)}
+                                            "checked_on", "family", "track", "proof_type") if rec.get(k)}
+        if config.get("require_official") and rec.get("proof_type") != "organizer":
+            item["status"] = "needs_official_record"
+            continue
+        if (config.get("countries") and rec.get("country") not in strings(config["countries"]) or
+                config.get("years") and rec.get("year") not in strings(config["years"])):
+            item["status"] = "outside_scope"
+            continue
         if rec["level"] not in eligible_levels:
             item["status"] = "other_level"
             continue
-        same_event = bool(event) and fold(rec["event"]) == fold(event)
+        from case_match import event_group
+        same_event = bool(event_group(event) & event_group(rec["event"]))
         if rec["family"] != family:
             item["status"] = "different_family"
             continue
@@ -178,7 +186,7 @@ def compare(files, out, config, family, event, topics, language):
             item["status"] = "different_event"
             continue
         overlap = tokens & terms(" ".join([row.get("title", ""), *strings(rec.get("topics"))]), {})
-        score = {"event": 20 if same_event else 0, "track": 5 if track and rec.get("track") else 0,
+        score = {"event": 20 if same_event else 0, "track": 5 if same_event and track and rec.get("track") else 0,
                  "topic": min(8, 2 * len(overlap)), "language": 2 if metrics["language"] == language else 0}
         item.update(status="candidate", score=sum(score.values()), components=score)
     ranked = sorted([r for r in compared if r["status"] == "candidate"],

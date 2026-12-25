@@ -35,3 +35,16 @@ review-map.csv
 **/filled.docx
 **/draft.docx
 **/draft.pdf
+
+# Keep previous submissions and the private search index local.
+case-library*/
+*.sqlite3*
+**/originals/
+**/rosters/
+**/case-matches.json
+**/last-sync.json
+**/refresh-*.json
+**/reports/
+**/case-matches.html
+**/strategy.json
+**/strategy.md

@@ -53,7 +53,13 @@ def main() -> int:
                 packed.append(arcname)
             elif child.is_dir() and child.name in INCLUDE_DIRS:
                 for p in sorted(child.rglob("*")):
-                    if not p.is_file():
+                    if not p.is_file() or p.is_symlink():
+                        continue
+                    parents = p.parents[:len(p.relative_to(skill_dir).parts)-1]
+                    if (p.name in {"last-sync.json", "case-matches.json", "case-matches.html", "strategy.json", "strategy.md"} or ".sqlite3" in p.name
+                            or any(q.name in {"originals", "rosters", "reports"} or q.name.startswith("case-library")
+                                   or (q / "cases.sqlite3").exists() or (q / "manifest.json").is_file()
+                                   for q in parents)):
                         continue
                     rel_parts = set(p.relative_to(skill_dir).parts)
                     if rel_parts & EXCLUDE_DIRS or p.name in EXCLUDE_FILES or p.suffix in EXCLUDE_SUFFIXES:

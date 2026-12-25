@@ -168,6 +168,8 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             reuse(reuse_path, out, report)
         else:
             acquire(job, base, out, report, spec, offline)
+        from case_library import use_library
+        notes = use_library(job, base, spec, out, report, bool(offline or reuse_path))
         review(report["files"], job.get("review", {}))
         counts = Counter(row["role"] for row in report["files"])
         learn = job.get("learning") is not False and bool(
@@ -176,7 +178,7 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             from entry_strategy import adapt, check_limits, study_report
             spec, layout, plan = adapt(job, spec, report["files"], out, report["language"])
             save(out / "strategy.json", plan)
-            (out / "strategy.md").write_text(study_report(plan, report["language"]), encoding="utf-8")
+            (out / "strategy.md").write_text(study_report(plan, report["language"]) + notes, encoding="utf-8")
             report["outputs"].extend(["strategy.md", "strategy.json"])
             report["strategy"] = {k: plan[k] for k in ("family", "selected", "basis", "order_action", "locked")}
             if (job.get("learning") or {}).get("require_verified") and not plan["selected"]:
@@ -215,7 +217,8 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             for message in report.get(check, {}).get("errors", []):
                 issues(report, check, message)
                 report["incomplete"] = True
-        if not report["files"] and not any(s.endswith(".docx") for s in report["outputs"]):
+        if (not report["files"] and not any(s.endswith(".docx") for s in report["outputs"])
+                and not report.get("case_matches", {}).get("leads")):
             issues(report, "files", "No materials or drafts produced")
             report["incomplete"] = True
     except Exception as exc:

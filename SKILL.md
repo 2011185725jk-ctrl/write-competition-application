@@ -1,7 +1,7 @@
 ---
 name: write-competition-application
 description: >-
-  Research worldwide competitions and awards, find official rules, briefs, past entries, datasets, papers, code and images, download public originals, analyze award-winning writing patterns, choose layouts and figure types, and prepare or review contest submissions in the required language and format. 全球赛事检索、参赛素材搜集、下载高清图片与往届获奖作品和官方模板、赛题分析、国奖作品学习、写作逻辑与配图风格分析、申报书撰写、立体示意图渲染、自动排版和提交检查。适用于学科奥赛、数模、编程、数据挑战、科研、工程、设计、摄影影视、写作辩论、技能体育、公益、创业和其他赛事。仅在与竞赛、奖项或征集活动相关时触发。
+  Find past winning entries and official templates, match a project to similar work, and prepare illustrated contest submissions. 用于挑战杯、国创赛、数模等国内外比赛。找获奖全文、查规则、建案例库、配图排版、写申报书或审稿。仅在竞赛、评奖或征集任务中使用。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
@@ -17,6 +17,13 @@ Answer in the user's language. Produce entry text in the language required by th
 - **找真题、数据、代码和研究材料**。按[素材搜集流程](references/collecting-materials.md)检索并打开关键原件。说明适用范围、出处和缺口。
 - **准备作品、报名、训练或审稿**。按[赛制与交付物](references/global-playbook.md)判断是现场表现、文件测试、作品评选、研究报告或申请表。核实当届 AI、外援、原创、外部数据和代码许可，区分训练与正在进行的受限比赛。只提供规则允许的协助。遵守用户“只诊断不重写”等范围。
 - **交付前自查**。以官方样例和门户实际约束检查。CSV、ZIP、图像、限字文本及其他文件见[文件检查](references/entry-checks.md)。Word 要求见下文。未核实的项目列为待确认，程序检查不代表获准参赛。
+
+## 先找与项目最像的作品
+
+- 用户找往届作品、要求持续学习或要按国奖稿改写时，先看[案例库](references/case-library.md)。由 Agent 执行安装依赖、建库、更新、下载和匹配，使用项目工作区内固定的私有库，避免每次启动新库。首次可运行 `python scripts/case_library.py sync --library ../case-library`。只找国内可加 `--pack china`。离线或用户限制来源时遵守限制。只问一条规则或润色一句话时跳过建库。
+- 读取项目书，抽取要解决的问题、技术方法、应用对象和可用证据。对照[示例](examples/case-match.json)生成任务，写入正确的本地库路径。默认配置 `update_after_days: 7` 和 `auto_ingest: true`。查近期主办方发布页并按需新增来源，绑定列表不会自行找到新一届页面。仅限同赛国奖时必须同时限制赛事、国家、级别及指定组别，设置 `learning.require_official: true`。
+- 打开 `case-matches.html`，给出哪些作品值得借鉴以及不宜照搬的条件。没找到同赛原稿时，用 `case-matches.json` 的公开题名和学校继续查组委会、学校、获奖团队和机构库，然后运行新的来源同步。找到真实完整原件后查奖项与版本，再按下节流程学习。只读到介绍就指出阅读边界。需要全文却未找到时列出缺口，不能拿普通论文或海外获奖稿顶替。
+- 用户只想试用时可运行[城市热岛练习](examples/case-match.json)，选择新输出目录，打开匹配结果和 `strategy.md`。不要将练习数据混入用户稿件。
 
 ## 按比赛和项目选写法
 
