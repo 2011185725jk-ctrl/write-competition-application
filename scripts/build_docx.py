@@ -362,6 +362,10 @@ def render_figures(doc, block, theme, font, usable_w, base_dir, max_image_px):
         set_table_no_borders(table)
         set_tbl_grid(table, [usable_w/2]*2)
         set_row_cant_split(table.rows[0])
+    above = not pair and block.get("caption_position") == "above" and block.get("caption")
+    if above:
+        add_caption(doc, {"caption": block["caption"]}, theme, font)
+        doc.paragraphs[-1].paragraph_format.keep_with_next = True
     for i, (stream,ratio) in enumerate(prepared):
         item = items[i]
         if pair:
@@ -372,10 +376,12 @@ def render_figures(doc, block, theme, font, usable_w, base_dir, max_image_px):
         else:
             p = doc.add_paragraph()
         put_picture(p,stream,max_h*ratio,max_h,{"depth":block.get("depth",False), **item})
+        if above:
+            p.paragraph_format.keep_with_next = bool(block.get("source"))
         if pair:
             add_caption(cell,item,theme,font)
             cell.paragraphs[-1].paragraph_format.keep_with_next = bool(block.get("caption") or block.get("source"))
-    add_caption(doc,block,theme,font)
+    add_caption(doc, {**block, "caption": None} if above else block, theme, font)
 
 
 def semantic_color(role: str | None, theme: dict[str, str]) -> str:

@@ -1,7 +1,7 @@
 ---
 name: write-competition-application
 description: >-
-  Research worldwide competitions and awards, find official rules, briefs, past entries, datasets, papers, code and images, download public originals, match images to sections, and prepare or review contest submissions in the required language and format. 全球赛事检索、参赛素材搜集、下载高清图片与往届获奖作品和官方模板、赛题分析、申报书撰写、自动配图排版和提交检查。适用于学科奥赛、数模、编程、数据挑战、科研、工程、设计、摄影影视、写作辩论、技能体育、公益、创业和其他赛事。仅在与竞赛、奖项或征集活动相关时触发。
+  Research worldwide competitions and awards, find official rules, briefs, past entries, datasets, papers, code and images, download public originals, analyze award-winning writing patterns, choose layouts and figure types, and prepare or review contest submissions in the required language and format. 全球赛事检索、参赛素材搜集、下载高清图片与往届获奖作品和官方模板、赛题分析、国奖作品学习、写作逻辑与配图风格分析、申报书撰写、立体示意图渲染、自动排版和提交检查。适用于学科奥赛、数模、编程、数据挑战、科研、工程、设计、摄影影视、写作辩论、技能体育、公益、创业和其他赛事。仅在与竞赛、奖项或征集活动相关时触发。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
@@ -17,6 +17,13 @@ Answer in the user's language. Produce entry text in the language required by th
 - **找真题、数据、代码和研究材料**。按[素材搜集流程](references/collecting-materials.md)检索并打开关键原件。说明适用范围、出处和缺口。
 - **准备作品、报名、训练或审稿**。按[赛制与交付物](references/global-playbook.md)判断是现场表现、文件测试、作品评选、研究报告或申请表。核实当届 AI、外援、原创、外部数据和代码许可，区分训练与正在进行的受限比赛。只提供规则允许的协助。遵守用户“只诊断不重写”等范围。
 - **交付前自查**。以官方样例和门户实际约束检查。CSV、ZIP、图像、限字文本及其他文件见[文件检查](references/entry-checks.md)。Word 要求见下文。未核实的项目列为待确认，程序检查不代表获准参赛。
+
+## 按比赛和项目选写法
+
+- 用户希望学习获奖稿、提升方案或准备完整作品时，执行[往届作品分析](references/award-learning.md)。由 Agent 主动查当届规则和官方获奖记录，下载可用原件，按题目、组别和正式名单核对身份。不得凭文件名认定国奖。只核实到摘要、节选或名单时如实标注。
+- 运行 `prepare_submission.py` 取得 `strategy.md` 与 `strategy.json`。先查样本能否比较，再看论证顺序、典型段落、图表位置和版面。打开原页核对关键转折和图种，结合本项目证据写作。已有图题不足以识别图种时，用 `visual_checks` 记录原页观察。通过 `--reuse` 应用已核实样本，不让用户编辑配置。
+- 比较至少两种有意义的写法，按当届评分项、项目证据和页面限制选用。新稿可按 `purpose` 组织整节。改已有稿保留数字、原意、引用和固定结构。写作时把图的作用落到附近一句可核对的判断。样本中没有共同做法就说明差异。严禁搬运原文、图片或成绩。
+- 立体结构只用于有部件依据的解释图。工程、设计类参见[立体示例](examples/engineering-job.json)。定量比较使用二维刻度。实际样本和官方模板冲突时执行当届要求。匿名与禁止外部协助的规则优先。
 
 ## 选图、配图与原件
 

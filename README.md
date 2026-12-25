@@ -1,12 +1,30 @@
 # 全球竞赛素材搜集与参赛助手
 
-**write-competition-application · v8.0**　[English](README.en.md) · [技能入口](SKILL.md) · [下载与自动配图](references/auto-production.md) · [版本记录](CHANGELOG.md)
+**write-competition-application · v9.0**　[English](README.en.md) · [技能入口](SKILL.md) · [获奖作品学习](references/award-learning.md) · [下载与自动配图](references/auto-production.md) · [版本记录](CHANGELOG.md)
 
 从找比赛、读赛题、找原始材料，到准备和复核参赛文件。适用于学生、教师、研究者、创作者、专业选手和团队。保留中文竞赛申报书和 Word 排版流程。以比赛实际要提交的内容为准。
 
 > 可以直接说“请读我的项目书，下载本届官方模板、往届获奖原稿和适合做说明的高清图。把能用的图排到相关段落，给我可编辑 Word、PDF 和原件文件夹。团队实测部分只用我提供的照片。”
 
 Agent 会从当届要求和项目正文提取检索条件，打开原件复核，再交付本地文件。用浏览器打开 `index.html` 即可看缩略图、已配图章节、原始文件与缺失项。联网检索只发送公开关键词，项目全文留在本地处理。
+
+## 先看往届作品怎样回答问题，再选本项目的写法
+
+新版会比较可核实的往届作品，给出带页码或段落号的观察记录。它会区分哪些章节顺序有共识、哪些有分歧，核对图表的用途，并按赛事和项目调整自由排版稿。原件不上传训练服务。并非每份获奖作品都适用于本届。
+
+| 本项目需要 | 执行方式 |
+|---|---|
+| 学国奖作品 | 交叉核对展示页和正式名单。原稿按文件摘要绑定。内置三篇中国数模国奖作品的局部阅读笔记，注明来源和范围。 |
+| 找到适合的写法 | 按赛制、评分项、项目内容和证据选方案。新稿可整节排序，已有稿默认保留顺序。 |
+| 选择配图和排版 | 摘取图种、图题位置、正文大小和版面留白。工程部件可做立体分解，数值比较保留二维坐标。 |
+| 知道为什么这么选 | 查看 `strategy.md` 和 `strategy.json`，追溯原页、投票依据、未采用样本和需补的项目证据。 |
+
+<details>
+<summary>查看新版工程结构图与单页成稿</summary>
+
+<p align="center"><img src="examples/engineering-preview.png" alt="读码工位的立体组件、图注及同条件对照表，数据为教学示例" width="650"></p>
+
+</details>
 
 | 我正在准备 | 可以直接交给 Agent 的任务 |
 |---|---|
@@ -35,6 +53,16 @@ git clone https://github.com/2011185725jk-ctrl/write-competition-application.git
 cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
 ```
+
+### 直接试用作品分析和立体排版
+
+```bash
+python scripts/prepare_submission.py examples/engineering-job.json --offline --out ../engineering
+python scripts/prepare_submission.py examples/modeling-job.json --offline --out ../modeling
+python scripts/prepare_submission.py examples/study-awards.json --materials-only --out ../study
+```
+
+前两条离线运行，分别展示工程立体图和数模章节排序。第三条从日本统计中心获取两届政府奖作品，按正式出处和文件摘要核对样本。查看[分析流程和样例说明](references/award-learning.md)。PDF 渲染需要 LibreOffice 或 Windows Word，只有 Word 需求可加 `--no-pdf`。每次用空目录。
 
 ### 下载原件并排成 Word
 

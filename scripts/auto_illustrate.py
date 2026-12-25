@@ -114,6 +114,21 @@ def fit(row, spec, width, height, ppi):
     return cm, round(cm*h/w, 2), math.floor(px*2.54/cm)
 
 
+VISUAL_TYPES = {
+    "map": r"地图|分布图|地形图|\bmap\b",
+    "chart": r"柱状|饼图|条形图|\bchart\b",
+    "plot": r"折线|散点|曲线|\b(?:plot|curve|graph)\b",
+    "flow": r"流程|步骤|\b(?:flow|flowchart|workflow)\b",
+    "diagram": r"结构|示意|原理|\b(?:diagram|schematic)\b",
+    "photo": r"照片|实拍|现场|\b(?:photo|photograph)\b",
+}
+
+
+def visual_type(text, usage):
+    return next((name for name, rx in VISUAL_TYPES.items() if re.search(rx, text, re.I)),
+                "diagram" if usage == "diagram" else "unknown")
+
+
 def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> tuple[dict, list[dict]]:
     """Return a fresh build spec and an ordered log of placements, indexed to the input."""
     options = options or {}
@@ -136,6 +151,7 @@ def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> t
     project = terms(" ".join([spec.get("title", ""), spec.get("doc_title", ""),
                               (spec.get("cover") or {}).get("title", ""),
                               *strings(spec.get("keywords")), *strings(spec.get("project_keywords"))]), aliases)
+    preferences = strings(options.get("preferred_visuals"))
     reserved, candidates = set(), []
     slots = sections(blocks, reserved)
     for row in images:
@@ -158,7 +174,9 @@ def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> t
         if not size or any(contains(fold(primary + " " + desc), t) for t in exclude):
             continue
         focus = terms(primary, aliases)
-        candidates.append((row, size, caption, focus, focus | terms(desc, aliases)))
+        kind = visual_type(primary, row["usage"])
+        bonus = 1 / (preferences.index(kind) + 1) if kind in preferences else 0
+        candidates.append((row, size, caption, focus, focus | terms(desc, aliases), bonus))
 
     choices = []
     for slot, (heading, paragraphs) in enumerate(slots):
@@ -168,8 +186,8 @@ def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> t
             text = block["text"]
             body = terms(text, aliases)
             keys = terms(" ".join(strings(block.get("keywords")) or strings(heading.get("keywords"))), aliases)
-            proof = PROOF.search(section + " " + text)
-            for row, size, caption, focus, all_terms in candidates:
+            proof = block.get("project_only") or PROOF.search(section + " " + text)
+            for row, size, caption, focus, all_terms, bonus in candidates:
                 if proof and row["usage"] != "project":
                     continue
                 matched = all_terms & (keys | heading_terms | body)
@@ -182,7 +200,7 @@ def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> t
                          + min(2, len(all_terms & project)))
                 quality = row.get("quality")
                 quality = quality if type(quality) in (int, float) and math.isfinite(quality) else 0
-                rank = (-score, -quality, -size[0]*size[1], index, str(row["id"]))
+                rank = (-score, -bonus, -quality, -size[0]*size[1], index, str(row["id"]))
                 choices.append((rank, slot, index, section, row, size, caption, sorted(matched)))
 
     language = options.get("language") or spec.get("language")
@@ -206,6 +224,7 @@ def illustrate(spec: dict, images: list[dict], options: dict | None = None) -> t
         figure = {"type": "figure", "path": str(row["path"]), "width_cm": size[0],
                   "max_height_cm": height, "caption": prefix + caption, "alt": caption,
                   "source": row["source"], "depth": bool(options.get("depth", True)),
+                  "caption_position": options.get("caption_position", "below"),
                   "id": row["id"], "sha256": row.get("sha256", "")}
         placed[index] = figure, log
     for index in sorted(placed, reverse=True):

@@ -154,7 +154,9 @@ def documents(job, base, out, report, keywords, offline):
     if any(not re.fullmatch(r"(?:19|20)\d{2}", y) for group in years.values() for y in group):
         raise ValueError("Use four-digit strings for winner_years and template_years")
     rows = [(row, True) for row in job.get("documents", [])]
-    pages = strings(job.get("organizer_pages")) or event_pages(job.get("event"))
+    pages = strings(job.get("organizer_pages"))
+    if not pages and not rows:
+        pages = event_pages(job.get("event"))
     hosts = {_hostname(h) for h in strings(job.get("file_hosts"))}
     if not offline:
         valid = [link for p in pages if (link := safe_page(p))]

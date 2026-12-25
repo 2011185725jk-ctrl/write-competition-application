@@ -4,6 +4,20 @@
 
 Use **write-competition-application** to find competitions, locate official briefs and past work, research an entry or review files before submission. Ask in your language and specify the required entry language. The skill works with student, professional, individual and team competitions. It adapts to the actual judging process, from automated scoreboards to juried art and live events.
 
+## Study award-winning submissions
+
+Version 9 analyses local PDF and Word entries. Bind each verified award to the organizer record and original file digest. The agent compares section order, supporting arguments, figure types, caption positions and layout. It reports conflicts, preserves existing drafts and protects fixed forms. The analysis runs locally and does not train a model. See the [workflow](references/award-learning.md) and [engineering preview](examples/engineering-preview.png).
+
+After installing the dependencies, try a layered engineering drawing, an example of reordering new sections, or a study of two past Japanese government award entries. The last command requires internet access.
+
+```bash
+python scripts/prepare_submission.py examples/engineering-job.json --offline --out ../engineering
+python scripts/prepare_submission.py examples/modeling-job.json --offline --out ../modeling
+python scripts/prepare_submission.py examples/study-awards.json --materials-only --out ../study
+```
+
+Check `strategy.md` for editing advice and `strategy.json` for individual observations and exclusions. The heading and argument detectors currently focus on Chinese, English and Japanese. Unverified records do not vote on the layout.
+
 ## Try a request
 
 - “I am based in Mexico and entering as an individual. Find programming contests I can enter directly. Verify age limits, local qualifying rounds, fees, deadlines and time zones on the organizer's site.”

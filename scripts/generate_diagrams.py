@@ -5,6 +5,8 @@ Avoids monochrome AI-template monotony by pairing neutral paper/ink tones with
 purposeful semantic accents (spruce, slate blue, indigo, ochre, terracotta).
 
 Supported kinds:
+- depth_layers (lit, exploded assemblies)
+- isometric_layers
 - process_flow
 - architecture_layers
 - ecosystem_cycle
@@ -604,9 +606,11 @@ def render_bar_line_chart(spec: dict[str, Any], p: dict[str, str], out: Path) ->
 
 
 from isometric import render_isometric
+from depth_render import render_depth
 
 RENDERERS = {
     "isometric_layers": render_isometric,
+    "depth_layers": render_depth,
     "process_flow": render_process_flow,
     "architecture_layers": render_architecture_layers,
     "ecosystem_cycle": render_ecosystem_cycle,

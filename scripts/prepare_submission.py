@@ -108,6 +108,8 @@ def compose(spec, layout, out, report):
     local = [dict(r, path=str(out / r["path"])) for r in photos.values()]
     result, placements = illustrate(spec, local, layout)
     report["placements"] = placements
+    report["figure_count"] = sum(2 if b["type"] == "figure_pair" else 1 for b in result["blocks"]
+                                 if b.get("type") in {"figure", "figure_pair", "diagram"})
     ids = {p["id"] for p in placements}
     for block in result["blocks"]:
         uid = block.get("id")
@@ -168,6 +170,18 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             acquire(job, base, out, report, spec, offline)
         review(report["files"], job.get("review", {}))
         counts = Counter(row["role"] for row in report["files"])
+        learn = job.get("learning") is not False and bool(
+            counts["winner"] or "learning" in job or spec.get("blocks"))
+        if learn:
+            from entry_strategy import adapt, check_limits, study_report
+            spec, layout, plan = adapt(job, spec, report["files"], out, report["language"])
+            save(out / "strategy.json", plan)
+            (out / "strategy.md").write_text(study_report(plan, report["language"]), encoding="utf-8")
+            report["outputs"].extend(["strategy.md", "strategy.json"])
+            report["strategy"] = {k: plan[k] for k in ("family", "selected", "basis", "order_action", "locked")}
+            if (job.get("learning") or {}).get("require_verified") and not plan["selected"]:
+                issues(report, "study", "No matching verified full entry. See strategy.json for exclusions.")
+                report["incomplete"] = True
         for role in strings(job.get("required", [])):
             if role not in {"template", "winner", "image"}:
                 raise ValueError("Unknown required role")
@@ -181,6 +195,9 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             report["placements"] = [{"id": fig["id"], "section": fig["placeholder"]}
                                     for fig in job["template_fill"].get("figures", [])]
             report["docx_audit"] = audit_docx(target, 20)
+        elif not materials_only and learn and plan["locked"] and spec.get("blocks"):
+            issues(report, "rules", "Layout locked. Map the official template before typesetting.")
+            report["incomplete"] = True
         elif not materials_only and spec.get("blocks"):
             compose(spec, layout, out, report)
             if render:
@@ -190,11 +207,15 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
         if not materials_only and not report["placements"] and job.get("require_placement"):
             issues(report, "layout", "No eligible image matched an allowed paragraph")
             report["incomplete"] = True
+        if learn and not materials_only:
+            for problem in check_limits(job, spec, report):
+                issues(report, "rules", problem)
+                report["incomplete"] = True
         for check in ("docx_audit", "pdf_audit"):
             for message in report.get(check, {}).get("errors", []):
                 issues(report, check, message)
                 report["incomplete"] = True
-        if not report["files"] and len(report["outputs"]) == 1:
+        if not report["files"] and not any(s.endswith(".docx") for s in report["outputs"]):
             issues(report, "files", "No materials or drafts produced")
             report["incomplete"] = True
     except Exception as exc:
