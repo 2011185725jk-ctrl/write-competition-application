@@ -1,71 +1,76 @@
-# 竞赛申报书写作与评审
+# 全球竞赛素材搜集与参赛助手
 
-**write-competition-application · v6.0**　适用于中国国际大学生创新大赛、挑战杯和其他大学生创新创业、学术科技竞赛的 Agent Skill。
+**write-competition-application · v7.0**　[English](README.en.md) · [技能入口](SKILL.md) · [素材搜集指南](references/collecting-materials.md) · [版本记录](CHANGELOG.md)
 
-从一段限字摘要到整本申报书，都可以按任务范围使用。它会围绕当届评分表查材料，找出评委可能质疑的句子，给出能由原始记录支持的改写。找图时，先核对团队实拍、测试图和证明文件，再按需查公开背景素材。
+从找比赛、读赛题、找原始材料，到准备和复核参赛文件。适用于学生、教师、研究者、创作者、专业选手和团队。保留中文竞赛申报书和 Word 排版流程。以比赛实际要提交的内容为准。
 
-## 看一个改稿例子
-
-> 原稿写“效率提升 50%，拿到三家订单”。材料只有同批 120 件包裹的两次测试和三份试用意向函。
-
-一次用 18 分钟，一次用 12 分钟。按处理速度算增长 50%，按用时算减少约 33.3%。只测一轮又没有误分数，不能据此断言稳定提效。意向函只能证明试用意向。参见[评分表与改稿全过程](references/jury-review.md)。
-
-下图是**虚构教学示例**。分层图解释结构，二维表保留可复核的数字。Word 的正文、标题、表格和图题均可编辑。示意图由 [JSON 参数](examples/depth-demo.json)重绘。
-
-<p align="center"><img src="examples/depth-demo.png" alt="读码工位的分层轴测图和测试对照表" width="640"></p>
-
-## 可以直接这样提问
-
-| 任务 | 发给 Agent 的请求 |
+| 我正在准备 | 可以直接交给 Agent 的任务 |
 |---|---|
-| 评审改稿 | 对照附件里的本届评分表，先列资格风险，再挑出最可能被追问的三句话。保留能核实的数字，给我替换段落和附件页码。 |
-| 找图和识图 | 在指定文件夹、旧计划书和检测报告里找能说明原型迭代的图。先给我带编号的候选总览，说明选择理由和盲审风险。 |
-| 立体排版 | 把有依据的结构画成轴测分解示意图，两版实拍等高并排。数据保留原刻度。给可编辑 Word 和 PDF，逐页看有没有跨页、模糊或遮挡。 |
-| 匿名网报 | 只改项目简介，含标点不超过 200 个字符。核对试用和订单、专利申请和授权，给可粘贴版本。 |
+| 选比赛 | 我在巴西读中学，想参加信息学比赛。查葡语主办方原文，按能否个人报名、费用和最近截止日筛选。列出缺少的资格信息。 |
+| 数学建模 | 找出 MCM/ICM 的官方历届题目、今年的说明和更正，区别赛题、获奖名单与公开论文。给文件原址和使用范围。 |
+| 数据挑战 | 做城市热岛项目。找开放数据、论文、竞赛代码和说明图，按地表温度与空气温度分组，指出时间跨度、空间尺度和许可。 |
+| 设计、摄影或短片 | 读征集简章，核对主题、首发、授权、AI 编辑、匿名和尺寸限制。先看我的作品，再找可供参考的往届展览。 |
+| 机器人或现场技能赛 | 从规则与最新问答整理检查表，逐项对应部件、允许工具、检验方式及需要携带的材料。 |
+| 创业或科技作品 | 对照本届评分表和检测记录，给出最关键的质疑、可替换段落和证据出处。按官方模板填报。 |
 
-## 安装与试用
+## 有哪些来源
 
-把整个仓库作为一个技能目录安装。已有同名副本时，在原仓库确认本地修改后用 `git pull --ff-only` 更新。下面以支持项目级 `.agents/skills` 的环境为例，其他环境请换成其技能目录。仓库保留 Antigravity 兼容的 `SKILL.md` 并提供 Codex 界面元数据。
+[赛事目录](references/competition-sources.json)内置 **40 个赛事或平台入口、71 条相关资源记录，分为 14 类**。例如中国大学生数学建模竞赛、巴西信息学奥赛、FIRST、Kaggle、非洲工程创新奖、日本优良设计奖、戛纳电影节、世界中学生辩论锦标赛和 WorldSkills。目录不限定可查赛事，未收录的比赛可用原文名称和官网继续查。工具提供 14 种语言的检索短语，不自动翻译赛事名称。
+
+- **主办方材料**。解析指定的公开网页或已保存的 HTML，找到规则、历届题目、结果和表格链接。可按明确的 PDF 原址保存允许归档的文件，核对格式、页数和文件指纹。
+- **外部素材**。Crossref 查期刊记录，DataCite 查数据集，GitHub 查公开竞赛代码线索，Internet Archive 查档案文本，Openverse、Wikimedia Commons 和 NASA 查图片。选用哪些来源由任务决定。
+- **自己的材料**。从本地图片、Word、演示文件和 PDF 找图，保留原始位置、周边文字和图片说明。支持可选 OCR、包含和排除关键词、宽度筛选及相同预览分组。
+- **交付**。候选清单可以导出为中英文 HTML，支持检索、筛选、收藏和导出。自动检索只给线索，实际采用前还需打开原始材料，核对参赛规则、授权和证据边界。
+
+## 安装和快速体验
+
+保留 Antigravity 使用的 `SKILL.md`，附 Codex 界面元数据。将整个仓库放入你的 Agent 支持的技能目录。下例使用项目级路径。已有克隆在确认本地改动后可用 `git pull --ff-only` 更新。Python 工具建议使用 3.10 以上版本和独立虚拟环境。
 
 ```bash
 git clone https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
 cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
+```
+
+**离线体验**。在仓库根目录生成可搜索的赛事目录，用浏览器打开 `dist/library.html`。收藏仅保留在当前页面，关闭前导出。
+
+```bash
+python scripts/competition_sources.py --out dist/events.json
+python scripts/collect_materials.py --include dist/events.json --out dist/library.json --html dist/library.html
+```
+
+**联网搜集**。只发送明确给出的公开关键词。使用不同语言可重复指定 `--public-query`。不要把未公开的项目名、代码、个人信息或私有链接作为关键词。网络、地区和服务限流会影响结果，失败和零命中分别记录。
+
+```bash
+python scripts/collect_materials.py --providers crossref datacite github archive openverse commons nasa --public-query "urban heat island" --limit 5 --out dist/heat.json --html dist/heat.html
+```
+
+**检查提交文件**。按当届要求填写清单，参见[非 Word 检查示例](references/entry-checks.md)。支持 CSV 表头、记录数和 ID 集合，ZIP 成员，图片像素，文本词数和字符数，文件字节数及带 UTC 偏移的截止时间。内容、资格、署名和平台是否接受仍需复核。
+
+## 中文申报书与立体图文
+
+用[评审改稿示范](references/jury-review.md)把评分项落实到正文与证据。填写[官方 Word 模板](references/docx-workflow.md)或生成自主版式。图像先按[识图流程](references/visual-research.md)复核。图中是虚构教学示例。文字和表格可编辑，分层示意图由 [JSON](examples/depth-demo.json) 重绘。
+
+<details>
+<summary>查看读码工位的立体分解图示例与生成命令</summary>
+
+<p align="center"><img src="examples/depth-demo.png" alt="读码工位的分层轴测图和测试对照表" width="620"></p>
+
+```bash
 python scripts/build_docx.py examples/depth-demo.json dist/demo.docx
 python scripts/render_pdf_preview.py dist/demo.docx --pdf dist/demo.pdf --pages-dir dist/pages
 ```
 
-推荐 Python 3.10+，使用独立虚拟环境。导出 PDF 需要 LibreOffice 或 Windows Word。中文图表需要可用的中文字体，如微软雅黑或 Noto Sans CJK SC。仅使用文字指导时不必运行脚本。
+导出 PDF 需 LibreOffice 或 Windows Word。中文图表需要可用的中文字体。按[工作区与验收记录](references/workspace.md)区分自动检查、人工核验和逐页审阅。
+</details>
 
-## 从材料里找图
+## 参与维护
 
-以下命令从技能目录运行，`../materials` 请换成项目材料目录。输出目录仅存本地，避免与 Git 仓库或同步盘混用。
-
-```bash
-python scripts/visual_library.py ../materials --out ../private-visuals
-python scripts/visual_library.py --out ../private-visuals --query 灯条 读码 反光
-python scripts/find_public_images.py --public-query "parcel sorting conveyor" --out ../public-images.json
-```
-
-- **本地**　独立图片、Word 和演示文件内嵌图、PDF 页面和位图按字节去重，保留出现位置。看 `visuals.json` 和总览图。检索使用图注附近文字、文件名、OCR 和看图后补充的标签。无文字照片要实际打开看。
-- **可选 OCR**　建库命令追加 `--ocr windows --lang zh-Hans-CN`，或在已安装 Tesseract 与语言包的环境追加 `--ocr tesseract --lang chi_sim+eng`。识别会漏读，不能代替原件核验。
-- **联网**　第三条命令将公开搜索词发送到 Openverse，追加 `--provider commons` 可改查 Wikimedia Commons。仅返回候选原页、尺寸和许可线索，不自动下载。公开配图不能证明团队实际做过项目。详见[素材检索与识图](references/visual-research.md)。
-
-## 全稿工作流
-
-1. [入口与任务选择](SKILL.md) · [赛事差异](references/competition-guides.md) · [通知、附件与往届作品](references/research-and-evidence.md)
-2. [多稿去重与版本选择](references/material-learning-and-blueprints.md) · [证据和计算口径](references/writing-and-fact-checking.md) · [配套表单](references/policy-compliance-and-forms.md)
-3. [官方模板与自主排版](references/docx-workflow.md) · [立体分解和对照图](references/visual-design-system.md) · [本地工作区与终稿检查](references/workspace.md)
-
-**升级提示**　原来的草稿检查命令仍可运行。`passed` 只代表本次自动检查结果。要得到 `submission_ready`，还需填写工作区记录，完成本版内容、数字、规则和逐页视觉复核。换稿后原复核不会沿用。脚本不核定参赛资格、事实真伪或获奖概率。不得代签、伪造实绩或隐瞒应披露的 AI 使用情况。
-
-## 测试和打包
+新增比赛时在[目录](references/competition-sources.json)中提供原名、常用别名、地区、类型、检索语言及主办方的直接链接。不要写死当前截止日或默认资格。提交前运行离线测试。请勿提交个人材料、未公开作品、源文件索引、下载的往届作品或评审记录。打包内容不含测试目录。
 
 ```bash
 python -m unittest discover -s tests -v
 python scripts/pack_skill.py . --out dist/write-competition-application.skill
 ```
 
-测试使用临时合成材料，不请求外部服务。打包前仅保留可公开的示例。请勿把真实参赛材料、合同、财务表、校名、个人信息、受保护的往届全文、图片索引或内部检查报告提交到仓库。
-
-[版本记录](CHANGELOG.md) · [MIT License](LICENSE)
+[全球赛制指南](references/global-playbook.md) · [MIT License](LICENSE)

@@ -9,7 +9,7 @@ python <skill>/scripts/init_workspace.py . --competition "赛事全称" --editio
 python <skill>/scripts/ingest_materials.py 03_materials --recursive --out 03_materials/index
 ```
 
-初始化只补缺失文件。原件放 `03_materials/`，通知与模板放 `01_requirements/`，往届标杆放 `02_benchmarks/`，禁止混作项目证明。文字索引不能替代[逐图核对](visual-research.md)。原始材料和检查报告均放在仓库以外。
+可用 `--region`、`--language` 和可重复的 `--deliverable` 指定适用地区、提交语言、文件或在线字段。新工作区不预设 Word 为必交文件。非 Word 参见[提交文件检查](entry-checks.md)。初始化只补缺失文件。原件放 `03_materials/`，通知与模板放 `01_requirements/`，往届标杆放 `02_benchmarks/`，禁止混作项目证明。文字索引不能替代[逐图核对](visual-research.md)。原始材料和检查报告均放在仓库以外。
 
 ## 整稿内部记录
 

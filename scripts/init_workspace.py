@@ -22,6 +22,9 @@ def main() -> int:
     parser.add_argument("--edition", default="")
     parser.add_argument("--stage", default="")
     parser.add_argument("--track", default="")
+    parser.add_argument("--region", default="", help="Applicable country, jurisdiction or qualification route")
+    parser.add_argument("--language", default="", help="Required submission language")
+    parser.add_argument("--deliverable", action="append", help="Repeat for actual file names or portal fields")
     args = parser.parse_args()
 
     root = args.root.resolve()
@@ -38,7 +41,10 @@ def main() -> int:
         "category": "",
         "project_name": "",
         "anonymous_review": None,
-        "deliverables": ["申报书.docx"],
+        "region": args.region,
+        "submission_language": args.language,
+        "deliverables": args.deliverable or [],
+        "deadline_timezone": "",
         "deadline": "",
         "official_template": "",
         "official_notice_url": "",
