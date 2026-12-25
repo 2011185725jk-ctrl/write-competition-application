@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 EXCLUDE_DIRS = {"__pycache__", ".git", ".venv", "dist", "node_modules"}
 EXCLUDE_FILES = {".DS_Store", "Thumbs.db"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
-INCLUDE_TOP_FILES = {"SKILL.md", "README.md", "README.en.md", "LICENSE", "requirements.txt", "CHANGELOG.md"}
+INCLUDE_TOP_FILES = {"SKILL.md", "CITATION.cff", "citation.bib", "README.md", "README.en.md", "LICENSE", "requirements.txt", "CHANGELOG.md"}
 INCLUDE_DIRS = {"agents", "assets", "references", "scripts", "resources", "examples"}
 
 

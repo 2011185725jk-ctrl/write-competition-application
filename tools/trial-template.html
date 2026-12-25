@@ -7,7 +7,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@STYLE_HASH@'; script-src 'sha256-@SCRIPT_HASH@'">
 <title>竞赛助手 · 挑战杯、国创赛与国际赛事获奖作品检索</title>
 <meta name="description" content="按你的选题查挑战杯、国创赛和海外获奖作品，查看答辩 PPT、论文原稿与获奖依据。免安装，检索在浏览器本地完成。">
-<meta property="og:title" content="获奖作品检索">
+<meta property="og:title" content="竞赛助手 · 按选题查挑战杯、国创赛与海外获奖作品">
+<meta property="og:site_name" content="竞赛助手">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://2011185725jk-ctrl.github.io/write-competition-application/">
+<meta property="og:image" content="https://2011185725jk-ctrl.github.io/write-competition-application/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="竞赛助手 · 按选题找往届作品">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="查获奖作品、答辩原稿和官方名单。先试试算子优化、爬壁机器人或文博童书。">
 <link rel="canonical" href="https://2011185725jk-ctrl.github.io/write-competition-application/">
 <style>
@@ -134,6 +142,23 @@ dialog label{font-size:14px;display:block;margin-top:12px}
  article{padding:19px 0}.summary{font-size:14px}dialog{padding:18px}
 }
 @media(prefers-reduced-motion:no-preference){a,button{transition:background-color .14s ease}}
+.guides{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;padding-block:13px;font-size:14px}
+.guides a{font-weight:560}
+.guides .demo{margin-left:auto}
+.guidebar{background:#f2f8f8;border-bottom:1px solid #d8e7e5}
+.copylink{color:#066b63;display:flex;gap:4px;align-items:center;font-size:14px}
+.proof+.copylink{border-left:1px solid var(--rule);padding-left:12px}
+.share-fallback{width:100%;padding:6px;font-size:14px;border:1px solid var(--rule)}
+.note-button{font-size:13px;color:var(--green);margin-top:6px}
+#focus{padding:8px 0 16px}
+#focus button{font-weight:600;color:var(--green)}
+footer .actions{flex-wrap:wrap;gap:8px 16px}
+@media(max-width:760px){
+  .guides{gap:6px 12px;font-size:13px;justify-content:space-between}
+  .guides .demo{display:none}
+  .copylink{font-size:13px}
+}
+@media(max-width:400px){.guides span{display:none}}
 </style>
 </head>
 <body>
@@ -160,6 +185,8 @@ dialog label{font-size:14px;display:block;margin-top:12px}
   <div class="art">@FIGURE@</div>
 </div>
 </header>
+<div class="guidebar"><div class="guides wrap"><span>专题选读</span>@GUIDES@
+<a class="demo" href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 教学样张 ↓</a></div></div>
 <main class="wrap">
 <aside aria-label="筛选">
   <div class="row"><h2>筛选资料</h2><button id="reset">清空筛选</button></div>
@@ -170,6 +197,7 @@ dialog label{font-size:14px;display:block;margin-top:12px}
   <p class="small aside-note">网页收录 @COUNT@ 条公开资料。关键词只在浏览器内处理。<br><br>查找更多获奖名单、下载公开原件和处理项目书，可使用 <button class="install">竞赛助手 Skill</button>。</p>
 </aside>
 <section id="results" aria-labelledby="count">
+  <div id="focus" hidden><button id="show-all">← 返回全部项目</button></div>
   <div class="countline"><h2 id="count" role="status"></h2>
     <select id="order" aria-label="排序"><option value="">综合排序</option><option value="year">年份从新到旧</option></select>
   </div>
@@ -179,7 +207,8 @@ dialog label{font-size:14px;display:block;margin-top:12px}
 </main>
 <footer><div class="wrap">
   <p>共 @COUNT@ 条公开资料，检索在浏览器内完成。作品版权归原作者所有。</p>
-  <div class="actions"><button class="install">安装 Skill</button><a href="https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml" target="_blank" rel="noopener noreferrer">推荐作品 ↗</a></div>
+  <div class="actions"><button class="install">安装 Skill</button><a href="https://github.com/2011185725jk-ctrl/write-competition-application#引用与分享">引用工具</a>
+  <a href="https://2011185725jk-ctrl.github.io/write-competition-application/poster.png" target="_blank" rel="noopener noreferrer">分享海报</a><a href="https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml" target="_blank" rel="noopener noreferrer">推荐作品 ↗</a></div>
 </div></footer>
 <dialog id="install" aria-labelledby="install-title">
   <div class="row"><h2 id="install-title">安装竞赛助手</h2><button id="close" aria-label="关闭">×</button></div>
@@ -194,7 +223,8 @@ dialog label{font-size:14px;display:block;margin-top:12px}
     <p class="meta">需安装 Node.js。再到技能目录用 Python 3.10 或更新版本执行</p>
     <pre>python -m pip install -r requirements.txt</pre>
   </details>
-  <div class="links"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill">下载 .skill 包</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application#安装" target="_blank" rel="noopener noreferrer">安装说明 ↗</a></div>
+  <p class="small">装好依赖后，在技能目录运行 <code>python scripts/quickstart.py</code> 可离线生成 Word 示例。</p>
+  <div class="links"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 样张</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill">下载 .skill 包</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application#安装" target="_blank" rel="noopener noreferrer">安装说明 ↗</a></div>
 </dialog>
 <script id="records" type="application/json">@DATA@</script>
 <script>
@@ -291,6 +321,24 @@ function materialLabel(r){
   if(r.url?.toLowerCase().includes('.docx'))return '获奖全文 · DOCX';
   return r.url?.toLowerCase().includes('.pdf')?'获奖全文 · PDF':kinds[r.kind];
 }
+// A shared link only carries a reviewed public record ID. Never include the visitor's query.
+const publicBase='https://2011185725jk-ctrl.github.io/write-competition-application/';
+let focusedGroup='';
+function copyControl(parent,label,value,cls){
+  const btn=add(parent,'button',label,cls);
+  btn.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(value);
+      btn.textContent='已复制';
+      setTimeout(()=>{btn.textContent=label;},1800);
+    }catch{
+      let fallback=parent.querySelector('.share-fallback');
+      if(!fallback) fallback=add(parent,'textarea','','share-fallback');
+      fallback.readOnly=true;fallback.value=value;fallback.setAttribute('aria-label',label+'，请手动复制');
+      btn.textContent='请手动复制';fallback.select();
+    }
+  };
+}
 function draw(set){
   const {r,event,yearName}=set[0].item;
   const card=add($('list'),'article','');
@@ -314,6 +362,7 @@ function draw(set){
   if(!set.some(({item})=>(item.r.url||item.r.page)===r.proof_url)){
     icon(link(links,'获奖依据',r.proof_url,'proof'),'arrow',14);
   }
+  copyControl(links,'复制项目链接',publicBase+'#case-'+r.key,'copylink');
   const notes=add(card,'details','','locator');
   add(notes,'summary','来源与阅读说明');
   for(const {item:{r:row,yearName:name}} of set){
@@ -321,6 +370,10 @@ function draw(set){
     link(section,name+' · '+materialLabel(row)+' ↗',row.page);
     if(row.summary && row.summary!==summary)add(section,'p',row.summary);
     if(row.locator)add(section,'p',row.locator);
+    const material=row.url||row.page;
+    const reference=[row.school,row.title,materialLabel(row),name,row.year].filter(Boolean).join(' · ')+
+      '\n'+material+(row.proof_url===material?'':'\n获奖依据 '+row.proof_url);
+    copyControl(section,'复制原始出处',reference,'note-button');
     if(row.kind==='excerpt')add(section,'p','链接打开团队发布的合订本。本地节选第 5 页对应合订本第 11 页。');
   }
 }
@@ -330,12 +383,20 @@ function showMore(){
   next.forEach(draw);shown+=next.length;
   $('more').hidden=shown>=hits.length;
 }
-function search(){
+function search(keepGroup=false){
+  if(keepGroup!==true && focusedGroup){
+    focusedGroup='';
+    if(location.hash.startsWith('#case-')) {
+      try{history.replaceState(null,'',location.href.split('#')[0]);}catch{ /* File viewers may disallow this. */ }
+    }
+  }
+  $('focus').hidden=!focusedGroup;
   const q=$('query').value.trim(),event=$('event').value,kind=$('type').value,year=$('year').value;
   // School abbreviations are matched to the school field, never accidental title substrings.
   const keys=q.split(/[\s,，、]+/).map(fold).filter(Boolean);
   const candidates=[];
   for(const item of indexed){
+    if(focusedGroup&&item.group!==focusedGroup)continue;
     if((year&&item.r.year!==year)||(event&&item.event!==event))continue;
     const score=match(item,keys);
     if(score>0)candidates.push({item,score});
@@ -358,7 +419,7 @@ function search(){
       a[0].item.priority-b[0].item.priority || byYear;
   });
   $('count').textContent=hits.length+' 个项目 · '+selected.length+' 条资料';
-  $('reset').disabled=!(event||year||kind||q||$('order').value);
+  $('reset').disabled=!(event||year||kind||q||focusedGroup||$('order').value);
   $('list').replaceChildren();shown=0;showMore();
   if(!hits.length){
     const empty=add($('list'),'div','','empty');
@@ -414,12 +475,18 @@ $('query').oninput=search;
 $('type').onchange=$('year').onchange=$('event').onchange=$('order').onchange=search;
 $('more').onclick=showMore;
 $('reset').onclick=reset;
+$('show-all').onclick=reset;
 $('find').onclick=()=>{search();$('results').scrollIntoView();};
 $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('find').click();};
-// Only named public examples have deep links. No visitor input is added to the address.
+// Public examples and public material IDs are the only accepted fragments.
 function openPreset(){
   const key=location.hash.slice(1);
-  if(Object.hasOwn(examples,key))example(key);
+  const selected=key.startsWith('case-') && indexed.find(item=>item.r.key===key.slice(5));
+  if(selected){
+    for(const id of ['event','year','type','order','query'])$(id).value='';
+    focusedGroup=selected.group;
+    search(true);
+  }else if(Object.hasOwn(examples,key))example(key);
   else reset();
 }
 window.addEventListener('hashchange',openPreset);

@@ -9,9 +9,15 @@
   <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线检索</a></strong> &ensp; <a href="#安装">安装</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">下载</a> &ensp; <a href="#使用文档">文档</a> &ensp; <a href="README.en.md">English</a>
 </p>
 
-**网页版**收录 **85 个项目的 96 条公开资料**，支持按选题、学校和赛事检索。
+**竞赛助手**把获奖作品、原始材料和获奖依据放在一起。网页版可免费检索 **85 个项目的 96 条公开资料**，无需注册。安装 Skill 后，Codex 或 Antigravity 还能下载公开原件，按比赛模板为 Word 项目书配图排版。
 
-**竞赛助手 Skill** 适用于 Codex 和 Antigravity。安装后可下载公开原件，对读报告和答辩稿，按比赛模板为 Word 项目书配图排版。
+[挑战杯答辩 PPT](https://2011185725jk-ctrl.github.io/write-competition-application/challenge-cup/)　[国创赛金奖项目](https://2011185725jk-ctrl.github.io/write-competition-application/innovation/)　[数模获奖论文](https://2011185725jk-ctrl.github.io/write-competition-application/modeling/)　[CFA 冠军报告](https://2011185725jk-ctrl.github.io/write-competition-application/cfa/)
+
+```bash
+npx skills add 2011185725jk-ctrl/write-competition-application
+```
+
+[安装 Python 依赖](#安装) · [下载可编辑 Word 教学样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx) · [引用与分享](#引用与分享)
 
 ## 案例选读
 
@@ -36,31 +42,23 @@
 
 ## 安装
 
-把下面两行发给能运行命令的 AI 助手。第一次建库需要联网。
+**交给助手安装**　把下面两行发给能运行命令的助手，先用自带的教学数据生成一份文档。
 
 ```text
-请安装竞赛助手及其 Python 依赖，并在项目工作区建立本地案例库。
+请安装竞赛助手和 Python 依赖，在技能目录运行 python scripts/quickstart.py，打开生成的示例。
 https://github.com/2011185725jk-ctrl/write-competition-application
 ```
 
-<details>
-<summary>命令行安装与离线使用</summary>
-
-使用 [Skills CLI](https://github.com/vercel-labs/skills) 需要 Node.js。也可以[下载技能包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill)，按[手动安装说明](references/commands.md)配置。
-
-```bash
-npx skills add 2011185725jk-ctrl/write-competition-application
-```
-
-进入安装后的技能目录，用 Python 3.10 或更新版本执行以下命令。
+**自己安装**　用 [Skills CLI](https://github.com/vercel-labs/skills) 执行页面上方的 `npx` 命令，或[下载技能包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill)后[手动安装](references/commands.md)。在技能目录用 Python 3.10 或更高版本运行下列命令。
 
 ```bash
 python -m pip install -r requirements.txt
+python scripts/quickstart.py
 ```
 
-只需离线检索时，保存[单文件网页版](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search.html)，用浏览器打开即可。访问原始来源需要联网。
+打开终端显示的 `index.html`，可以查看结构图、输入数据和可编辑 Word。示例使用虚构数据，无需联网建库或安装 Office。要检索更多作品，再让助手[建立本地案例库](references/case-library.md)。
 
-</details>
+只需离线查作品，可以[下载单文件网页](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search.html)。打开原始来源需要联网。
 
 ## 使用示例
 
@@ -88,6 +86,12 @@ python -m pip install -r requirements.txt
 本地建库另可提取挑战杯和国创赛的 **9,183 条名单记录**，用于按学校和题名查找原件。名单记录与项目介绍不计入全文。两项赛事的完整获奖申报书和商业计划书仍待核实收录。
 
 原件保存在本地。下载、引用和参赛时请遵守发布方许可及当届比赛的 AI 使用规定。欢迎[推荐公开作品](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml)，请只提交公开来源，勿上传报名表或私有项目文件。
+
+## 引用与分享
+
+在课程、研究或项目中使用了竞赛助手，可以通过 GitHub 的 **Cite this repository** 复制软件引用，或下载 [BibTeX](citation.bib) 和 [CITATION.cff](CITATION.cff)。引用往届作品时，请在检索结果的“来源与阅读说明”中复制对应原始出处，并按发布方要求标注作者。
+
+要发给队友，点结果旁的“复制项目链接”，对方打开就能看到同一项目的材料。链接只含公开记录编号。也可以[下载带二维码的分享海报](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png)。如果这个工具帮到了你，欢迎在 GitHub 点 Star 收藏或[分享使用反馈](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml)。
 
 ## 使用文档
 

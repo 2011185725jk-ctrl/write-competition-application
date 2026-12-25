@@ -8,6 +8,12 @@
 
 The [public search page](https://2011185725jk-ctrl.github.io/write-competition-application/) covers **85 projects and 96 records**. Search in your browser without installing anything. Install the skill to download available originals, compare documents and prepare a draft.
 
+```bash
+npx skills add 2011185725jk-ctrl/write-competition-application
+```
+
+[Set up Python](#installation) · [Download an editable Word example](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx) · [Cite the software](#citation)
+
 ## Featured projects
 
 | Project | Primary material | What to compare |
@@ -28,7 +34,18 @@ I'm modelling urban heat waves. Find comparable winners, save the available full
 and show me where each team tested its predictions. Separate other competitions from mine.
 ```
 
-Prefer a terminal? Run `npx skills add 2011185725jk-ctrl/write-competition-application` using the [Skills CLI](https://github.com/vercel-labs/skills), then run `python -m pip install -r requirements.txt` from the installed skill folder with Python 3.10 or later.
+After running the [Skills CLI](https://github.com/vercel-labs/skills) command above, open the installed skill directory with Python 3.10 or later and run the following commands.
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/quickstart.py
+```
+
+Open the generated `index.html` to inspect the example diagram, source data and editable Word document. This offline exercise uses synthetic data and needs no Office installation or case library.
+
+## Citation
+
+Use GitHub’s **Cite this repository** action or download [BibTeX](citation.bib) or [CITATION.cff](CITATION.cff) to credit the software. To cite an award entry, credit the original authors and publisher. Public project links carry only a record ID. [Download a poster](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png) or [report how the tool worked for you](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml).
 
 ## Sources and coverage
 

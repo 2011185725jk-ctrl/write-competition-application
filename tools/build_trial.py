@@ -8,8 +8,10 @@ from urllib.parse import urlsplit
 
 if __package__:
     from .brand import MARK, illustration, write_banners
+    from .collections_site import build_guides, list_guides
 else:
     from brand import MARK, illustration, write_banners
+    from collections_site import build_guides, list_guides
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +54,12 @@ def main():
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
     html = Path(__file__).with_name("trial-template.html").read_text(encoding="utf-8")
+    keys = [r.get("key", "") for r in rows]
+    if len(set(keys)) != len(keys) or not all(re.fullmatch(r"[a-zA-Z0-9._-]+", k) for k in keys):
+        raise ValueError("Public entries need unique link-safe keys")
     write_banners(ROOT)
+    build_guides(ROOT / "docs", rows, MARK)
+    html = html.replace("@GUIDES@", list_guides())
     html = html.replace('@MARK@', MARK).replace('@FIGURE@', illustration())
     for tag in ("style", "script"):
         content, = re.findall(f"<{tag}>(.*?)</{tag}>", html, re.S)
