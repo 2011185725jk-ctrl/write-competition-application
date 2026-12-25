@@ -6,24 +6,24 @@
 </a>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线检索 ↗</a></strong> &ensp; <a href="#安装">安装</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">下载</a> &ensp; <a href="#使用文档">文档</a> &ensp; <a href="README.en.md">English</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线检索</a></strong> &ensp; <a href="#安装">安装</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">下载</a> &ensp; <a href="#使用文档">文档</a> &ensp; <a href="README.en.md">English</a>
 </p>
 
 **网页版**收录 **85 个项目的 96 条公开资料**，支持按选题、学校和赛事检索。
 
-**竞赛助手 Skill** 适用于 Codex、Antigravity 等工具。安装后可下载公开原件，对读报告与答辩稿，按当届模板为项目书配图、排版并导出 Word。
+**竞赛助手 Skill** 适用于 Codex 和 Antigravity。安装后可下载公开原件，对读报告和答辩稿，按比赛模板为 Word 项目书配图排版。
 
 ## 案例选读
 
-| 项目与赛事 | 公开材料与阅读重点 |
+| 获奖项目 | 公开材料与阅读重点 |
 | :--- | :--- |
-| [推理加速](https://2011185725jk-ctrl.github.io/write-competition-application/#defense)<br>挑战杯专项 | **北京邮电大学 · 一等奖**<br>对照决赛 PPT 与技术文档里的架构图，再看团队如何比较推理速度和精度。 |
-| [夏小满](https://2011185725jk-ctrl.github.io/write-competition-application/#museum)<br>互联网+ | **宁波工程学院 · 全国金奖**<br>路演稿节选从敦煌文创合作讲起，分别说明设计费、销售分成和版税三种收入来源。 |
-| [慧眼识瑕](https://2011185725jk-ctrl.github.io/write-competition-application/#pcb)<br>挑战杯专项 | **华中科技大学 · 特等奖**<br>对照答辩稿开头的四个电路板质检难点，逐项查看团队给出的解决方案。 |
-| [Lightspeed](https://2011185725jk-ctrl.github.io/write-competition-application/#finance)<br>CFA 研究赛 | **滑铁卢大学 · 全球冠军**<br>从答辩演示回到研究报告第 2 页，核对团队如何用业务指标支持估值假设。 |
+| [推理加速](https://2011185725jk-ctrl.github.io/write-competition-application/#defense)<br>挑战杯 | **北京邮电大学 · 专项一等奖**<br>对照决赛 PPT 与技术文档里的架构图，再看团队如何比较推理速度和精度。 |
+| [夏小满](https://2011185725jk-ctrl.github.io/write-competition-application/#museum)<br>互联网+ | **宁波工程学院 · 全国金奖**<br>路演稿节选讲述了敦煌文创合作，以及设计费、销售分成和版税三种收入来源。 |
+| [慧眼识瑕](https://2011185725jk-ctrl.github.io/write-competition-application/#pcb)<br>挑战杯 | **华中科技大学 · 专项特等奖**<br>对照答辩稿开头的四个电路板质检难点，逐项查看团队给出的解决方案。 |
+| [Lightspeed](https://2011185725jk-ctrl.github.io/write-competition-application/#finance)<br>CFA | **滑铁卢大学 · 全球冠军**<br>从答辩演示回到研究报告第 2 页，核对团队如何用业务指标支持估值假设。 |
 
 <details>
-<summary><strong>阅读示例</strong>　北邮团队如何把一份技术文档讲成 27 页答辩 PPT</summary>
+<summary><strong>阅读示例</strong>　北邮的技术文档与答辩 PPT</summary>
 
 在检索页输入 `北邮` 或作品编号 `515501`，可以同时打开两份材料。
 
