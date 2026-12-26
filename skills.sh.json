@@ -1,0 +1,10 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "竞赛助手 · Competition Assistant",
+      "description": "查挑战杯、国创赛和数模获奖材料，对照同一团队的答辩与书面稿。 Compare a winning team's slides with its report and prepare an editable Word draft using the current contest template.",
+      "skills": ["write-competition-application"]
+    }
+  ]
+}
