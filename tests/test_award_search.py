@@ -153,3 +153,59 @@ class Awards(unittest.TestCase):
             self.assertTrue(any(link.endswith("#page=42") for link in links))
             self.assertTrue(any(link.endswith("#page=1") for link in links))
             self.assertTrue(all(link.startswith("https://") for link in links))
+
+    @unittest.skipUnless(shutil.which("node"), "Requires Node.js")
+    def test_dense_award_rows_keep_labels_notes_and_all_links(self):
+        """Lock the document structure of the long lists used in Word/WPS/PDF checks."""
+        from docx.oxml.ns import qn
+        program = r"""
+        const fs = require('fs'), path = require('path');
+        const src = fs.readFileSync('docs/awards/index.html','utf8');
+        const read = id => JSON.parse(src.split('<script id="'+id+'" type="application/json">')[1].split('</script>')[0]);
+        const index = require('./tools/awards/lookup.js').init(read('roster'), read('info'));
+        const {buildAwards} = require('./scripts/review/word.js');
+        const size = row => row.title.length + row.school.length;
+        const largest = group => group.slice().sort((a,b) => size(b)-size(a)).slice(0,8);
+        const sample = {
+          long: largest(index.all),
+          profiles: largest(index.all.filter(x => x.profile && x.series.includes('挑战杯'))),
+          short: index.all.slice(0,2)
+        };
+        const expected = {};
+        for (const [name,rows] of Object.entries(sample)) {
+          expected[name] = rows.flatMap(r => [r.file,r.profile].filter(Boolean)).concat(index.share(rows));
+          for (const style of ['scholar','technical','business','editorial','mono']) {
+            fs.writeFileSync(path.join(process.argv[1],name+'-'+style+'.docx'),
+                             buildAwards(rows,index.share(rows),style));
+          }
+        }
+        fs.writeFileSync(path.join(process.argv[1],'expected.json'),JSON.stringify(expected));
+        """
+        with TemporaryDirectory() as folder:
+            subprocess.run(["node", "-e", program, folder], cwd=build.ROOT, timeout=25, check=True)
+            expected = json.loads((Path(folder) / "expected.json").read_text(encoding="utf8"))
+            self.assertEqual(len(expected["long"]), 9)
+            self.assertEqual(len(expected["profiles"]), 17)
+            files = list(Path(folder).glob("*.docx"))
+            self.assertEqual(len(files), 15)
+            for path in files:
+                with self.subTest(document=path.stem):
+                    group = path.stem.split("-")[0]
+                    doc = Document(path)
+                    awards, notes = doc.tables
+                    targets = [doc.part.rels[x.get(qn("r:id"))].target_ref
+                               for x in doc.element.xpath(".//w:hyperlink")]
+                    self.assertEqual(targets, expected[group])
+                    if group == "short":
+                        self.assertEqual(awards.columns[1].width.twips, 4600)
+                        self.assertEqual(len(notes.rows), 3)
+                        continue
+                    self.assertEqual(len(awards.rows), 9)
+                    self.assertEqual(len(notes.rows), 9)
+                    self.assertEqual(awards.columns[1].width.twips, 5520)
+                    if group == "profiles":
+                        self.assertIn("挑战杯·", awards.cell(1, 0).text)
+                    first = notes.cell(1, 0).paragraphs[0]
+                    last = notes.cell(8, 0).paragraphs[0]
+                    self.assertTrue(first.paragraph_format.keep_with_next)
+                    self.assertIsNone(last.paragraph_format.keep_with_next)

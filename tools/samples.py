@@ -17,7 +17,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/samples"
-VERSION = "v11.4.0"
+VERSION = "v11.4.1"
 SAMPLES = [
     ("scholar", "社会调查", "申报书", "闭馆前的还书队伍", "application", ("封面", "预调查", "验证方案"),
      "宋体正文配三线表。先看两种排队方式下的等候人数，再看正式调查打算怎样排除客流差异。",

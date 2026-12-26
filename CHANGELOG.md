@@ -1,5 +1,10 @@
 # Changelog
 
+## v11.4.1
+
+- 调整多项目 Word 核对表。项目题名、学校名较长或附有多个出处时，按预计行数重新分配列宽，阅读笔记尽量留在一起。短清单和指定申报模板保持原排版。
+- 修复长表跨页后，部分 WPS 版本导出 PDF 会漏掉前一页来源链接的问题。使用 34 份八项对照表，在 Microsoft Word、WPS 和 LibreOffice 上分别核对了页码与链接。[查看复测方式](references/award-search.md#长清单导出检查)
+
 ## v11.4.0
 
 - 开放[挑战杯和国创赛查奖页](https://2011185725jk-ctrl.github.io/write-competition-application/awards/)。9 份公开名单共 9,183 条记录，58 条可另读已有项目介绍。按学校、关键词、届次或奖项检索，最多选 8 项分享或生成 Word 核对表。名单和完整作品分开计算。

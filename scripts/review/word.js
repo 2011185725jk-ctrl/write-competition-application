@@ -90,15 +90,15 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
       const prefix=academic?'':run(String(n).padStart(2,'0')+'   ',true,accent,21,theme.display);
       return paragraph(prefix+run(name,true,ink),'Heading1');
     }
-    function grid(widths,headings,rows,{notes=false,compact=false}={}){
+    function grid(widths,headings,rows,{notes=false,compact=false,dense=false}={}){
       if(widths.reduce((s,v)=>s+v,0)!==width)throw Error('Table width mismatch');
       const border=(side,value,sz,color)=>'<w:'+side+' w:val="'+value+'" w:sz="'+sz+'" w:color="'+color+'"/>';
       const none=side=>border(side,'nil',0,line);
       const borders=[editorial?none('top'):border('top','single',academic?10:6,business?accent:ink),
         none('left'),border('bottom','single',academic?9:6,ink),none('right'),
         academic&&!notes?none('insideH'):border('insideH','single',4,line),none('insideV')].join('');
-      function cell(runs,i,heading){
-        const y=heading?92:compact?106:editorial?155:132;
+      function cell(runs,i,heading,keep){
+        const y=heading?92:dense?72:compact?106:editorial?155:132;
         const pad=['top','left','bottom','right'].map(side=>{
           const v=(side==='left'&&i===0||side==='right'&&i===widths.length-1)&&!business?12:
             side==='left'||side==='right'?94:y;
@@ -107,17 +107,19 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
         const top=heading?'<w:tcBorders>'+border('bottom','single',academic?6:5,business?line:ink)+'</w:tcBorders>':'';
         const fill=business&&heading?'<w:shd w:val="clear" w:fill="'+theme.pale+'"/>':'';
         const p=Array.isArray(runs)?runs.join(''):paragraph(heading?run(runs,true,business?accent:ink,20,theme.latin):runs,
-          heading?'Column':'TableText',heading?'<w:keepNext/>':'');
+          heading?'Column':'TableText',heading||keep?'<w:keepNext/>':
+          dense?'<w:spacing w:line="244" w:lineRule="auto"/>':'');
         return '<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+top+fill+
           '<w:tcMar>'+pad+'</w:tcMar><w:vAlign w:val="top"/></w:tcPr>'+p+'</w:tc>';
       }
-      function row(cells,head=false){
+      function row(cells,head=false,keep=false){
         const props='<w:cantSplit/>'+(head?'<w:tblHeader/>':'');
-        return '<w:tr><w:trPr>'+props+'</w:trPr>'+cells.map((v,i)=>cell(v,i,head)).join('')+'</w:tr>';
+        return '<w:tr><w:trPr>'+props+'</w:trPr>'+cells.map((v,i)=>cell(v,i,head,keep)).join('')+'</w:tr>';
       }
       return '<w:tbl><w:tblPr><w:tblW w:w="'+width+'" w:type="dxa"/><w:jc w:val="center"/>'+
         '<w:tblBorders>'+borders+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+
-        widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+row(headings,true)+rows.map(c=>row(c)).join('')+'</w:tbl>';
+        widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+row(headings,true)+
+        rows.map((c,i)=>row(c,false,notes&&compact&&i<rows.length-1)).join('')+'</w:tbl>';
     }
     const body=content({run,text,paragraph,hyperlink,grid,title,section,masthead,br,tab,rule,right});
     const sectionProps='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1273" w:bottom="1134" w:left="1273" w:header="568" w:footer="568" w:gutter="0"/></w:sectPr>';
@@ -211,12 +213,23 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
     return compose(theme,'zh',({run,text,paragraph,hyperlink,grid,title,section,masthead,br})=>{
       const same=new Set(entries.map(r=>r.title)).size===1;
       const schools=new Set(entries.map(r=>r.school));
+      // Keep the award-source table on one page for long lists. Older WPS PDF
+      // exporters can drop links on preceding pages of a split table.
+      const units=value=>Array.from(value).reduce((sum,c)=>sum+(/[ -~]/.test(c)?0.53:1),0);
+      // Estimate wrapped lines in the original 20-character title column.
+      // The source cell has two lines, plus a third for a linked project profile.
+      const lineCost=entries.reduce((sum,r)=>sum+Math.max(r.profile?3:2,
+        Math.ceil(units(r.title)/20)+Math.ceil(units(r.school)/20)),0);
+      const dense=!same&&lineCost>23;
       const rows=entries.map((item,i)=>[
-        run(String(i+1).padStart(2,'0')+'   ',true,accent,18)+run(item.series,true,ink,20,theme.latin)+br+run(item.edition,false,muted,20),
-        run(same?item.school:item.title,!same,ink,21)+(!same?br+run(item.school,false,muted,20):''),
+        run(String(i+1).padStart(2,'0')+(dense?' ':'   '),true,accent,18)+
+          run(dense?item.series.replace(' · ','·'):item.series,true,ink,20,theme.latin)+br+run(item.edition,false,muted,20),
+        run(same?item.school:item.title,!same,ink,dense?20:21)+(!same?br+run(item.school,false,muted,20):''),
         run(item.award,true,accent,22,theme.latin)+br+hyperlink('名单第 '+item.page+' 页',item.file,true)+
           (item.profile?br+hyperlink('项目介绍',item.profile,true):'')
       ]);
+      // Leave more space for long school names without shrinking the writing column on short lists.
+      const wideSchool=entries.length>3&&entries.some(r=>units(r.school)>21);
       const notes=entries.map((item,i)=>[run(String(i+1).padStart(2,'0'),true,accent,22),
         run(item.edition,false,ink,20)+br+run(item.school,false,muted,20),run(' ')+br+(entries.length<=3?br+br:'')+run(' ')]);
       const edition=new Set(entries.map(item=>item.edition));
@@ -226,12 +239,12 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
       const body=[
         masthead('获奖项目核对表',entries.length+' 条名单记录'),title(caption),
         section(1,'核实获奖记录'),
-        grid(same?[3500,3080,2780]:[2630,4600,2130],
-          ['赛事与届次',same?'参赛学校':'项目与学校','奖项与出处'],rows,{compact:entries.length>3}),
+        grid(same?[3500,3080,2780]:dense?[2200,5520,1640]:[2630,4600,2130],
+          ['赛事与届次',same?'参赛学校':'项目与学校','奖项与出处'],rows,{compact:entries.length>3,dense}),
         text('请回到原始名单确认学校、届次和奖项。页码从 PDF 文件首页起算。同名项目也可能来自不同团队。','Fine'),
         section(2,'原稿阅读笔记'),
         text('找到项目原稿后，记下最有用的一项证据和它所在的页码。只有获奖名单时，保留空白。','Compact','<w:keepNext/>'),
-        grid([880,2860,5620],['序号','对应记录','原稿来源、页码与证据'],notes,{notes:true,compact:entries.length>3}),
+        grid(wideSchool?[820,3550,4990]:[880,2860,5620],['序号','对应记录','原稿来源、页码与证据'],notes,{notes:true,compact:entries.length>3}),
         paragraph(hyperlink('在竞赛助手中查看所选记录',permalink),'Endnote')
       ];
       return body;
