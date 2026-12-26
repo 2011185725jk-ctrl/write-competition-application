@@ -1,7 +1,6 @@
 ---
 name: write-competition-application
-description: >-
-  Find past winning entries and official templates, match a project to similar work, and prepare illustrated contest submissions. 用于挑战杯、国创赛、数模等国内外比赛。找获奖论文、答辩 PPT、商业计划书和团队讲稿，查规则、建案例库、配图排版、写申报书或审稿。仅在竞赛、评奖或征集任务中使用。
+description: Find past winning entries and official templates, match a project to similar work, and prepare illustrated contest submissions. 用于挑战杯、国创赛、数模等国内外比赛。找获奖论文、答辩 PPT、商业计划书和团队讲稿，查规则、建案例库、配图排版、写申报书或审稿。仅在竞赛、评奖或征集任务中使用。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
