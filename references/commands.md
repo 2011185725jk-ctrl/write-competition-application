@@ -23,6 +23,16 @@ cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
 ```
 
+### 用下载包安装
+
+从同一个 [GitHub 版本](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest) 下载 `write-competition-application.skill` 和 `SHA256SUMS.txt`。在下载目录运行下列命令，将输出与校验清单中同名文件的值逐字核对。不一致时停止，重新从发布页获取文件。
+
+```bash
+python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('write-competition-application.skill').read_bytes()).hexdigest())"
+```
+
+`.skill` 是 ZIP 压缩包。用 `python -m zipfile -e write-competition-application.skill competition-unpack` 解压到新目录。将里面含 `SKILL.md`、`requirements.txt`、`scripts`、`references` 和 `examples` 的整个 `write-competition-application` 文件夹放到技能目录。保留已有修改和私有库。进入新技能目录，运行上面的依赖安装命令和 `python scripts/quickstart.py`。缺少项目脚本时请重新取完整包，不要按模块名下载同名依赖。
+
 ### 直接试用作品分析和立体排版
 
 ```bash

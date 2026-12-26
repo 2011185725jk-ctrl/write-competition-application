@@ -4,8 +4,8 @@ type: software
 title: "竞赛助手 (Competition Assistant)"
 authors:
   - name: "write-competition-application contributors"
-version: "11.2.0"
-date-released: 2026-12-25
+version: "11.2.1"
+date-released: 2026-12-26
 repository-code: "https://github.com/2011185725jk-ctrl/write-competition-application"
 url: "https://2011185725jk-ctrl.github.io/write-competition-application/"
 license: MIT

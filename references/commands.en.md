@@ -12,6 +12,16 @@ cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
 ```
 
+## Install a release archive
+
+Download `write-competition-application.skill` and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest). Run this in the download directory. If the digest differs from the entry for the archive, stop and fetch it again from the release.
+
+```bash
+python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('write-competition-application.skill').read_bytes()).hexdigest())"
+```
+
+Extract the ZIP archive into a new folder with `python -m zipfile -e write-competition-application.skill competition-unpack`. Place the enclosed `write-competition-application` folder in the agent's skill directory. Keep local changes and private libraries separate. From the new skill folder, install dependencies as above and run `python scripts/quickstart.py`. If a local script is missing, restore it from the full archive. Never try to install a project module by its name from a package index.
+
 ## Download originals and prepare an illustrated draft
 
 Ask the agent to locate the organizer, download permitted past entries and official templates, retrieve high-resolution images and match them to your text. The agent creates the job file and checks the originals. Try this independent practice example.

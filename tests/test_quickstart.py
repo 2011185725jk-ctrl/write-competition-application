@@ -1,7 +1,9 @@
 """Exercise the public demo without a browser, network, private files or office suite."""
+import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -69,6 +71,51 @@ class Quickstart(unittest.TestCase):
         self.assertIn(str(out / "index.html"), result.stdout)
         self.assertIn("--offline --no-pdf", result.stdout)
         self.assertEqual(demo.new_folder(old).name, "competition-demo-3")
+
+    def test_partial_directory_reports_missing_files_before_import(self):
+        scripts = self.base / "partial" / "scripts"
+        scripts.mkdir(parents=True)
+        entry = scripts / "quickstart.py"
+        shutil.copyfile(demo.__file__, entry)
+        result = subprocess.run([sys.executable, "-B", str(entry)], cwd=self.base,
+                                capture_output=True, text=True, encoding="utf-8",
+                                env=dict(os.environ, PYTHONIOENCODING="utf-8"), timeout=30)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("scripts/prepare_submission.py", result.stderr)
+        self.assertIn("examples/engineering-job.json", result.stderr)
+        self.assertIn(demo.RELEASES, result.stderr)
+        self.assertNotIn("pip install", result.stderr)
+        self.assertFalse((self.base / "competition-demo").exists())
+
+    def test_cli_distinguishes_local_module_from_python_dependency(self):
+        for name, pip in [("case_library", False), ("docx", True)]:
+            with self.subTest(name=name), patch.object(sys, "argv", ["quickstart.py"]), \
+                    patch.object(demo, "quickstart", side_effect=ModuleNotFoundError(name=name)), \
+                    patch("sys.stderr", new_callable=io.StringIO) as error:
+                with self.assertRaises(SystemExit) as stopped:
+                    demo.main()
+                self.assertEqual(stopped.exception.code, 2)
+                self.assertEqual("pip install" in error.getvalue(), pip)
+                self.assertIn(name, error.getvalue())
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows long script search path")
+    def test_long_windows_path_finds_sibling_modules(self):
+        install = self.base / ("catalog-" + "a" * 110) / ("version-" + "b" * 110) / "skill"
+        scripts = install / "scripts"
+        scripts.mkdir(parents=True)
+        for src in (demo.ROOT / "scripts").glob("*.py"):
+            shutil.copyfile(src, scripts / src.name)
+        (install / "examples").mkdir()
+        shutil.copyfile(demo.EXAMPLE, install / "examples" / demo.EXAMPLE.name)
+        self.assertGreater(len(str(scripts / "quickstart.py")), 260)
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        for tool in ("prepare_submission.py", "case_library.py", "quickstart.py"):
+            args = ["--help"] if tool != "quickstart.py" else ["--out", str(self.base / "demo")]
+            result = subprocess.run([sys.executable, "-B", str(scripts / tool), *args],
+                                    cwd=self.base, capture_output=True, text=True,
+                                    encoding="utf-8", env=env, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.base / "demo" / "draft.docx").is_file())
 
     def test_inside_skill_uses_sibling_and_rejects_in_tree_output(self):
         fake = self.base / "skill"

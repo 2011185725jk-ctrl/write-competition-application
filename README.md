@@ -58,6 +58,8 @@ python scripts/quickstart.py
 
 打开终端显示的 `index.html`，可以查看结构图、输入数据和可编辑 Word。示例使用虚构数据，无需联网建库或安装 Office。要检索更多作品，再让助手[建立本地案例库](references/case-library.md)。
 
+**找不到脚本？** 有些目录会截断文件列表。若找不到 `requirements.txt` 或 `scripts/quickstart.py`，请从 [GitHub 发布页](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest) 下载完整的 `.skill` 包，保留原来的项目资料。
+
 只需离线查作品，可以[下载单文件网页](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search.html)。打开原始来源需要联网。
 
 ## 使用示例

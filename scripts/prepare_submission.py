@@ -10,6 +10,11 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
+
+# A long Windows script path can leave sys.path[0] pointing at the working directory.
+if __name__ == "__main__" and sys.platform == "win32" and sys.path[:1] == [""]:
+    sys.path[0] = str(Path(__file__).resolve().parent)
 
 from acquire_materials import acquire, add_file, issues, read_json, safe_page
 from audit_docx_layout import audit_docx, audit_pdf

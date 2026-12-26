@@ -12,6 +12,15 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples" / "engineering-job.json"
+RELEASES = "https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest"
+
+
+def check_demo_files() -> None:
+    """Diagnose partial distribution packages before importing or creating any output."""
+    needed = (ROOT / "scripts" / "prepare_submission.py", ROOT / "scripts" / "generate_diagrams.py", EXAMPLE)
+    missing = [p.relative_to(ROOT).as_posix() for p in needed if not p.is_file()]
+    if missing:
+        raise ValueError(f"技能目录缺少 {', '.join(missing)}。请下载完整的 .skill 包。{RELEASES}")
 
 
 def new_folder(requested: Path | None) -> Path:
@@ -92,6 +101,7 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid #cfdbdf}
 
 
 def quickstart(requested: Path | None = None) -> Path:
+    check_demo_files()
     from prepare_submission import run, save
 
     source = EXAMPLE.read_bytes()
@@ -117,7 +127,11 @@ def main() -> int:
     try:
         out = quickstart(args.out)
     except ModuleNotFoundError as exc:
-        parser.error(f'缺少依赖 {exc.name}。请先运行 python -m pip install -r "{ROOT / "requirements.txt"}"')
+        requirements = ROOT / "requirements.txt"
+        external = {"docx", "lxml", "matplotlib", "PIL", "pymupdf", "fitz", "numpy", "mpl_toolkits"}
+        if requirements.is_file() and (exc.name or "").split(".")[0] in external:
+            parser.error(f'缺少依赖 {exc.name}。请先运行 python -m pip install -r "{requirements}"')
+        parser.error(f"无法导入 {exc.name}。请检查技能目录是否完整、Python 环境是否正确。{RELEASES}")
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         parser.error(str(exc))
     print(f"打开示例  {out / 'index.html'}\n编辑 Word  {out / 'draft.docx'}")
@@ -128,5 +142,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # A long Windows script path can leave sys.path[0] pointing at the working directory.
+    if sys.platform == "win32" and sys.path[:1] == [""]:
+        sys.path[0] = str(ROOT / "scripts")
     sys.dont_write_bytecode = True
     raise SystemExit(main())

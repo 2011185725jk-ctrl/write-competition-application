@@ -43,6 +43,8 @@ python scripts/quickstart.py
 
 Open the generated `index.html` to inspect the example diagram, source data and editable Word document. This offline exercise uses synthetic data and needs no Office installation or case library.
 
+**Missing files?** Some directories distribute incomplete copies. If `requirements.txt` or `scripts/quickstart.py` is missing, get the complete `.skill` archive from [GitHub Releases](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest). Keep any local changes and project files separate.
+
 ## Citation
 
 Use GitHub’s **Cite this repository** action or download [BibTeX](citation.bib) or [CITATION.cff](CITATION.cff) to credit the software. To cite an award entry, credit the original authors and publisher. Public project links carry only a record ID. [Download a poster](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png) or [report how the tool worked for you](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml).
