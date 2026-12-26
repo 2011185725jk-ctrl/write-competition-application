@@ -1,15 +1,15 @@
 <a href="https://2011185725jk-ctrl.github.io/write-competition-application/">
   <picture>
-    <source media="(max-width: 560px)" srcset="assets/masthead-mobile.svg">
-    <img width="100%" src="assets/masthead.svg" alt="竞赛助手 · 获奖作品检索与参赛材料编排">
+    <source media="(max-width: 560px)" srcset="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead-mobile.svg">
+    <img width="100%" src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead.svg" alt="竞赛助手 · 获奖作品检索与参赛材料编排">
   </picture>
 </a>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">输入我的选题</a></strong> &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-speed">看一次完整演示</a> &ensp; <a href="#安装">安装 Skill</a> &ensp; <a href="README.en.md">English</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">输入我的选题</a></strong> &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-speed">看挑战杯示例</a> &ensp; <a href="#安装">安装 Skill</a> &ensp; <a href="README.en.md">English</a>
 </p>
 
-**项目有了，拿什么证明它真的有用？** 输入一段选题，竞赛助手会找相近的获奖作品，标出值得读的页码，列出你还需要核对的三件事。
+**竞赛助手**根据你的选题找相近的获奖作品，帮你定位值得读的图表或段落，列出三项要核对的证据。
 
 > 我们做了一个能转过外墙拐角的爬壁机器人。换了关节，怎么证明它更稳？
 
@@ -82,9 +82,11 @@ python scripts/quickstart.py
 <details>
 <summary>查看排版样张 · 工程结构图与同条件对照表</summary>
 
-<p align="center"><img src="examples/engineering-preview.png" width="610" alt="教学示例中的读码工位分解图、图注与测试表"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/examples/engineering-preview.png" width="610" alt="教学示例中的读码工位分解图、图注与测试表"></p>
 
-样张使用教学数据。导出 PDF 需要 LibreOffice 或 Windows 版 Word。[复现示例](references/commands.md)
+[下载这份可编辑的 Word 样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.3.0/engineering-example.docx)　[复现示例](references/commands.md)
+
+样张使用教学数据。导出 PDF 需要 LibreOffice 或 Windows 版 Word。
 
 </details>
 

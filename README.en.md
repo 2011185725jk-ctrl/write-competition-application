@@ -1,10 +1,10 @@
-<a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/"><img src="assets/masthead-en.svg" width="100%" alt="Competition Assistant · Award research and submission writing"></a>
+<a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/"><img src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead-en.svg" width="100%" alt="Competition Assistant · Award research and submission writing"></a>
 
 <p align="center">
   <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">Search online ↗</a></strong> &ensp; <a href="#installation">Install</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">Download</a> &ensp; <a href="references/commands.en.md">Docs</a> &ensp; <a href="README.md">中文</a>
 </p>
 
-**What would convince a judge that your design works?** Describe a project and get a short list of comparable entries, the pages worth checking and an editable Word worksheet for your own evidence.
+**Competition Assistant** matches a project idea to past winners and points you to a specific chart, passage or comparison. Download an editable Word worksheet to check the evidence for your own project.
 
 > Our robot can climb a flat wall but loses contact at corners. What should we measure after changing the joint?
 
