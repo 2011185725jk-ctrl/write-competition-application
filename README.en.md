@@ -1,7 +1,9 @@
-<a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/"><img src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead-en.svg" width="100%" alt="Competition Assistant · Award research and submission writing"></a>
+<h1 align="center">Competition Assistant</h1>
+
+<p align="center">Find past winners, verify the source and take an editable Word checklist to your team.</p>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">Search online ↗</a></strong> &ensp; <a href="#installation">Install</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">Download</a> &ensp; <a href="references/commands.en.md">Docs</a> &ensp; <a href="README.md">中文</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">Try a brief</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/#try-speed">View a match</a> &ensp; / &ensp; <a href="#installation">Install</a> &ensp; / &ensp; <a href="README.md">中文</a>
 </p>
 
 **Competition Assistant** matches a project idea to past winners and points you to a specific chart, passage or comparison. Download an editable Word worksheet to check the evidence for your own project.

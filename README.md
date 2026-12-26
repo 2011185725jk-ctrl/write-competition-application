@@ -1,21 +1,18 @@
-<a href="https://2011185725jk-ctrl.github.io/write-competition-application/">
-  <picture>
-    <source media="(max-width: 560px)" srcset="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead-mobile.svg">
-    <img width="100%" src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/assets/masthead.svg" alt="竞赛助手 · 获奖作品检索与参赛材料编排">
-  </picture>
-</a>
+<h1 align="center">竞赛助手</h1>
+
+<p align="center">按选题查获奖作品，核对出处，下载可编辑的 Word 清单。</p>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">输入我的选题</a></strong> &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-speed">看挑战杯示例</a> &ensp; <a href="#安装">安装 Skill</a> &ensp; <a href="README.en.md">English</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线试用</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-speed">看挑战杯示例</a> &ensp; / &ensp; <a href="#安装">安装 Skill</a> &ensp; / &ensp; <a href="README.en.md">English</a>
 </p>
 
-**竞赛助手**根据你的选题找相近的获奖作品，帮你定位值得读的图表或段落，列出三项要核对的证据。
+> 我们的爬壁机器人能转过外墙拐角。换了关节，怎么证明它更稳？
 
-> 我们做了一个能转过外墙拐角的爬壁机器人。换了关节，怎么证明它更稳？
+[用这个问题试一次 →](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot)　先读北京科技大学的国创赛金奖项目介绍，再把两版样机放到同一面墙上比较。下载清单，和队友一起填上转角、负载和各自的成功次数。
 
-[用这个问题试一次 →](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot)　能看到北京科技大学的金奖项目介绍，也能下载一份可编辑的 Word 清单。队友可以直接填上墙角角度、负载和两版样机各自的成功次数。
+**网页版**收录 **85 个项目的 96 条公开资料**，无需注册。输入一段选题，可以查相近的案例、看阅读提示、列出三项待核对的证据。选题留在浏览器里。
 
-**网页版**免费查阅 **85 个项目的 96 条公开资料**。免安装，选题在浏览器本地处理。**完整版 Skill** 可在 Codex 或 Antigravity 里继续查找公开原件、官方模板，为 Word 申报书配图排版。
+**完整版 Skill** 还能在 Codex 或 Antigravity 里查找公开原件和官方模板，整理项目照片，给 Word 申报书配图排版。[下载 Word 样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx)
 
 ## 案例选读
 
