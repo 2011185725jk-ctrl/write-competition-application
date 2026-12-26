@@ -8,7 +8,7 @@
 
 1. 写清楚研究对象、遇到的问题和想比较的结果。只有学校、年份或作品编号时，切换到“按关键词检索”。
 2. 看推荐作品的材料类型，打开原文和获奖依据。正文、节选、讲稿、项目介绍与名单各能证明的内容不同。英文题名是辅助检索用的主题说明，引用时回到原始来源。
-3. 下载 Word，在最后一列补负责人、记录或文件名。若准备分享，先取消“Word 中保留我的选题原文”，导出的清单也会去掉从输入中提取的核对提示。相同主题词、推荐案例仍可能透露研究方向，外发前请自行检查。
+3. 看“Word 版式”给出的自动选择。可保留推荐，也可切换为学术研究、工程技术、商业分析、文创与作品集或黑白印刷。[查看实页样张](https://2011185725jk-ctrl.github.io/write-competition-application/samples/)。下载 Word，在最后一列补负责人、记录或文件名。若准备分享，先取消“Word 中保留我的选题原文”，导出的清单也会去掉从输入中提取的核对提示。相同主题词、推荐案例仍可能透露研究方向，外发前请自行检查。
 4. 没有同题作品时，可从 15 个方向选一份通用清单。通用清单上没有获奖作品背书。需要扩大范围时，请用[完整案例库](case-library.md)另查。
 
 网页的匹配和文档生成都在本机运行。链接只携带预设示例或公开案例的编号。点击外部出处、反馈或安装链接时会访问对应网站。页面不收集选题，也没有访客统计脚本。
@@ -21,8 +21,11 @@
 node scripts/review.cjs --brief ../topic.txt --out ../first-look
 node scripts/review.cjs --demo speed --out ../sample --omit-brief
 node scripts/review.cjs --brief ../topic.txt --worksheet materials --out ../lab-notes
+node scripts/review.cjs --demo robot --style mono --out ../print-copy
 node scripts/review.cjs --help
 ```
+
+版式默认 `--style auto`，也支持 `scholar`、`technical`、`business`、`editorial` 和 `mono`。切换版式保留相同的来源和检查项。
 
 自动模式输出最多三份 Word，每份对应一个项目。没有相近作品时给出提示，退出码为 2，不会创建空文件夹。指定 `--worksheet` 即可跳过匹配，按所选方向生成通用清单。运行出错时退出码为 1。若依赖缺失，核对是否拿到了完整压缩包。
 

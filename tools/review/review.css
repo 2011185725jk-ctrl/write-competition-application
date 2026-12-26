@@ -95,3 +95,11 @@
 }
 @media(max-width:380px){.samples{gap:4px 10px}.private svg{display:none}.runReview span{display:none}.evidence{padding-inline:12px}.planTop{gap:3px 10px}}
 @media print{.planBase,.planTools,.planTop button,.alternatives,#wordStatus,.guidebar,#getWord{display:none!important}.planGrid{display:block}.evidence{margin-top:14pt;break-inside:avoid}}
+.modes .awardJump{color:#b5eadf;display:block;line-height:1.5;font-size:15px;padding:1px 0 7px}
+.modes .awardJump:hover{color:#fff}
+@media(max-width:760px){.modes{flex-wrap:wrap;gap:5px 15px}.modes .awardJump{font-size:14px;padding-bottom:5px}}
+@media(max-width:410px){.modes{gap:4px 12px}.modes button,.modes .awardJump{font-size:13px}}
+@media(max-width:350px){.modes{gap:4px 9px}.modes button,.modes .awardJump{font-size:12px}}
+.planTools .formatBox{width:auto;gap:8px}.planTools .formatBox select{min-width:120px;width:auto;max-width:100%;height:34px;min-height:34px;font-size:13px;font-weight:500;color:#213849;background:white;border-radius:5px;border:1px solid #b4c9cb;padding:4px 6px}
+.planTools .seeFormat{font-size:13px;white-space:nowrap}.planTools label:last-child{width:100%}
+.planTools{margin-top:12px}.evidence .planTools label:last-child{margin-top:3px}

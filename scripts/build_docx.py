@@ -1,19 +1,6 @@
 #!/usr/bin/env python3
-"""Build an editable competition proposal or compliance pack DOCX.
-
-Anti-monotony visual design upgrades:
-- Neutral paper-and-ink base (white / charcoal / slate / hairlines) + restrained brand accent
-- Minimal luxury white-background cover (vertical accent rule, crisp hierarchy, zero heavy banners)
-- Magazine-style chapter_header (oversized muted index numeral + dark title + thin short accent rule)
-- 5 distinct table styles via block['style']:
-    1. 'three_line'        (academic three-line table, pure white, zero vertical lines)
-    2. 'editorial_minimal' (charcoal bold header text, ultra-light horizontal hairlines)
-    3. 'financial_ledger'  (accounting style: right-aligned figures, double bottom rule totals, negative values in terracotta)
-    4. 'matrix_badge'      (soft gray header + semantic status coloring for compliant/pending/high-risk)
-    5. 'accent_header'     (restrained solid brand header; use sparingly for <= 1-2 hero tables)
-- Semantic multi-hue card_grid & kpi_row (no monochrome green boxes everywhere!)
-- Inline 300-DPI diagram support via generate_diagrams.py (8 chart types)
-- Clean numbered_list block for editorial product iterations / key takeaways
+"""Build an editable A4 document. Match the material, keep explicit formatting choices,
+and leave locked official forms to the separate template-fill workflow.
 """
 from __future__ import annotations
 
@@ -32,10 +19,11 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
+from document_style import STYLES, defaults as document_defaults, palette
 
 THEMES: dict[str, dict[str, str]] = {
     "eco_teal": {
@@ -102,6 +90,8 @@ THEMES: dict[str, dict[str, str]] = {
         "callout_warn_border": "BF7D1F",
     },
 }
+
+THEMES.update({name: palette(name) for name in STYLES})
 
 FONT_PRESETS: dict[str, tuple[str, str]] = {
     "modern_clean": ("Microsoft YaHei", "Microsoft YaHei"),
@@ -333,7 +323,15 @@ def add_caption(container, block, theme, font):
         cp.paragraph_format.space_after = Pt(4)
         cp.paragraph_format.keep_together = True
         cp.paragraph_format.keep_with_next = key == "caption" and bool(block.get("source"))
-        set_run_font(cp.add_run(block[key]), font, 9.2 if key == "caption" else 8.5, theme["slate"])
+        value = str(block[key])
+        if len(value) > 35 or theme.get("layout") in {"business", "editorial"}:
+            cp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        cp.paragraph_format.line_spacing = 1.24
+        caption = re.match(r"^((?:图|Fig(?:ure)?\.?)\s*[A-Za-z]?\d+(?:[.\-]\d+)*[.．]?)([\s　]+)(.+)", value, re.I)
+        if caption and key == "caption":
+            set_run_font(cp.add_run(caption[1]), font, 10, theme["accent"], True)
+            value = caption[2] + caption[3]
+        set_run_font(cp.add_run(value), font, 9.5 if key == "caption" else 9, theme["slate"])
         if key == "source":
             credit_links(cp, block, theme, font)
 
@@ -412,135 +410,78 @@ def badge_text_color(val: str, theme: dict[str, str]) -> str | None:
 
 
 def build_cover(doc: Document, spec: dict[str, Any], theme: dict[str, str], h_font: str, b_font: str, usable_w: float) -> None:
-    """Luxury minimalist editorial cover — clean white paper, vertical dual accent bar, crisp rules."""
-    cover = spec.get("cover", {})
-    # Top thin masthead rule
-    top_tbl = doc.add_table(rows=1, cols=2)
-    top_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_no_borders(top_tbl)
-    set_table_fixed_layout(top_tbl)
-    set_tbl_grid(top_tbl, [usable_w * 0.72, usable_w * 0.28])
-    set_row_cant_split(top_tbl.rows[0])
-    c0, c1 = top_tbl.cell(0, 0), top_tbl.cell(0, 1)
-    set_col_width_cm(c0, usable_w * 0.72)
-    set_col_width_cm(c1, usable_w * 0.28)
-    set_cell_borders(c0, top=f"18:{theme['ink']}", bottom=f"4:{theme['border']}")
-    set_cell_borders(c1, top=f"18:{theme['accent']}", bottom=f"4:{theme['border']}")
-    set_cell_margins(c0, top=110, bottom=90, left=0, right=60)
-    set_cell_margins(c1, top=110, bottom=90, left=60, right=0)
-    p0 = c0.paragraphs[0]
-    p0.paragraph_format.space_after = Pt(0)
-    set_run_font(p0.add_run(cover.get("badge", "大学生创新创业竞赛项目申报书")), h_font, 10.0, theme["ink"], bold=True)
-    p1 = c1.paragraphs[0]
-    p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p1.paragraph_format.space_after = Pt(0)
-    set_run_font(p1.add_run(cover.get("edition_tag", "2026")), h_font, 10.0, theme["accent"], bold=True)
+    """Use ordinary paragraphs and an editable project table, including on long covers."""
+    cover = spec["cover"]
+    variant = STYLES[spec["document_style"]]["cover"]
+    center = variant == "center"
+    meta = cover.get("meta", [])
+    title = str(cover.get("title") or spec.get("doc_title") or "项目名称")
+    measure = sum(.56 if ord(c) < 128 else 1 for c in title)
+    dense = measure > 36 or len(meta) > 5 or len(str(cover.get("subtitle", ""))) > 60
+    title_pt = 21 if measure > 56 else 24 if measure > 32 else 27 if measure > 17 else 30
+    scale = .52 if dense else 1
+    align = WD_ALIGN_PARAGRAPH.CENTER if center else WD_ALIGN_PARAGRAPH.LEFT
 
-    if cover.get("sub_badge"):
-        spb = doc.add_paragraph()
-        spb.paragraph_format.space_before = Pt(6)
-        spb.paragraph_format.space_after = Pt(0)
-        set_run_font(spb.add_run(cover["sub_badge"]), b_font, 8.6, theme["muted"])
+    def line(value, size, color, before=0, after=0, strong=False, position=None):
+        p = doc.add_paragraph()
+        p.alignment = align if position is None else position
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = 1.25
+        p.paragraph_format.keep_together = True
+        set_run_font(p.add_run(str(value)), h_font if strong else b_font, size, color, strong)
+        return p
 
-    # Hero title block with left vertical accent bar (pure white editorial aesthetic!)
-    gap = doc.add_paragraph()
-    gap.paragraph_format.space_before = Pt(68)
-    gap.paragraph_format.space_after = Pt(0)
-
-    hero = doc.add_table(rows=1, cols=1)
-    hero.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_no_borders(hero)
-    set_table_fixed_layout(hero)
-    set_tbl_grid(hero, [usable_w])
-    set_row_cant_split(hero.rows[0])
-    hc = hero.cell(0, 0)
-    set_col_width_cm(hc, usable_w)
-    set_cell_borders(hc, left=f"26:{theme['primary']}")
-    set_cell_margins(hc, top=40, bottom=40, left=260, right=120)
-
-    if cover.get("track_line"):
-        tp = hc.paragraphs[0]
-        tp.paragraph_format.space_after = Pt(12)
-        set_run_font(tp.add_run(cover["track_line"]), h_font, 10.0, theme["blue"], bold=True)
-        title_p = hc.add_paragraph()
+    designation = cover.get("badge", "项目申报书")
+    if center:
+        line(designation, 14, theme["ink"], 12, 4, True)
+        if cover.get("edition_tag"):
+            line(cover["edition_tag"], 11, theme["slate"])
     else:
-        title_p = hc.paragraphs[0]
-
-    title_p.paragraph_format.space_after = Pt(12)
-    title_p.paragraph_format.line_spacing = 1.24
-    set_run_font(title_p.add_run(cover.get("title", "项目名称")), h_font, 26, theme["ink"], bold=True)
-
+        p = line(designation, 11, theme["ink"], 3, 5, True)
+        if cover.get("edition_tag"):
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(usable_w - .04), WD_TAB_ALIGNMENT.RIGHT)
+            set_run_font(p.add_run("\t" + str(cover["edition_tag"])), h_font, 10.5, theme["primary"], True)
+        set_para_bottom_border(p, theme["ink"], "8")
+    if cover.get("sub_badge"):
+        line(cover["sub_badge"], 10.5, theme["muted"], 6)
+    lift = (92 if center else 83) * scale
+    if cover.get("track_line"):
+        line(cover["track_line"], 11, theme["accent"], lift, 12, True)
+        lift = 1
+    p = line(title, title_pt, theme["ink"], lift, 10, True)
+    if variant == "spread":
+        set_para_bottom_border(p, theme["accent"], "6")
     if cover.get("subtitle"):
-        sub_p = hc.add_paragraph()
-        sub_p.paragraph_format.space_after = Pt(10)
-        sub_p.paragraph_format.line_spacing = 1.38
-        set_run_font(sub_p.add_run(cover["subtitle"]), b_font, 12.2, theme["slate"])
-
+        line(cover["subtitle"], 13, theme["slate"], 7, 10)
     if cover.get("tagline"):
-        tag_p = hc.add_paragraph()
-        tag_p.paragraph_format.space_after = Pt(0)
-        set_run_font(tag_p.add_run(cover["tagline"]), h_font, 9.4, theme["primary"], bold=True)
-
-    gap2 = doc.add_paragraph()
-    gap2.paragraph_format.space_before = Pt(76)
-    gap2.paragraph_format.space_after = Pt(0)
-
-    # Clean minimal hairline metadata table (NO filled mint blocks!)
-    meta_rows = cover.get("meta", [])
-    if meta_rows:
-        mt_w1, mt_w2 = 4.0, usable_w - 4.0
-        mt = doc.add_table(rows=len(meta_rows), cols=2)
-        mt.alignment = WD_TABLE_ALIGNMENT.CENTER
-        set_table_no_borders(mt)
-        set_table_fixed_layout(mt)
-        set_tbl_grid(mt, [mt_w1, mt_w2])
-        for i, pair in enumerate(meta_rows):
-            row = mt.rows[i]
+        line(cover["tagline"], 11, theme["primary"], 7, 4, True)
+    if meta:
+        p = doc.paragraphs[-1]
+        p.paragraph_format.space_after = Pt(78 * scale)
+        width = usable_w * (.82 if center else 1)
+        fields = [width * .30, width * .70]
+        table = doc.add_table(rows=len(meta), cols=2)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        set_table_no_borders(table)
+        set_table_fixed_layout(table)
+        set_tbl_grid(table, fields)
+        for i, pair in enumerate(meta):
+            row = table.rows[i]
             set_row_cant_split(row)
-            k_cell, v_cell = row.cells[0], row.cells[1]
-            set_col_width_cm(k_cell, mt_w1)
-            set_col_width_cm(v_cell, mt_w2)
-            set_cell_margins(k_cell, top=86, bottom=86, left=40, right=120)
-            set_cell_margins(v_cell, top=86, bottom=86, left=100, right=40)
-            b_top = f"10:{theme['ink']}" if i == 0 else None
-            b_bot = f"10:{theme['ink']}" if i == len(meta_rows) - 1 else f"4:{theme['border']}"
-            set_cell_borders(k_cell, top=b_top, bottom=b_bot)
-            set_cell_borders(v_cell, top=b_top, bottom=b_bot)
-            kp = k_cell.paragraphs[0]
-            kp.paragraph_format.space_after = Pt(0)
-            set_run_font(kp.add_run(str(pair[0])), h_font, 9.6, theme["muted"], bold=True)
-            vp = v_cell.paragraphs[0]
-            vp.paragraph_format.space_after = Pt(0)
-            set_run_font(vp.add_run(str(pair[1])), b_font, 9.8, theme["ink"])
-
-    if cover.get("notice"):
-        notice = cover["notice"]
-        ng = doc.add_paragraph()
-        ng.paragraph_format.space_before = Pt(18)
-        ng.paragraph_format.space_after = Pt(4)
-        nt = doc.add_table(rows=1, cols=1)
-        nt.alignment = WD_TABLE_ALIGNMENT.CENTER
-        set_table_no_borders(nt)
-        set_table_fixed_layout(nt)
-        set_tbl_grid(nt, [usable_w])
-        set_row_cant_split(nt.rows[0])
-        nc = nt.cell(0, 0)
-        set_col_width_cm(nc, usable_w)
-        set_cell_shading(nc, theme["callout_warn_bg"])
-        set_cell_borders(nc, left=f"18:{theme['callout_warn_border']}")
-        set_cell_margins(nc, top=80, bottom=80, left=140, right=140)
-        np = nc.paragraphs[0]
-        np.paragraph_format.space_after = Pt(0)
-        set_run_font(np.add_run(notice.get("title", "说明：") + " "), h_font, 8.6, theme["callout_warn_border"], bold=True)
-        set_run_font(np.add_run(notice.get("text", "")), b_font, 8.6, theme["text"])
-
+            for j, cell in enumerate(row.cells):
+                set_col_width_cm(cell, fields[j])
+                set_cell_margins(cell, top=135, bottom=135, left=65, right=85)
+                set_cell_borders(cell, top=f"6:{theme['ink']}" if not i else None,
+                                 bottom=f"6:{theme['ink']}" if i == len(meta)-1 else f"3:{theme['border']}")
+                p = cell.paragraphs[0]
+                p.paragraph_format.space_after = Pt(0)
+                set_run_font(p.add_run(str(pair[j])), b_font if j else h_font, 11, theme["ink"] if j else theme["slate"], not j)
+    if note := cover.get("notice"):
+        head = str(note.get("title", ""))
+        line((head + "　" if head else "") + str(note.get("text", "")), 10, theme["muted"], 18)
     if cover.get("footer_date"):
-        fp = doc.add_paragraph()
-        fp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        fp.paragraph_format.space_before = Pt(28)
-        fp.paragraph_format.space_after = Pt(0)
-        set_run_font(fp.add_run(cover["footer_date"]), b_font, 9.5, theme["muted"])
-
+        line(cover["footer_date"], 11, theme["slate"], 32 * scale, position=align if center else WD_ALIGN_PARAGRAPH.RIGHT)
     doc.add_page_break()
 
 
@@ -619,7 +560,7 @@ def render_styled_table(
         cp.paragraph_format.space_before = Pt(6)
         cp.paragraph_format.space_after = Pt(3)
         cp.paragraph_format.keep_with_next = True
-        set_run_font(cp.add_run(caption), h_font, 9.0, theme["ink"], bold=True)
+        set_run_font(cp.add_run(caption), h_font, 10, theme["ink"], bold=True)
 
     headers = block.get("headers", [])
     rows = block.get("rows", [])
@@ -629,6 +570,10 @@ def render_styled_table(
     raw_widths = block.get("widths")
     widths = [usable_w * float(w) / float(sum(raw_widths)) for w in raw_widths] if (raw_widths and len(raw_widths) == ncols) else [usable_w / ncols] * ncols
     aligns = block.get("aligns", [])
+    if not aligns and style == "financial_ledger" and rows:
+        # Keep labels left. Align columns of actual amounts, percentages and units on the right.
+        aligns = ["r" if j and all(j < len(row) and re.match(r"^[($¥￥+−\\-]?[0-9]", str(row[j]).strip())
+                                   for row in rows) else "l" for j in range(ncols)]
     font_size = float(block.get("font_size", 8.2))
     highlight_rows = {int(x) for x in block.get("highlight_rows", [])}
 
@@ -731,7 +676,7 @@ def render_styled_table(
         np = doc.add_paragraph()
         np.paragraph_format.space_before = Pt(2)
         np.paragraph_format.space_after = Pt(5)
-        set_run_font(np.add_run(block["note"]), b_font, 7.6, theme["muted"])
+        set_run_font(np.add_run(block["note"]), b_font, 9, theme["muted"])
     else:
         sp = doc.add_paragraph()
         sp.paragraph_format.space_after = Pt(4)
@@ -755,7 +700,7 @@ def render_block(
         return
 
     if btype == "chapter_header":
-        # Magazine/editorial header: large muted numeral + dark ink title + short accent rule on neutral hairline!
+        # Chapter number, title and optional subtitle stay together.
         num = str(block.get("num", "")).strip()
         title = str(block.get("text", "")).strip()
         subtitle = str(block.get("subtitle", "")).strip()
@@ -775,7 +720,7 @@ def render_block(
             np = cn.paragraphs[0]
             np.paragraph_format.space_after = Pt(0)
             np.paragraph_format.keep_with_next = True
-            set_run_font(np.add_run(num), h_font, 21, "C4CCD6", bold=True)
+            set_run_font(np.add_run(num), h_font, 19, theme["primary"], bold=True)
             ct = tbl.cell(0, 1)
             set_col_width_cm(ct, usable_w - w_num)
         else:
@@ -788,53 +733,51 @@ def render_block(
         tp = ct.paragraphs[0]
         tp.paragraph_format.space_after = Pt(1.5 if subtitle else 0)
         tp.paragraph_format.keep_with_next = True
-        set_run_font(tp.add_run(title), h_font, 14.5, theme["ink"], bold=True)
+        set_run_font(tp.add_run(title), h_font, 16.5, theme["ink"], bold=True)
         if subtitle:
             sp_p = ct.add_paragraph()
             sp_p.paragraph_format.space_after = Pt(0)
             sp_p.paragraph_format.keep_with_next = True
-            set_run_font(sp_p.add_run(subtitle), b_font, 7.8, theme["muted"])
+            set_run_font(sp_p.add_run(subtitle), b_font, 9.5, theme["muted"])
         gap = doc.add_paragraph()
         gap.paragraph_format.space_before = Pt(0)
         gap.paragraph_format.space_after = Pt(6)
         gap.paragraph_format.keep_with_next = True
         return
 
-    if btype == "heading1":
-        p = doc.add_paragraph(style="Heading 1")
-        p.paragraph_format.space_before = Pt(14)
-        p.paragraph_format.space_after = Pt(6)
+    if btype in {"heading1", "heading2", "heading3"}:
+        level = int(btype[-1])
+        p = doc.add_paragraph(style=f"Heading {level}")
+        style = theme.get("layout", "scholar")
+        academic = style in {"scholar", "mono"}
+        title = str(block.get("text", ""))
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.space_before = Pt((14, 11, 8)[level-1])
+        p.paragraph_format.space_after = Pt((8, 5, 4)[level-1])
         p.paragraph_format.keep_with_next = True
-        set_run_font(p.add_run(block.get("text", "")), h_font, 14.0, theme["ink"], bold=True)
-        set_para_bottom_border(p, theme["ink"], "8")
-        return
-
-    if btype == "heading2":
-        p = doc.add_paragraph(style="Heading 2")
-        p.paragraph_format.space_before = Pt(10)
-        p.paragraph_format.space_after = Pt(4)
-        p.paragraph_format.keep_with_next = True
-        set_run_font(p.add_run("— "), h_font, 11.0, theme["accent"], bold=True)
-        set_run_font(p.add_run(block.get("text", "")), h_font, 11.0, theme["ink"], bold=True)
-        return
-
-    if btype == "heading3":
-        p = doc.add_paragraph(style="Heading 3")
-        p.paragraph_format.space_before = Pt(8)
-        p.paragraph_format.space_after = Pt(3)
-        p.paragraph_format.keep_with_next = True
-        set_run_font(p.add_run(block.get("text", "")), h_font, 10.0, theme["slate"], bold=True)
+        p.paragraph_format.keep_together = True
+        p.paragraph_format.line_spacing = 1.2
+        flexible = (17 if academic else 19) if len(title) < 25 else 16
+        if style == "editorial" and len(title) < 20:
+            flexible = 22
+        accent = level == 2 and style in {"business", "technical", "editorial"}
+        set_run_font(p.add_run(title), h_font, float(block.get("size", (flexible, 13, 11.5)[level-1])),
+                     theme["primary" if accent else "ink"], bold=True)
+        if style == "business" and level == 1:
+            set_para_bottom_border(p, theme["border"], "4")
         return
 
     if btype == "paragraph":
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        size = float(block.get("size", 11))
         if block.get("indent", True):
-            p.paragraph_format.first_line_indent = Cm(0.74)
+            p.paragraph_format.first_line_indent = Pt(2 * size)
         p.paragraph_format.space_before = Pt(0)
-        p.paragraph_format.space_after = Pt(block.get("space_after", 5.5))
+        p.paragraph_format.space_after = Pt(block.get("space_after", 6))
         p.paragraph_format.line_spacing = block.get("line_spacing", 1.38)
-        add_rich_text(p, block.get("text", ""), b_font, block.get("size", 10.5), theme["text"])
+        p.paragraph_format.widow_control = True
+        add_rich_text(p, block.get("text", ""), b_font, size, theme["text"])
         return
 
     if btype == "bullets":
@@ -850,7 +793,7 @@ def render_block(
         return
 
     if btype == "numbered_list":
-        # Clean editorial vertical sequence (replaces heavy green callout boxes!)
+        # Keep each numbered item in one row.
         title = block.get("title")
         if title:
             tp = doc.add_paragraph()
@@ -896,7 +839,7 @@ def render_block(
         return
 
     if btype == "pull_quote":
-        # Minimalist pure-white editorial quote (left thin vertical rule, generous air, zero tinted box!)
+        # Keep the quotation with its source.
         tbl = doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         set_table_no_borders(tbl)
@@ -1103,7 +1046,7 @@ def render_block(
             cp.paragraph_format.space_before = Pt(5)
             cp.paragraph_format.space_after = Pt(3)
             cp.paragraph_format.keep_with_next = True
-            set_run_font(cp.add_run(caption), h_font, 9.0, theme["ink"], bold=True)
+            set_run_font(cp.add_run(caption), h_font, 10, theme["ink"], bold=True)
         items = block.get("items", [])
         if not items:
             return
@@ -1215,8 +1158,12 @@ def render_block(
 
 
 def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None:
-    theme_name = spec.get("theme", "eco_teal")
-    theme = THEMES.get(theme_name, THEMES["eco_teal"])
+    keep_fonts = any(k in spec for k in ("heading_font", "body_font", "preset"))
+    spec = document_defaults(spec)
+    style_name = spec["document_style"]
+    chosen = STYLES[style_name]
+    theme_name = spec["theme"]
+    theme = {**THEMES[theme_name], "layout": style_name}
     preset_h, preset_b = FONT_PRESETS.get(spec.get("preset", "modern_clean"), FONT_PRESETS["modern_clean"])
     h_font = spec.get("heading_font", preset_h)
     b_font = spec.get("body_font", preset_b)
@@ -1244,7 +1191,16 @@ def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None
 
     normal = doc.styles["Normal"]
     normal.font.name = b_font
-    normal.font.size = Pt(9.6)
+    normal.font.size = Pt(chosen["pt"])
+    normal.font.color.rgb = hex_rgb(theme["text"])
+    normal.paragraph_format.widow_control = True
+    for level, size in enumerate([18, 13, 11.5], 1):
+        heading = doc.styles[f"Heading {level}"]
+        heading.font.name = h_font
+        heading.font.size = Pt(size)
+        heading.font.bold = True
+        heading.font.color.rgb = hex_rgb(theme["ink"])
+        heading.element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), h_font)
     r_pr = normal.element.get_or_add_rPr()
     r_fonts = r_pr.find(qn("w:rFonts"))
     if r_fonts is None:
@@ -1256,19 +1212,27 @@ def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None
     hdr_text = spec.get("header_text", "")
     if hdr_text:
         hp = sec.header.paragraphs[0]
-        hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        hp.alignment = WD_ALIGN_PARAGRAPH.LEFT
         hp.paragraph_format.space_after = Pt(2)
-        set_run_font(hp.add_run(hdr_text), b_font, 7.8, theme["muted"])
+        hp.paragraph_format.tab_stops.clear_all()
+        set_run_font(hp.add_run(hdr_text), h_font, 9, theme["muted"])
         set_para_bottom_border(hp, theme["border"], "4")
 
     ftr_left = spec.get("footer_text", "")
     fp = sec.footer.paragraphs[0]
-    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    fp.paragraph_format.space_before = Pt(2)
-    set_run_font(fp.add_run(f"{ftr_left}    ·    " if ftr_left else ""), b_font, 7.8, theme["muted"])
-    add_field(fp, "PAGE", b_font, 7.8, theme["slate"])
-    set_run_font(fp.add_run(" / "), b_font, 7.8, theme["muted"])
-    add_field(fp, "NUMPAGES", b_font, 7.8, theme["muted"])
+    fp.style = doc.styles["Normal"]
+    fp.paragraph_format.space_after = Pt(0)
+    fp.paragraph_format.space_before = Pt(0)
+    fp.paragraph_format.tab_stops.clear_all()
+    if ftr_left:
+        fp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        fp.paragraph_format.tab_stops.add_tab_stop(Cm(usable_w-.04), WD_TAB_ALIGNMENT.RIGHT)
+        set_run_font(fp.add_run(str(ftr_left) + "\t"), b_font, 9, theme["muted"])
+    else:
+        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    add_field(fp, "PAGE", b_font, 9, theme["ink"])
+    set_run_font(fp.add_run("  /  "), b_font, 9, theme["muted"])
+    add_field(fp, "NUMPAGES", b_font, 9, theme["muted"])
 
     core = doc.core_properties
     anonymous = bool(spec.get("anonymous_review", False))
@@ -1285,23 +1249,37 @@ def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None
     for block in spec.get("blocks", []):
         render_block(doc, block, theme, h_font, b_font, usable_w, base_dir, max_image_px, active_theme_name=theme_name)
 
+    if not keep_fonts:
+        for part in (doc.element, sec.header._element, sec.footer._element):
+            for font in part.iter(qn("w:rFonts")):
+                if font.get(qn("w:eastAsia")) in {b_font, h_font}:
+                    for key in ("w:ascii", "w:hAnsi"):
+                        font.set(qn(key), chosen["latin"])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="从 JSON 规范生成编辑杂志级视觉排版 DOCX (v5.0)")
+    parser = argparse.ArgumentParser(description="根据材料和比赛要求排版可编辑 Word 文档")
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--style", choices=["auto", *STYLES], help="按本次任务指定版式")
     args = parser.parse_args()
     spec_path = args.spec.resolve()
     spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+    if not isinstance(spec, dict) or not (spec.get("blocks") or spec.get("cover")):
+        parser.error("需要含 blocks 或 cover 的文档。完整任务文件请改用 scripts/prepare_submission.py。")
+    if spec.get("template_fill") or (spec.get("learning") or {}).get("rules", {}).get("locked_layout"):
+        parser.error("请通过 scripts/prepare_submission.py 处理固定模板。")
+    if args.style:
+        spec["document_style"] = args.style
+        spec.pop("theme", None)
     build_document(spec, args.output.resolve(), spec_path.parent)
     out = args.output.resolve()
     print(json.dumps({
         "output": str(out),
         "size_mb": round(out.stat().st_size / (1024 * 1024), 2),
-        "preset": spec.get("preset", "modern_clean"),
+        "document_style": document_defaults(spec)["document_style"],
         "status": "built",
     }, ensure_ascii=False))
     return 0

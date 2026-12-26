@@ -13,6 +13,7 @@ from statistics import median
 from acquire_materials import safe_page
 from auto_illustrate import fold, strings, terms
 from winner_profile import profile
+from document_style import STYLES, choices
 
 
 # These are editorial starting points, never official weights or inferred award causes.
@@ -380,7 +381,7 @@ def adapt(job, spec, files, out, language):
     for key in ("max_pages", "max_figures", "min_ppi"):
         if key in rules and (type(rules[key]) is not int or rules[key] < (0 if key == "max_figures" else 1)):
             raise ValueError("Invalid rule " + key)
-    for key in ("allow_images", "allow_depth", "locked_layout"):
+    for key in ("allow_images", "allow_depth", "locked_layout", "monochrome"):
         if key in rules and type(rules[key]) is not bool:
             raise ValueError("Invalid rule " + key)
     event = job.get("event", "")
@@ -422,8 +423,16 @@ def adapt(job, spec, files, out, language):
             layout["max_figures"] = 0
         return result, layout, plan
     result["blocks"], plan["order_action"] = arrange(blocks, order, config.get("new_draft") is True)
-    result.setdefault("theme", art["theme"])
-    result.setdefault("margins_cm", art["margins_cm"])
+    decision = choices(result, family=family, event=event, rules=rules,
+                       source_style=art["style"] if profiles else "")
+    format_spec = STYLES[decision["name"]]
+    result["theme"] = art["theme"] = decision["palette"]
+    result["document_style"] = decision["name"]
+    art["table_style"] = decision["table"]
+    if not profiles:
+        art["body_pt"] = format_spec["pt"]
+        art["margins_cm"].update(left=format_spec["side"], right=format_spec["side"])
+    result["margins_cm"] = {**art["margins_cm"], **result.get("margins_cm", {})}
     if "body_pt" in rules:
         if type(rules["body_pt"]) not in (int, float) or not 8 <= rules["body_pt"] <= 24:
             raise ValueError("Check body_pt")
@@ -488,7 +497,8 @@ def adapt(job, spec, files, out, language):
                             for l in graphic["layers"])
                     and not b.get("fixed")):
                 graphic["kind"] = "depth_layers"
-    plan["applied"] = {"theme": result["theme"], "margins_cm": result["margins_cm"], "layout": layout}
+    plan["applied"] = {"theme": result["theme"], "margins_cm": result["margins_cm"], "layout": layout,
+                       "document_style": decision}
     return result, layout, plan
 
 
@@ -563,6 +573,14 @@ def study_report(plan, language="zh"):
             result.append("")
         applied = plan.get("applied", {})
         layout = applied.get("layout", {})
+        if design := applied.get("document_style"):
+            style = STYLES[design["name"]]
+            why = {"rule": tr("遵循黑白印刷要求", "required by print rules"),
+                   "chosen": tr("用户指定", "selected by the user"),
+                   "general": tr("材料线索不足，使用通用学术格式", "default for a general brief"),
+                   "material": tr("根据材料类型、标题与图表结构选择", "chosen from the subject, headings and figures")}
+            result += [tr("文档版式", "Document layout") + "　" + style["label"][0 if zh else 1] +
+                       " · " + why[design["basis"]] + " (" + design["name"] + ")", ""]
         result += [tr("优先图种", "Visual priority") + "　" + types(layout.get("preferred_visuals", art["preferred"])),
                    "", tr("正文建议字号", "Suggested body size") + f"　{art['body_pt']} pt　·　" +
                    tr("图题位置", "Caption") + "　" + local(layout.get("caption_position", art["caption_position"])),

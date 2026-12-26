@@ -15,9 +15,9 @@
   "max_winners": 0,
   "max_images": 0,
   "project": {
-    "theme": "academic_blue",
-    "header_text": "工程设计示例     /     读码工位",
-    "footer_text": "工程设计练习     ·     虚构教学数据",
+    "document_style": "auto",
+    "header_text": "工程设计     /     读码工位",
+    "footer_text": "教学示例，数据为虚构",
     "anonymous_review": true,
     "blocks": [
       {

@@ -5,19 +5,24 @@ from html import escape
 import json
 from pathlib import Path
 import re
+import sys
 from urllib.parse import urlsplit
 
 if __package__:
+    from .awards.build import build as build_awards
     from .brand import MARK, illustration, write_banners
     from .collections_site import build_guides, list_guides
     from .english.build_en import render as english_search, projects
     from .review.site import integrate
+    from .samples import build as build_samples
     from .review.content import questions
 else:
+    from awards.build import build as build_awards
     from brand import MARK, illustration, write_banners
     from collections_site import build_guides, list_guides
     from english.build_en import render as english_search, projects
     from review.site import integrate
+    from samples import build as build_samples
     from review.content import questions
 
 
@@ -74,6 +79,11 @@ def initial_examples(groups):
 
 
 def main():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.document_style import STYLES
+    (ROOT/"scripts/review/styles.json").write_bytes(
+        (json.dumps(STYLES, ensure_ascii=False, indent=2) + "\n").encode("utf8"))
     rows = list(cases())
     if not rows:
         raise ValueError("No verified public case metadata found")
@@ -91,6 +101,8 @@ def main():
     (ROOT / "references/project-review.json").write_bytes(
         (json.dumps(library, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
     build_guides(ROOT / "docs", rows, MARK)
+    build_awards(rows, MARK)
+    build_samples()
     html = html.replace("@GUIDES@", list_guides())
     html = html.replace('@MARK@', MARK).replace('@FIGURE@', illustration())
     html = integrate(html, library["projects"], "zh")

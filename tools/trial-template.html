@@ -193,7 +193,7 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
 </header>
 @REVIEW_PANEL@
 <div class="guidebar"><div class="guides wrap"><span>专题选读</span>@GUIDES@
-<a class="demo" href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 教学样张 ↓</a></div></div>
+<a class="demo" href="https://2011185725jk-ctrl.github.io/write-competition-application/samples/">看 Word 样张 →</a></div></div>
 <main class="wrap">
 <aside aria-label="筛选">
   <div class="row"><h2>筛选资料</h2><button id="reset">清空筛选</button></div>
@@ -435,6 +435,7 @@ function search(keepGroup=false){
     const empty=add($('list'),'div','','empty');
     add(empty,'h3','没有同时符合这些条件的资料');
     add(empty,'p','可以缩短关键词，或清空筛选后查看全部项目。','summary');
+    add(empty,'a','按学校和题目查挑战杯、国创赛获奖名单 ↗').href='https://2011185725jk-ctrl.github.io/write-competition-application/awards/';
     add(empty,'button','查看全部项目').onclick=reset;
   }
 }

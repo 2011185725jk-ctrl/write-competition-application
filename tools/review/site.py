@@ -17,6 +17,7 @@ def integrate(html, data, lang):
     <div class="modes" role="group" aria-label="{tr('查找方式','Search mode')}">
       <button id="modeBrief" aria-pressed="true" aria-controls="briefPane">{tr('按选题匹配','Match a brief')}</button>
       <button id="modeBrowse" aria-pressed="false" aria-controls="browsePane">{tr('按关键词检索','Search by keyword')}</button>
+      <a class="awardJump" href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/" hreflang="zh-CN">{tr('查获奖名单','Awards in China')} ↗</a>
     </div>
     <div id="briefPane">
       <div class="composer">
@@ -40,10 +41,13 @@ def integrate(html, data, lang):
   <div id="plan"></div>
   <div class="planBase">
     <button id="toLibrary">{tr('检索全部作品','Browse all projects')} →</button>
+    <a href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/" target="_blank" rel="noreferrer noopener">{tr('按学校查 9,183 条获奖记录','Look up 9,183 award records (Chinese)')} ↗</a>
     <a id="tellUs" href="https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml" target="_blank" rel="noreferrer noopener">{tr('反馈匹配问题（GitHub 公开）','Send public feedback on GitHub')} ↗</a>
   </div>
 </section>"""
     payload = '<script id="prompts" type="application/json">' + encode(questions(extra=True)) + '</script>'
+    styles = (HERE.parents[1] / "scripts/review/styles.json").read_text(encoding="utf8")
+    payload += '\n<script id="formats" type="application/json">' + encode(json.loads(styles)) + '</script>'
     if lang == "zh":
         payload += '\n<script id="entries" type="application/json">' + encode(data) + '</script>'
     blocks = {
@@ -51,7 +55,7 @@ def integrate(html, data, lang):
         "REVIEW_STYLE": (HERE / "review.css").read_text(encoding="utf-8").strip(),
         "REVIEW_JS": "\n".join(file.read_text(encoding="utf-8").strip() for file in (
             HERE.parents[1] / "scripts/review/match.js",
-            HERE.parents[1] / "scripts/review/word.js", HERE / "ui.js")),
+            HERE.parents[1] / "scripts/review/layout.js", HERE.parents[1] / "scripts/review/word.js", HERE / "ui.js")),
     }
     for marker, value in blocks.items():
         key = "@" + marker + "@"

@@ -6,7 +6,7 @@
 
 ## 在线检索
 
-[网页版](https://2011185725jk-ctrl.github.io/write-competition-application/)按赛事、年份、学校和标题合并同一项目的不同材料。用空格隔开关键词，例如 `挑战杯 大模型`。赛事、年份和材料类型同时生效。展开“来源与阅读说明”可查看原发布页与奖项定位。网页只含公开索引，查完整名单和生成阅读笔记请使用本地库。
+[网页版](https://2011185725jk-ctrl.github.io/write-competition-application/)按赛事、年份、学校和标题合并同一项目的不同材料。用空格隔开关键词，例如 `挑战杯 大模型`。赛事、年份和材料类型同时生效。展开“来源与阅读说明”可查看原发布页与奖项定位。查挑战杯和国创赛可用[单独的查奖页](https://2011185725jk-ctrl.github.io/write-competition-application/awards/)，按学校或题名找到原始名单页，最多选 8 条生成 Word 核对表。[查看范围和限制](award-search.md)。需下载原稿或在本机持续更新时使用下方的本地库。
 
 <details>
 <summary>网页版界面预览</summary>

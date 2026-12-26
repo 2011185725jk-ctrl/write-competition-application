@@ -57,6 +57,16 @@ python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('
 
 `.skill` 是 ZIP 压缩包。用 `python -m zipfile -e write-competition-application.skill competition-unpack` 解压到新目录。将里面含 `SKILL.md`、`requirements.txt`、`scripts`、`references` 和 `examples` 的整个 `write-competition-application` 文件夹放到技能目录。保留已有修改和私有库。进入新技能目录，运行上面的依赖安装命令和 `python scripts/quickstart.py`。缺少项目脚本时请重新取完整包，不要按模块名下载同名依赖。
 
+### 先试一份可编辑的 Word
+
+```bash
+python scripts/build_docx.py examples/application-demo.json ../application.docx
+python scripts/build_docx.py examples/business-demo.json ../business.docx
+node scripts/review.cjs --demo robot --style mono --out ../print-copy
+```
+
+前两个示例由材料自动决定版式。最后一个用 Node.js 18 或更高版本生成黑白选题清单。`--style` 可选 `auto`、`scholar`、`technical`、`business`、`editorial` 和 `mono`。固定模板遵守主办方要求。[样张与下载](https://2011185725jk-ctrl.github.io/write-competition-application/samples/) · [版式设置](docx-workflow.md)
+
 ### 直接试用作品分析和立体排版
 
 ```bash

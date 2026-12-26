@@ -5,11 +5,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const dataFile=path.join(root,'references','project-review.json');
-const usage='node scripts/review.cjs (--brief topic.txt | --demo robot) --out NEW_FOLDER [--lang zh|en] [--omit-brief] [--worksheet METHOD]';
+const usage='node scripts/review.cjs (--brief topic.txt | --demo robot) --out NEW_FOLDER [--lang zh|en] [--omit-brief] [--worksheet METHOD] [--style auto|scholar|technical|business|editorial|mono]';
 
 function argsOf(argv){
   const args=new Map();
-  const options=new Set(['--brief','--demo','--out','--lang','--worksheet']);
+  const options=new Set(['--brief','--demo','--out','--lang','--worksheet','--style']);
   for(let i=0;i<argv.length;i++){
     const flag=argv[i];
     if(args.has(flag))throw Error('Repeated option. '+usage);
@@ -39,7 +39,7 @@ function readBrief(name){
   return input;
 }
 function review(argv){
-  if(![dataFile,'review/match.js','review/word.js'].every(p=>fs.existsSync(path.resolve(__dirname,p)))){
+  if(![dataFile,'review/match.js','review/word.js','review/layout.js','review/styles.json'].every(p=>fs.existsSync(path.resolve(__dirname,p)))){
     throw Error('Missing review files. Download the complete .skill from https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest');
   }
   const engine=require('./review/match.js');
@@ -55,6 +55,8 @@ function review(argv){
   if(demo&&!Object.hasOwn(engine.demos,demo))throw Error('Unknown demo. Use --help.');
   if(method&&!Object.hasOwn(engine.topics,method))throw Error('Choose a worksheet from '+list);
   const brief=demo?engine.demos[demo][lang==='en'?1:0][1]:readBrief(args.get('--brief'));
+  const style=args.get('--style')||'auto';
+  if(style!=='auto'&&!Object.hasOwn(require('./review/styles.json'),style))throw Error(usage);
   const library=JSON.parse(fs.readFileSync(dataFile,'utf8'));
   const picks=method?[{project:engine.worksheet(method,lang),method}]:
     engine.build(library.projects)(brief).map(hit=>({project:engine.describe(hit,lang),method:hit.g.method}));
@@ -69,7 +71,7 @@ function review(argv){
   const entries=picks.map(({project,method},i)=>{
     if(!/^[a-zA-Z0-9._-]+$/.test(project.id))throw Error('Invalid public record ID.');
     const checks=engine.checks({method},privateText,lang,library.questions);
-    const bytes=word.build({lang,project,checks,brief:privateText});
+    const bytes=word.build({lang,project,checks,brief:privateText,style});
     return {filename:(i+1)+'-'+project.id+'.docx',bytes};
   });
   // Refuse collisions, including links and pre-existing empty folders.

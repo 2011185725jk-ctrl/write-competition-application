@@ -9,7 +9,6 @@ const ReviewDocx = (() => {
   const rels='http://schemas.openxmlformats.org/package/2006/relationships';
   const office='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const word='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  const charset='<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Microsoft YaHei" w:cs="Times New Roman"/>';
   const crcTable=Uint32Array.from({length:256},(_,v)=>{
     for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xedb88320:0);
     return v;
@@ -47,82 +46,103 @@ const ReviewDocx = (() => {
     for(const b of [...parts,...central,end]){out.set(b,pos);pos+=b.length;}
     return out;
   }
-  function build({lang,project,checks,brief}){
-    const en=lang==='en', tr=(zh,enText)=>en?enText:zh;
-    const links=new Map();
+const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js'):ReviewLayout;
+  function compose(theme,language,content){
+    const en=language==='en', links=new Map(), academic=['scholar','mono'].includes(theme.name);
+    const business=theme.name==='business', editorial=theme.name==='editorial';
+    const {ink,accent,muted,line,text:bodyInk}=theme;
+    const fonts=(east,latin)=>'<w:rFonts w:ascii="'+latin+'" w:hAnsi="'+latin+'" w:eastAsia="'+east+'" w:cs="'+latin+'"/>';
+    const width=9360;
     const paragraph=(runs,style='Normal',extra='')=>'<w:p><w:pPr><w:pStyle w:val="'+style+'"/>'+extra+'</w:pPr>'+runs+'</w:p>';
-    function run(s,bold=false,color='',size=0){
-      return '<w:r><w:rPr>'+(bold?'<w:b/>':'')+(color?'<w:color w:val="'+color+'"/>':'')+
-        (size?'<w:sz w:val="'+size+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+escape(s)+'</w:t></w:r>';
-    }
     const text=(s,style='Normal',extra='')=>paragraph(run(s),style,extra);
-    function hyperlink(label,url){
-      if(links.has(url))return '';
+    const br='<w:r><w:br/></w:r>', tab='<w:r><w:tab/></w:r>';
+    const rule=(edge,color,size=5,space=6)=>'<w:pBdr><w:'+edge+' w:val="single" w:sz="'+size+
+      '" w:space="'+space+'" w:color="'+color+'"/></w:pBdr>';
+    const right='<w:tabs><w:tab w:val="right" w:pos="'+(width-15)+'"/></w:tabs>';
+    function run(s,bold=false,color='',size=0,face=''){
+      return '<w:r><w:rPr>'+(face?fonts(theme.heading,face):'')+(bold?'<w:b/>':'')+
+        (color?'<w:color w:val="'+color+'"/>':'')+(size?'<w:sz w:val="'+size+'"/>':'')+
+        '</w:rPr><w:t xml:space="preserve">'+escape(s)+'</w:t></w:r>';
+    }
+    function hyperlink(label,url,repeat=false){
+      if(links.has(url)&&!repeat)return '';
       const parsed=new URL(url);
       if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port||/[\s\\\u0000-\u001f]/.test(url))throw Error('Invalid source');
-      const id='rId'+(links.size+2);
+      const id=links.get(url)||'rId'+(links.size+2);
       links.set(url,id);
-      return '<w:hyperlink r:id="'+id+'"><w:r><w:rPr><w:color w:val="00685E"/><w:u w:val="single"/></w:rPr><w:t>'+
+      return '<w:hyperlink r:id="'+id+'"><w:r><w:rPr>'+fonts(theme.heading,theme.latin)+
+        '<w:color w:val="'+accent+'"/><w:sz w:val="21"/><w:u w:val="single"/></w:rPr><w:t>'+
         escape(label)+'</w:t></w:r></w:hyperlink>';
     }
-    const body=[text(tr('选题对照清单','Project review worksheet'),'Title')];
-    const original=String(brief||'').trim();
-    const long=Array.from(original).reduce((n,c)=>n+(/[ -~]/.test(c)?1:2),0)>222;
-    if(original){
-      body.push(paragraph(run(tr('我的选题　','Brief    '),true,'18425F')+run(long?tr('完整选题附在下一页。','The complete brief follows on the next page.'):original)));
+    function masthead(left,detail){
+      return paragraph(run(left,true,accent,21,theme.latin)+tab+run(detail,false,muted,20,theme.latin),
+        'Kicker',rule('bottom',academic?ink:accent,academic?6:8,6)+right);
     }
-    body.push(text(project.manual?tr('自选检查方向','Selected review area'):tr('优先读这份材料','Suggested reading'),'Heading1'));
-    body.push(paragraph(run(project.title,true,'132E44',25),'Compact'));
-    if(!project.manual){
-      body.push(text(project.meta.join('   '),'CaptionLine'));
-      body.push(paragraph(run(tr('共同点　','Shared terms    '),true,'00685E')+
-        run(project.reasons.join(tr('、',', '))),'Compact'));
-      body.push(text(project.read));
+    function title(value){
+      const points=Array.from(value).reduce((n,c)=>n+(/[ -~]/.test(c)?.51:1),0);
+      const max=editorial?46:academic?40:42;
+      // Reduce short near-misses to avoid a single character wrapping to the next line.
+      let span=points<=25?Math.min(max,Math.max(34,Math.floor(882/Math.max(points,1)))):points>63?29:35;
+      if(en)span=points<27?42:points<52?36:32;
+      return paragraph(run(value,true,ink,span),'Title');
     }
-    if(project.caution)body.push(text(project.caution,'CaptionLine'));
-    const refs=project.records.map(d=>hyperlink(d.label,d.url));
-    for(const d of project.records)refs.push(hyperlink(tr('核对奖项','Award record'),d.proof));
-    if(refs.length)body.push(paragraph(refs.filter(Boolean).join(run('       ')),'Compact'));
-    body.push(text(tr('下一步要核对的三件事','Three checks for the team'),'Heading1'));
-    const widths=[1910,4890,2560];
-    const borders=['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="5" w:color="CBD6DD"/>').join('');
-    const pad=['top','left','bottom','right'].map(side=>'<w:'+side+' w:w="115" w:type="dxa"/>').join('');
-    const cell=(value,i,heading)=>
-      '<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/><w:shd w:val="clear" w:fill="'+(heading?'17364F':i===0?'EFF6F6':'FFFFFF')+
-      '"/><w:vAlign w:val="center"/></w:tcPr>'+paragraph(heading?run(value,true,'FFFFFF'):value,'TableText')+'</w:tc>';
-    const row=(cells,heading=false)=>'<w:tr><w:trPr><w:cantSplit/>'+(heading?'<w:tblHeader/>':'')+'</w:trPr>'+
-      cells.map((v,i)=>cell(v,i,heading)).join('')+'</w:tr>';
-    const table=['<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:jc w:val="left"/><w:tblBorders>'+borders+
-      '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>'+pad+'</w:tblCellMar></w:tblPr><w:tblGrid>'+
-      widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'];
-    table.push(row([tr('核对项','Check'),tr('建议怎么做','What to compare'),tr('记录或文件位置','Notes or file')],true));
-    for(const item of checks){
-      const marker=item.mention?tr('提到“'+item.mention+'”','Mentions “'+item.mention+'”'):tr('待填写','To fill in');
-      table.push(row([run(item.name,true,'183D56'),run(item.question),run(marker,false,'486277',22)+'<w:r><w:br/></w:r>'+run('                     ')]));
+    function section(n,name){
+      const prefix=academic?'':run(String(n).padStart(2,'0')+'   ',true,accent,21,theme.display);
+      return paragraph(prefix+run(name,true,ink),'Heading1');
     }
-    body.push(table.join('')+'</w:tbl>');
-    body.push(text(tr('在末列补入数据、负责人或文件名。提及某个词只说明选题里出现过，仍需核对原始证据。',
-      'Add figures, owners or file names in the last column. Check the underlying evidence for each term from the brief.'),'Fine'));
-    body.push(paragraph(run(tr('竞赛助手    ','Competition Assistant    '),true,'17435C',20)+run(project.id,false,'486277',20),'Compact'));
-    if(long){
-      body.push(text(tr('完整选题','Complete brief'),'Heading1','<w:pageBreakBefore/>'));
-      for(const line of original.split(/\r?\n/))if(line.trim())body.push(text(line));
+    function grid(widths,headings,rows,{notes=false,compact=false}={}){
+      if(widths.reduce((s,v)=>s+v,0)!==width)throw Error('Table width mismatch');
+      const border=(side,value,sz,color)=>'<w:'+side+' w:val="'+value+'" w:sz="'+sz+'" w:color="'+color+'"/>';
+      const none=side=>border(side,'nil',0,line);
+      const borders=[editorial?none('top'):border('top','single',academic?10:6,business?accent:ink),
+        none('left'),border('bottom','single',academic?9:6,ink),none('right'),
+        academic&&!notes?none('insideH'):border('insideH','single',4,line),none('insideV')].join('');
+      function cell(runs,i,heading){
+        const y=heading?92:compact?106:editorial?155:132;
+        const pad=['top','left','bottom','right'].map(side=>{
+          const v=(side==='left'&&i===0||side==='right'&&i===widths.length-1)&&!business?12:
+            side==='left'||side==='right'?94:y;
+          return '<w:'+side+' w:w="'+v+'" w:type="dxa"/>';
+        }).join('');
+        const top=heading?'<w:tcBorders>'+border('bottom','single',academic?6:5,business?line:ink)+'</w:tcBorders>':'';
+        const fill=business&&heading?'<w:shd w:val="clear" w:fill="'+theme.pale+'"/>':'';
+        const p=Array.isArray(runs)?runs.join(''):paragraph(heading?run(runs,true,business?accent:ink,20,theme.latin):runs,
+          heading?'Column':'TableText',heading?'<w:keepNext/>':'');
+        return '<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+top+fill+
+          '<w:tcMar>'+pad+'</w:tcMar><w:vAlign w:val="top"/></w:tcPr>'+p+'</w:tc>';
+      }
+      function row(cells,head=false){
+        const props='<w:cantSplit/>'+(head?'<w:tblHeader/>':'');
+        return '<w:tr><w:trPr>'+props+'</w:trPr>'+cells.map((v,i)=>cell(v,i,head)).join('')+'</w:tr>';
+      }
+      return '<w:tbl><w:tblPr><w:tblW w:w="'+width+'" w:type="dxa"/><w:jc w:val="center"/>'+
+        '<w:tblBorders>'+borders+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+
+        widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+row(headings,true)+rows.map(c=>row(c)).join('')+'</w:tbl>';
     }
-    const section='<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="650" w:footer="650" w:gutter="0"/></w:sectPr>';
-    const doc=xml+'<w:document xmlns:w="'+word+'" xmlns:r="'+office+'"><w:body>'+body.join('')+section+'</w:body></w:document>';
-    function style(id,label,sz,color,before,after,bold=false,heading=false){
+    const body=content({run,text,paragraph,hyperlink,grid,title,section,masthead,br,tab,rule,right});
+    const sectionProps='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1273" w:bottom="1134" w:left="1273" w:header="568" w:footer="568" w:gutter="0"/></w:sectPr>';
+    const doc=xml+'<w:document xmlns:w="'+word+'" xmlns:r="'+office+'"><w:body>'+body.join('')+sectionProps+'</w:body></w:document>';
+    function style(id,label,sz,color,before,after,lead,heading=false,strong=false,align='left'){
+      const face=heading||['Column','Kicker','Caption'].includes(id)?theme.heading:theme.body;
       return '<w:style w:type="paragraph" w:styleId="'+id+'"'+(id==='Normal'?' w:default="1"':'')+'><w:name w:val="'+label+'"/>'+
         (id==='Normal'?'':'<w:basedOn w:val="Normal"/>')+'<w:next w:val="Normal"/><w:qFormat/><w:pPr>'+
-        (heading?'<w:keepNext/><w:keepLines/>':'')+'<w:spacing w:before="'+before+'" w:after="'+after+'" w:line="280" w:lineRule="auto"/>'+
-        '<w:jc w:val="left"/>'+(id==='Heading1'?'<w:outlineLvl w:val="0"/>':'')+'</w:pPr><w:rPr>'+charset+
-        (bold?'<w:b/>':'')+'<w:color w:val="'+color+'"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+
-        '<w:lang w:val="en-US" w:eastAsia="zh-CN"/></w:rPr></w:style>';
+        (heading?'<w:keepNext/><w:keepLines/>':'')+'<w:widowControl/><w:snapToGrid w:val="0"/>'+
+        '<w:spacing w:before="'+before+'" w:after="'+after+'" w:line="'+lead+'" w:lineRule="auto"/>'+
+        '<w:jc w:val="'+align+'"/>'+(id==='Heading1'?'<w:outlineLvl w:val="0"/>':'')+'</w:pPr><w:rPr>'+
+        fonts(face,heading?theme.display:theme.latin)+(strong?'<w:b/>':'')+'<w:color w:val="'+color+'"/>'+
+        '<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/><w:lang w:val="'+(en?'en-US':'zh-CN')+'" w:eastAsia="zh-CN"/></w:rPr></w:style>';
     }
     const styles=xml+'<w:styles xmlns:w="'+word+'">'+
-      style('Normal','Normal',24,'192E3D',0,105)+style('Title','Title',36,'101D2B',0,160,true,true)+
-      style('Heading1','heading 1',29,'183B55',160,100,true,true)+style('Compact','Compact',24,'192E3D',0,70)+
-      style('CaptionLine','Reference detail',22,'445D6F',0,85)+style('TableText','Table text',23,'192E3D',0,18)+
-      style('Fine','Instructions',21,'445D6F',120,92)+'</w:styles>';
+      style('Normal','Normal',en?24:academic?24:22,bodyInk,0,96,en?310:304)+
+      style('Kicker','Running label',20,muted,0,340,260,true)+
+      style('Title','Title',42,ink,46,136,268,true,true,academic?'center':'left')+
+      style('Heading1','heading 1',editorial?29:26,ink,210,90,263,true,true)+
+      style('Caption','Source details',20,muted,0,90,261,false,false,academic?'center':'left')+
+      style('Compact','Reading notes',en?23:22,bodyInk,16,82,282)+
+      style('Column','Table heading',20,bodyInk,0,0,255,true)+
+      style('TableText','Table text',en?22:academic?22:21,bodyInk,0,0,en?282:275)+
+      style('Fine','Source note',20,muted,124,50,268)+
+      style('Endnote','Notes',20,muted,230,45,266)+'</w:styles>';
     const relationship=(id,type,target,external=false)=>'<Relationship Id="'+id+'" Type="'+office+'/'+type+'" Target="'+escape(target)+'"'+(external?' TargetMode="External"':'')+'/>';
     const relations=items=>xml+'<Relationships xmlns="'+rels+'">'+items+'</Relationships>';
     const types=xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
@@ -133,6 +153,90 @@ const ReviewDocx = (() => {
       ['word/document.xml',doc],['word/styles.xml',styles],['word/_rels/document.xml.rels',relations(relationship('rId1','styles','styles.xml')+
         Array.from(links,([url,id])=>relationship(id,'hyperlink',url,true)).join(''))]]);
   }
-  return {build};
+  function styleFor(project,brief='',style='auto'){
+    return layouts.describe({style,subject:project.method,brief,title:project.title});
+  }
+  function build({lang,project,checks,brief,style='auto'}){
+    const en=lang==='en',tr=(zh,enText)=>en?enText:zh;
+    const theme=styleFor(project,brief,style),{ink,accent,muted}=theme;
+    return compose(theme,lang,({run,text,paragraph,hyperlink,grid,title,section,masthead,br,rule})=>{
+      const manual=!!project.manual;
+      const original=String(brief||'').trim();
+      const long=Array.from(original).reduce((n,c)=>n+(/[ -~]/.test(c)?1:2),0)>166||original.includes('\n');
+      const [year,event,award,school]=project.meta||[];
+      const body=[
+        masthead(tr('选题对照清单','Project review'),manual?tr('通用练习','Practice copy'):year+'   /   '+event),
+        title(project.title)
+      ];
+      if(!manual)body.push(paragraph(run([school,award].filter(Boolean).join('     /     '),false,muted,21),'Caption'));
+      let count=0;
+      if(original){
+        body.push(section(++count,tr('我的问题','My question')));
+        body.push(text(long?tr('完整选题见文末。','The full brief appears on the following page.'):original));
+      }
+      if(!manual){
+        body.push(section(++count,tr('原作怎么读','What to read')));
+        body.push(text(project.read));
+        if(project.caution&&!project.read.includes(project.caution))body.push(paragraph(run(project.caution,false,muted,20),'Compact'));
+        const refs=project.records.map(d=>hyperlink(d.label,d.url));
+        for(const d of project.records)refs.push(hyperlink(tr('核对奖项','Award record'),d.proof));
+        if(refs.length)body.push(paragraph(refs.filter(Boolean).join(run('       ')),'Compact'));
+      }else body.push(text(project.caution,'Fine'));
+      body.push(section(++count,tr('项目核对记录','Evidence to collect')));
+      const rows=checks.map(item=>{
+        const marker=item.mention?tr('待核实','To verify'):tr('待填写','To fill in');
+        return [run(item.name,true,ink,21,theme.latin),run(item.question),run(marker,false,muted,20)+br+br+run(' ')];
+      });
+      const widths=theme.name==='business'?[2030,4520,2810]:en?[2070,4870,2420]:[1690,4810,2860];
+      body.push(grid(widths,[tr('核对项','Check'),tr('核对方法','How to check'),tr('数据或附件','Data or file')],rows));
+      body.push(text(tr('末列可直接编辑。请填写记录人、原始数据或附件页码，尚未核实的项目留空。',
+        'Use the last column for the owner, original data or page references. Leave unverified items blank.'),'Fine'));
+      if(!manual&&project.reasons.length){
+        body.push(paragraph(run(tr('匹配依据　','Matched on    '),true,accent,20,theme.latin)+
+          run(project.reasons.join(tr('、',', ')),false,muted,20),'Endnote',rule('top',theme.line,4,6)));
+      }
+      if(long){
+        body.push(text(tr('完整选题','Full brief'),'Heading1','<w:pageBreakBefore/>'));
+        for(const part of original.split(/\r?\n/))if(part.trim())body.push(text(part));
+      }
+      return body;
+    });
+  }
+  function awardStyle(entries,style='auto'){
+    return layouts.describe({style,title:entries.map(item=>item.title).join(' ')});
+  }
+  function buildAwards(entries,permalink,style='auto'){
+    if(!Array.isArray(entries)||entries.length<1||entries.length>8)throw Error('Choose one to eight entries');
+    const theme=awardStyle(entries,style),{accent,ink,muted}=theme;
+    return compose(theme,'zh',({run,text,paragraph,hyperlink,grid,title,section,masthead,br})=>{
+      const same=new Set(entries.map(r=>r.title)).size===1;
+      const schools=new Set(entries.map(r=>r.school));
+      const rows=entries.map((item,i)=>[
+        run(String(i+1).padStart(2,'0')+'   ',true,accent,18)+run(item.series,true,ink,20,theme.latin)+br+run(item.edition,false,muted,20),
+        run(same?item.school:item.title,!same,ink,21)+(!same?br+run(item.school,false,muted,20):''),
+        run(item.award,true,accent,22,theme.latin)+br+hyperlink('名单第 '+item.page+' 页',item.file,true)+
+          (item.profile?br+hyperlink('项目介绍',item.profile,true):'')
+      ]);
+      const notes=entries.map((item,i)=>[run(String(i+1).padStart(2,'0'),true,accent,22),
+        run(item.edition,false,ink,20)+br+run(item.school,false,muted,20),run(' ')+br+(entries.length<=3?br+br:'')+run(' ')]);
+      const edition=new Set(entries.map(item=>item.edition));
+      const series=new Set(entries.map(item=>item.series));
+      const caption=same?entries[0].title:schools.size===1?entries[0].school:edition.size===1?
+        entries[0].series+' · '+entries[0].edition:series.size===1?entries[0].series+'获奖记录':'跨赛事项目对照';
+      const body=[
+        masthead('获奖项目核对表',entries.length+' 条名单记录'),title(caption),
+        section(1,'核实获奖记录'),
+        grid(same?[3500,3080,2780]:[2630,4600,2130],
+          ['赛事与届次',same?'参赛学校':'项目与学校','奖项与出处'],rows,{compact:entries.length>3}),
+        text('请回到原始名单确认学校、届次和奖项。页码从 PDF 文件首页起算。同名项目也可能来自不同团队。','Fine'),
+        section(2,'原稿阅读笔记'),
+        text('找到项目原稿后，记下最有用的一项证据和它所在的页码。只有获奖名单时，保留空白。','Compact','<w:keepNext/>'),
+        grid([880,2860,5620],['序号','对应记录','原稿来源、页码与证据'],notes,{notes:true,compact:entries.length>3}),
+        paragraph(hyperlink('在竞赛助手中查看所选记录',permalink),'Endnote')
+      ];
+      return body;
+    });
+  }
+  return {build,buildAwards,styleFor,awardStyle};
 })();
-if(typeof module!=='undefined' && module.exports)module.exports=ReviewDocx;
+if(typeof module!=='undefined'&&module.exports)module.exports=ReviewDocx;

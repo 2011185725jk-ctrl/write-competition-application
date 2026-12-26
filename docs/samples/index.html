@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src 'self'; form-action 'none'; style-src 'sha256-psI0LuFHTA9PgLJA8zar5UyLvwk0JxyCNkFAQ9hBvV8='; script-src 'sha256-GIqi0/k7Ar3+QlBqeRup8q9QIZ5No6offnlgqLndF54='">
+<title>申报书、商业计划书与选题清单 · Word 排版样张</title>
+<meta name="description" content="查看竞赛助手生成的真实 Word 版面。社会调查申报书、工程设计、商业测算、文创选题和黑白打印样张均可免费下载编辑。">
+<link rel="canonical" href="https://2011185725jk-ctrl.github.io/write-competition-application/samples/">
+<meta property="og:url" content="https://2011185725jk-ctrl.github.io/write-competition-application/samples/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="竞赛助手 · 可编辑 Word 样张">
+<meta property="og:description" content="看看从申报书到试验记录，面对不同的参赛材料，版式如何变化。">
+<meta property="og:image" content="https://2011185725jk-ctrl.github.io/write-competition-application/samples/technical-1.png">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:#1f2428;background:#fafaf8;--accent:#75312c;--muted:#606366;--line:#dedfda}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #b17724;outline-offset:4px}
+header,main,footer{width:min(1140px,calc(100% - 88px));margin-inline:auto}
+header,.brand,.top,.actions,.controls,.links a,footer{display:flex;align-items:center}
+header{justify-content:space-between;height:70px;border-bottom:1px solid var(--line)}
+.top{gap:26px;font-size:14px}
+.brand{font-size:19px;font-weight:680;gap:10px}
+.brand svg{width:27px}
+main{position:relative;padding:32px 0}
+.intro{width:34%;padding:13px 0 0}
+h1,h2,p{margin:0}
+h1{font-size:34px;line-height:1.35;letter-spacing:-.04em}
+.intro p{font-size:15px;margin:10px 0 20px;color:var(--muted)}
+.links a{gap:16px;min-height:49px;border-top:1px solid var(--line);font-size:16px}
+.links a:last-child{border-bottom:1px solid var(--line)}
+.links span{font:14px/1.6 Georgia,serif;font-variant-numeric:tabular-nums;color:#767879}
+.links small{margin-left:auto;color:var(--muted);font-size:13px}
+.links a[aria-current]{color:var(--accent);font-weight:700}
+.links a[aria-current] span{font-weight:bold;color:inherit}
+.links a[aria-current] small{color:inherit;font-weight:520}
+#choice{display:none}
+section{margin-top:36px;scroll-margin-top:70px}
+body[data-active="technical"],section#technical{--accent:#214d8e}
+body[data-active="business"],section#business{--accent:#22583e}
+body[data-active="editorial"],section#editorial{--accent:#924525}
+body[data-active="mono"],section#mono{--accent:#282828}
+.info{width:34%;overflow-wrap:anywhere}
+.kind{font-size:14px;font-weight:610;color:var(--accent);letter-spacing:.035em}
+h2{font-size:25px;line-height:1.42;margin:7px 0 13px;letter-spacing:-.018em}
+.info p{font-size:15px;line-height:1.82;color:#414647}
+.actions{gap:11px 18px;flex-wrap:wrap;margin:23px 0 14px;font-size:14px;color:var(--accent);font-weight:600}
+.download{color:white;border-radius:5px;background:var(--accent);padding:11px 18px;display:inline-block}
+.info .fine{color:var(--muted);font-size:13px}
+.canvas{background:#ebece9;border-radius:5px;padding:8px 24px 24px;margin-top:18px}
+.controls{gap:16px;font-size:14px;color:#5d6364;margin:0 auto 5px;min-height:36px}
+.controls span{margin-left:auto;font-size:13px}
+.controls button{padding:3px 0;border:0;background:none;border-bottom:2px solid transparent}
+.controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:620}
+.sheet{display:block;cursor:zoom-in;margin:0 auto;box-shadow:0 10px 24px #24313710,0 1px 2px #101d2421;background:white;width:min(100%,600px)}
+.sheet + .sheet{margin-top:15px}
+.sheet img{display:block;width:100%;height:auto}
+.active .canvas{position:absolute;top:32px;right:0;width:60%;margin:0}
+.active .sheet{margin-top:0;width:min(100%,max(468px,calc((100vh - 200px)*.707)))}
+.active main{min-height:max(810px,calc(100vh - 58px))}
+footer{border-top:1px solid var(--line);gap:20px;padding:20px 0 34px;font-size:14px;color:#525753}
+footer a{margin-left:auto;white-space:nowrap}
+@media(max-width:1000px){
+ header,main,footer{width:calc(100% - 48px)}
+ .intro,.info{width:37%}
+ .active .canvas{width:59%}
+ .links a{gap:12px}
+ .links small{font-size:12px}
+ .canvas{padding-inline:16px}
+ .actions{gap:16px 13px}.download{padding-inline:11px}
+ h1{font-size:30px}h2{font-size:22px}
+}
+@media(max-width:760px){
+ header,main,footer{width:calc(100% - 38px)}
+ .top{gap:16px;font-size:13px}.brand{gap:7px;font-size:17px}.brand svg{width:23px}
+ header{height:56px}.top a:last-child{display:none}
+ main{padding:18px 0}
+ .active main{min-height:auto}
+ .intro{padding:0}.intro,.info{width:100%}
+ h1{font-size:26px}h2{font-size:21px}
+ .intro p{font-size:14px;margin:5px 0 16px}
+ .active #choice{display:block;border:1px solid #b8bdb7;border-radius:5px;background:#fff;padding:10px 8px;min-height:46px;width:100%}
+ .active .links,.info .kind{display:none}
+ section{margin-top:15px}
+ .info p{font-size:14px;line-height:1.72}
+ .actions{gap:12px 18px;margin:14px 0 8px}
+ .active .canvas{position:static;width:100%;margin-top:15px}
+ .canvas{padding:4px 10px 12px}
+ .controls{gap:15px;font-size:13px;margin-bottom:3px}.controls span{font-size:12px}
+ footer{flex-wrap:wrap;gap:12px}
+ footer a{margin-left:0}
+}
+@media(max-width:369px){.controls{gap:10px}.controls span{font-size:11px}.actions{gap:8px 12px;font-size:13px}.top{gap:11px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="https://2011185725jk-ctrl.github.io/write-competition-application/"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#353c3e" d="M1 11 20 1 39 11 20 21Z"/><path fill="#657373" d="m1 16 19 10 19-10v6L20 32 1 22Z"/><path fill="#a4ada9" d="m1 27 19 10 19-10v4L20 41 1 31Z"/></svg>竞赛助手</a>
+<div class="top"><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">按选题找作品</a><a href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/">查获奖名单</a><a href="https://github.com/2011185725jk-ctrl/write-competition-application">GitHub ↗</a></div>
+</header>
+<main>
+<div class="intro">
+<h1>Word 排版样张</h1>
+<p>选一类材料，看看实际生成的页面。正式比赛有固定模板时，优先保留模板格式。</p>
+<nav class="links" aria-label="材料类型"><a href="#scholar" data-key="scholar"><span>01</span>社会调查<small>申报书</small></a>
+<a href="#technical" data-key="technical"><span>02</span>工程技术<small>试验记录</small></a>
+<a href="#business" data-key="business"><span>03</span>商业分析<small>商业计划书节选</small></a>
+<a href="#editorial" data-key="editorial"><span>04</span>文创出版<small>选题对照清单</small></a>
+<a href="#mono" data-key="mono"><span>05</span>黑白印刷<small>选题对照清单</small></a></nav>
+<select id="choice" aria-label="选择要预览的材料"><option value="scholar">社会调查 · 申报书</option><option value="technical">工程技术 · 试验记录</option><option value="business">商业分析 · 商业计划书节选</option><option value="editorial">文创出版 · 选题对照清单</option><option value="mono">黑白印刷 · 选题对照清单</option></select>
+</div>
+<section id="scholar" aria-labelledby="title-scholar">
+<div class="info">
+<div class="kind">申报书　/　3 页</div>
+<h2 id="title-scholar">闭馆前的还书队伍</h2><p>宋体正文配三线表。先看两种排队方式下的等候人数，再看正式调查打算怎样排除客流差异。</p>
+<div class="actions"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.4.0/application-example.docx" class="download">下载可编辑 Word ↓</a>
+<a href="https://github.com/2011185725jk-ctrl/write-competition-application/blob/v11.4.0/examples/application-demo.json">查看示例输入 ↗</a></div><p class="fine">研究对象与数据均为教学设定。</p>
+</div>
+<div class="canvas"><div class="controls"><button data-page="1">封面</button><button data-page="2">预调查</button><button data-page="3">验证方案</button><span>点击页面放大 ↗</span></div>
+<a class="sheet" href="scholar-1.png" aria-label="放大封面" target="_blank" rel="noopener noreferrer"><img src="scholar-1.png" width="1191" height="1684" alt="闭馆前的还书队伍，封面，第 1 页" loading="eager"></a><a class="sheet" href="scholar-2.png" aria-label="放大预调查" target="_blank" rel="noopener noreferrer"><img src="scholar-2.png" width="1191" height="1684" alt="闭馆前的还书队伍，预调查，第 2 页" loading="lazy"></a><a class="sheet" href="scholar-3.png" aria-label="放大验证方案" target="_blank" rel="noopener noreferrer"><img src="scholar-3.png" width="1191" height="1684" alt="闭馆前的还书队伍，验证方案，第 3 页" loading="lazy"></a></div></section>
+<section id="technical" aria-labelledby="title-technical">
+<div class="info">
+<div class="kind">试验记录　/　1 页</div>
+<h2 id="title-technical">侧向补光能减少重复扫码吗？</h2><p>按光学部件、读码单元和传送带分层标注。试验表列出两轮用时，单独说明目前还不能判断的结果。</p>
+<div class="actions"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.4.0/engineering-example.docx" class="download">下载可编辑 Word ↓</a>
+<a href="https://github.com/2011185725jk-ctrl/write-competition-application/blob/v11.4.0/examples/engineering-job.json">查看示例输入 ↗</a></div><p class="fine">结构图为示意，数据为虚构。</p>
+</div>
+<div class="canvas"><div class="controls"><span>点击页面放大 ↗</span></div>
+<a class="sheet" href="technical-1.png" aria-label="放大结构与试验" target="_blank" rel="noopener noreferrer"><img src="technical-1.png" width="1191" height="1684" alt="侧向补光能减少重复扫码吗？，结构与试验，第 1 页" loading="lazy"></a></div></section>
+<section id="business" aria-labelledby="title-business">
+<div class="info">
+<div class="kind">商业计划书节选　/　1 页</div>
+<h2 id="title-business">咖啡车一天卖几杯才保本？</h2><p>金额按列右对齐，合计行与明细分开。看完单杯成本，再比较日销 30、40 和 50 杯三种情形。</p>
+<div class="actions"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.4.0/business-example.docx" class="download">下载可编辑 Word ↓</a>
+<a href="https://github.com/2011185725jk-ctrl/write-competition-application/blob/v11.4.0/examples/business-demo.json">查看示例输入 ↗</a></div><p class="fine">成本、售价和销量均为示范假设。</p>
+</div>
+<div class="canvas"><div class="controls"><span>点击页面放大 ↗</span></div>
+<a class="sheet" href="business-1.png" aria-label="放大保本测算" target="_blank" rel="noopener noreferrer"><img src="business-1.png" width="1191" height="1684" alt="咖啡车一天卖几杯才保本？，保本测算，第 1 页" loading="lazy"></a></div></section>
+<section id="editorial" aria-labelledby="title-editorial">
+<div class="info">
+<div class="kind">选题对照清单　/　1 页</div>
+<h2 id="title-editorial">儿童绘本的设计费和版税</h2><p>从《夏小满》的公开路演节选查付款方式。留出一列给自己的合同、打样和读者反馈记录。</p>
+<div class="actions"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.4.0/editorial-example.docx" class="download">下载可编辑 Word ↓</a>
+<a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-books">用这个例子试一次 ↗</a></div><p class="fine">仅引用公开节选，清单由竞赛助手生成。</p>
+</div>
+<div class="canvas"><div class="controls"><span>点击页面放大 ↗</span></div>
+<a class="sheet" href="editorial-1.png" aria-label="放大案例清单" target="_blank" rel="noopener noreferrer"><img src="editorial-1.png" width="1191" height="1684" alt="儿童绘本的设计费和版税，案例清单，第 1 页" loading="lazy"></a></div></section>
+<section id="mono" aria-labelledby="title-mono">
+<div class="info">
+<div class="kind">选题对照清单　/　1 页</div>
+<h2 id="title-mono">机器人怎样转过墙角？</h2><p>用字重、行距和细线标出层级，适合黑白打印。保留原始出处，便于对照试验条件和实际结果。</p>
+<div class="actions"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.4.0/mono-example.docx" class="download">下载可编辑 Word ↓</a>
+<a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot">用这个例子试一次 ↗</a></div><p class="fine">根据公开项目介绍制作，未取得团队申报书。</p>
+</div>
+<div class="canvas"><div class="controls"><span>点击页面放大 ↗</span></div>
+<a class="sheet" href="mono-1.png" aria-label="放大打印清单" target="_blank" rel="noopener noreferrer"><img src="mono-1.png" width="1191" height="1684" alt="机器人怎样转过墙角？，打印清单，第 1 页" loading="lazy"></a></div></section>
+</main>
+<footer>图中为 Word 文件经 LibreOffice 渲染的页面。不同设备的字体和分页可能略有差异。<a href="https://github.com/2011185725jk-ctrl/write-competition-application/blob/main/references/docx-workflow.md">排版说明 ↗</a></footer>
+<script>
+(() => {
+  'use strict';
+  const choice=document.getElementById('choice');
+  const links=[...document.querySelectorAll('[data-key]')];
+  const pages=[...document.querySelectorAll('main section')];
+  function display(section,n){
+    for(const [i,sheet] of [...section.querySelectorAll('.sheet')].entries())sheet.hidden=i+1!==n;
+    for(const b of section.querySelectorAll('[data-page]'))b.setAttribute('aria-pressed',String(Number(b.dataset.page)===n));
+  }
+  function show(){
+    const section=pages.find(s=>s.id===location.hash.slice(1))||pages[0];
+    for(const p of pages)p.hidden=p!==section;
+    choice.value=section.id;document.body.dataset.active=section.id;
+    for(const a of links){
+      if(a.dataset.key===section.id)a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    }
+    display(section,1);
+  }
+  for(const s of pages)for(const b of s.querySelectorAll('[data-page]'))b.onclick=()=>display(s,Number(b.dataset.page));
+  for(const a of links)a.onclick=e=>{
+    if(e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||e.button!==0)return;
+    e.preventDefault();history.pushState(null,'',a.hash);show();
+  };
+  choice.onchange=()=>{history.pushState(null,'','#'+choice.value);show();};
+  window.addEventListener('hashchange',show);
+  window.addEventListener('popstate',show);
+  document.body.classList.add('active');show();
+})();
+</script>
+</body>
+</html>

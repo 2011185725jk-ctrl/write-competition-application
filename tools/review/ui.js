@@ -12,7 +12,7 @@
   const alternate=el(english?'chinese':'english');
   const other='https://2011185725jk-ctrl.github.io/write-competition-application/'+(english?'':'en/');
   const entries=new Map();
-  let downloadUrl='', includeBrief=true, currentDemo='';
+  let downloadUrl='', includeBrief=true, currentDemo='', wordStyle='auto';
   function node(parent,type,value,cls=''){
     const item=document.createElement(type);
     if(value!==null)item.textContent=value;
@@ -72,7 +72,7 @@
       try {
         // Do not include personal text in the filename or in any URL.
         const rows=includeBrief?checks:checks.map(c=>({...c,mention:''}));
-        const blob=new Blob([ReviewDocx.build({lang,project,checks:rows,brief:includeBrief?question:''})],
+        const blob=new Blob([ReviewDocx.build({lang,project,checks:rows,brief:includeBrief?question:'',style:wordStyle})],
           {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
         downloadUrl=URL.createObjectURL(blob);
         const anchor=node(status,'a',tr('再次下载 .docx','Download .docx again'));
@@ -99,7 +99,7 @@
     node(why,'strong',tr('相同主题','Shared terms'));
     for(const term of view.reasons)node(why,'span',term);
     node(reader,'p',view.read,'readingCue');
-    if(view.caution)node(reader,'p',view.caution,'limitation');
+    if(view.caution&&!view.read.includes(view.caution))node(reader,'p',view.caution,'limitation');
     const links=node(reader,'div',null,'planLinks');
     const urls=new Set();
     for(const d of view.records){
@@ -153,13 +153,34 @@
       node(li,'p',c.question);
     }
     const tools=node(card,'div',null,'planTools');
+    const format=node(tools,'label',tr('Word 版式','Word layout'),'formatBox');
+    const scheme=node(format,'select',null);
+    scheme.id='docStyle';
+    const gallery=node(tools,'a',tr('预览样张 ↗','View samples ↗'),'seeFormat');
+    gallery.target='_blank';gallery.rel='noreferrer noopener';
+    function syncGallery(){
+      const key=ReviewDocx.styleFor(view,includeBrief?question:'',wordStyle).name;
+      gallery.href='https://2011185725jk-ctrl.github.io/write-competition-application/samples/#'+key;
+    }
+    function recommend(){
+      const name=ReviewDocx.styleFor(view,includeBrief?question:'').label[english?1:0];
+      scheme.options[0].textContent=tr('自动 · ','Auto · ')+name;syncGallery();
+    }
+    scheme.add(new Option('','auto'));
+    for(const [key,caption] of Object.entries(ReviewLayout.names(lang)))scheme.add(new Option(caption,key));
+    recommend();
+    scheme.value=wordStyle;
+    scheme.onchange=()=>{
+      wordStyle=scheme.value;syncGallery();release();el('wordStatus').replaceChildren();
+    };
     const label=node(tools,'label',null);
     const box=node(label,'input',null);box.id='withBrief';box.type='checkbox';box.checked=includeBrief;
     node(label,'span',tr('Word 中保留我的选题原文','Include my brief in Word'));
     box.onchange=()=>{
-      includeBrief=box.checked;
+      includeBrief=box.checked;recommend();
       release();el('wordStatus').replaceChildren();
     };
+    card.insertBefore(tools,list);
     saveWord(card,view,checks,question);
   }
   const topics=ProjectReview.topics;

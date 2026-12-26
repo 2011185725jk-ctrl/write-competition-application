@@ -1,18 +1,24 @@
 <h1 align="center">竞赛助手</h1>
 
-<p align="center">按选题查获奖作品，核对出处，下载可编辑的 Word 清单。</p>
+<p align="center">查挑战杯和国创赛获奖名单，读往届原稿，按自己的材料排一份 Word。</p>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">在线试用</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/#try-speed">看挑战杯示例</a> &ensp; / &ensp; <a href="#安装">安装 Skill</a> &ensp; / &ensp; <a href="README.en.md">English</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/">查获奖名单</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/">按选题找作品</a> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/samples/">看 Word 样张</a> &ensp; / &ensp; <a href="#安装">安装 Skill</a> &ensp; / &ensp; <a href="README.en.md">English</a>
 </p>
 
-> 我们的爬壁机器人能转过外墙拐角。换了关节，怎么证明它更稳？
+> 同一个项目，有人说拿了金奖，也有人说拿了银奖。引用哪个？
 
-[用这个问题试一次 →](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot)　先读北京科技大学的国创赛金奖项目介绍，再把两版样机放到同一面墙上比较。下载清单，和队友一起填上转角、负载和各自的成功次数。
+[查一下清华大学的「启华科技」](https://2011185725jk-ctrl.github.io/write-competition-application/awards/#compare)。第十四届挑战杯创业计划竞赛主体赛金奖在名单第 1 页，2025 年国创赛高教主赛道银奖在第 42 页。引用时写清赛事和届次，两条记录就不会弄混。
 
-**网页版**收录 **85 个项目的 96 条公开资料**，无需注册。输入一段选题，可以查相近的案例、看阅读提示、列出三项待核对的证据。选题留在浏览器里。
+**网页免费使用，无需注册。** 按学校、题目或奖项查 [9,183 条名单记录](https://2011185725jk-ctrl.github.io/write-competition-application/awards/)，最多选 8 项下载 Word 核对表。想找原稿和答辩材料，去[作品库](https://2011185725jk-ctrl.github.io/write-competition-application/)查 **85 个项目的 96 条公开资料**。两边都在浏览器内检索。
 
-**完整版 Skill** 还能在 Codex 或 Antigravity 里查找公开原件和官方模板，整理项目照片，给 Word 申报书配图排版。[下载 Word 样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx)
+**完整版 Skill** 可以查找公开原件和官方模板，整理照片，给申报书配图排版。没有固定模板时，根据材料自动选版，也可以自己切换。
+
+| [社会调查申报书](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#scholar) | [工程设计与试验](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#technical) | [商业计划书节选](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#business) |
+| :---: | :---: | :---: |
+| [![调查方法与三线表](https://2011185725jk-ctrl.github.io/write-competition-application/samples/scholar-2.png)](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#scholar) | [![读码工位分层图和试验数据](https://2011185725jk-ctrl.github.io/write-competition-application/samples/technical-1.png)](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#technical) | [![成本和保本销量测算](https://2011185725jk-ctrl.github.io/write-competition-application/samples/business-1.png)](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#business) |
+
+以上为虚构教学样张。另有[文创选题清单](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#editorial)和[黑白打印版](https://2011185725jk-ctrl.github.io/write-competition-application/samples/#mono)，均可下载编辑。
 
 ## 案例选读
 
@@ -76,22 +82,13 @@ python scripts/quickstart.py
 
 > 按今年的申报书模板整理初稿。用我的样机照片说明结构，把测试条件和对照结果排在同一页。缺少的证据请标注，最后交付可编辑的 Word。
 
-<details>
-<summary>查看排版样张 · 工程结构图与同条件对照表</summary>
-
-<p align="center"><img src="https://raw.githubusercontent.com/2011185725jk-ctrl/write-competition-application/2609a1875c311c1d4683d5666a14e2a1bbdf9fa9/examples/engineering-preview.png" width="610" alt="教学示例中的读码工位分解图、图注与测试表"></p>
-
-[下载这份可编辑的 Word 样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.3.0/engineering-example.docx)　[复现示例](references/commands.md)
-
-样张使用教学数据。导出 PDF 需要 LibreOffice 或 Windows 版 Word。
-
-</details>
+[看爬壁机器人的选题示例](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot) · [下载申报书样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/application-example.docx) · [自由排版说明](references/docx-workflow.md)
 
 ## 资料范围
 
 网页收录 **21 份完整作品、11 份演示、1 份讲稿、1 份技术文档节选和 62 条项目介绍**。完整作品涵盖数模、统计、科研写作和商业研究。演示材料包括北邮团队的 PPTX 及 10 份 CFA 全球冠军演示 PDF。
 
-本地建库另可提取挑战杯和国创赛的 **9,183 条名单记录**，用于按学校和题名查找原件。名单记录与项目介绍不计入全文。两项赛事的完整获奖申报书和商业计划书仍待核实收录。
+[查奖页](references/award-search.md)索引了 9 份公开名单，其中 58 条可对照到已有的项目介绍。名单记录与项目介绍不计入全文。两项赛事的完整获奖申报书和商业计划书仍待核实收录。
 
 原件保存在本地。下载、引用和参赛时请遵守发布方许可及当届比赛的 AI 使用规定。欢迎[推荐公开作品](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml)，请只提交公开来源，勿上传报名表或私有项目文件。
 
@@ -99,7 +96,7 @@ python scripts/quickstart.py
 
 在课程、研究或项目中使用了竞赛助手，可以通过 GitHub 的 **Cite this repository** 复制软件引用，或下载 [BibTeX](citation.bib) 和 [CITATION.cff](CITATION.cff)。引用往届作品时，请在检索结果的“来源与阅读说明”中复制对应原始出处，并按发布方要求标注作者。
 
-要发给队友，点结果旁的“复制项目链接”，对方打开就能看到同一项目的材料。链接只含公开记录或演示编号。也可以[下载带二维码的分享海报](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png)。如果这个工具帮到了你，欢迎在 GitHub 点 Star 收藏或[分享使用反馈](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml)。
+要发给队友，点结果旁的“复制项目链接”，对方打开就能看到同一项目的材料。分享地址只含公开记录或演示编号。也可以[下载带二维码的分享海报](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png)。如果这个工具帮到了你，欢迎在 GitHub 点 Star 收藏或[分享使用反馈](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml)。
 
 ## 使用文档
 

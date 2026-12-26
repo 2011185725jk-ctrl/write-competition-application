@@ -121,7 +121,7 @@ const ProjectReview = (() => {
   function describe(hit,lang){
     const {g}=hit, en=lang==='en';
     const records=g.docs.map(d=>({label:en?d.label:(d.key==='inno2021-xmx'?'删节讲稿':kindsZh[d.kind]),url:d.url,proof:d.proof}));
-    return {id:g.id,title:en?g.title:g.original,
+    return {id:g.id,method:g.method,title:en?g.title:g.original,
       meta:[g.year,en?g.label:g.zhEvent,en?g.award:g.originalAward,en?g.org:g.school].filter(Boolean),
       reasons:hit.reasons,read:en?g.read:g.zhNote,caution:g.caution[en?1:0],records};
   }
@@ -136,7 +136,7 @@ const ProjectReview = (() => {
   };
   function worksheet(method,lang){
     if(!Object.hasOwn(topics,method))throw Error('Unsupported worksheet');
-    return {id:'worksheet-'+method,title:topics[method][lang==='en'?1:0],records:[],manual:true,
+    return {id:'worksheet-'+method,method,title:topics[method][lang==='en'?1:0],records:[],manual:true,
       caution:lang==='en'?'This generic checklist uses your selected field. No winning entry is cited.':'自选方向的通用清单，未引用获奖作品。'};
   }
   return {build,checks,demos,describe,topics,worksheet};

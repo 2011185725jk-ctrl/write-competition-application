@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""Generate crisp 300-DPI editorial Chinese diagrams with semantic multi-hue palettes (v5.0).
-
-Avoids monochrome AI-template monotony by pairing neutral paper/ink tones with
-purposeful semantic accents (spruce, slate blue, indigo, ochre, terracotta).
-
-Supported kinds:
-- depth_layers (lit, exploded assemblies)
-- isometric_layers
-- process_flow
-- architecture_layers
-- ecosystem_cycle
-- roadmap_gantt
-- bar_line_chart
-- horizontal_bar_notes   (NEW v5.0: survey pain points + right-side action callouts)
-- quadrant_matrix        (NEW v5.0: 2x2 competitive positioning bubble chart)
-- risk_heatmap           (NEW v5.0: probability x impact matrix + side mitigation legend)
-"""
+"""Render print-ready figures with the current document palette."""
 from __future__ import annotations
 
 import argparse
@@ -32,7 +16,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
 
-# Balanced editorial neutral + semantic accent palettes (NOT monochrome boxes!)
+from document_style import STYLES, palette as print_palette
 SEMANTIC = {
     "ink": "#1F2937",
     "slate": "#5B6573",
@@ -58,6 +42,14 @@ PALETTES: dict[str, dict[str, str]] = {
     "academic_blue": {**SEMANTIC, "primary": "#1E3A5F", "secondary": "#2E6D7A", "accent": "#B24F3E"},
     "innovation_red": {**SEMANTIC, "primary": "#84262B", "secondary": "#35638C", "accent": "#BF7D1F"},
 }
+
+for layout_name, theme_spec in STYLES.items():
+    swatch = print_palette(layout_name)
+    colors = {k: "#" + v for k, v in swatch.items()}
+    colors.update(line=colors["border"], gray_bar=colors["slate"], neutral_bar="#9C9C9C" if layout_name == "mono" else "#8E969C")
+    for role in ("spruce", "blue", "indigo", "ochre", "terra"):
+        colors[role + "_soft"] = colors["paper"]
+    PALETTES[layout_name] = {**SEMANTIC, **colors, "adaptive": True}
 
 STAGE_COLORS = [
     ("#35638C", "#EDF3F8"),  # blue
@@ -102,7 +94,7 @@ def render_process_flow(spec: dict[str, Any], p: dict[str, str], out: Path) -> N
     for i, st in enumerate(steps):
         cx = left_x + i * (cw + gap)
         mid_x = cx + cw / 2
-        fg, bg = STAGE_COLORS[i % len(STAGE_COLORS)]
+        fg, bg = (p["primary"], p["paper"]) if p.get("adaptive") else STAGE_COLORS[i % len(STAGE_COLORS)]
 
         ax.add_patch(FancyBboxPatch((cx, card_y), cw, card_h,
                                     boxstyle="round,pad=0.2,rounding_size=0.8",
@@ -287,11 +279,10 @@ def render_roadmap_gantt(spec: dict[str, Any], p: dict[str, str], out: Path) -> 
         ax.text(q + min(3, total_units - q) / 2, n - 0.14, f"Q{q // 3 + 1}", ha="center", va="bottom",
                 fontsize=7.6, fontweight="bold", color=p["slate"])
 
-    bar_colors = [p["blue"], p["terra"], p["spruce"], p["ochre"], p["indigo"], p["primary"]]
     for idx, t in enumerate(tasks):
         y = n - 1 - idx
         start, end = float(t.get("start", 0)), float(t.get("end", 1))
-        bar_c = p["ochre"] if t.get("highlight") else bar_colors[idx % len(bar_colors)]
+        bar_c = p["ochre"] if t.get("highlight") else p["blue"]
         ax.barh(y, end - start, left=start, height=0.50, color=bar_c, edgecolor="white", lw=0.8, zorder=3)
         if t.get("milestone"):
             ax.scatter([end], [y], marker="D", s=46, color=p["ink"], edgecolor="white", lw=0.9, zorder=5)
@@ -510,10 +501,15 @@ def render_bar_line_chart(spec: dict[str, Any], p: dict[str, str], out: Path) ->
     series = spec.get("bars", [])
     legend_handles = []
 
+    def label_color(rgb):
+        from matplotlib.colors import to_rgb
+        r,g,b = to_rgb(rgb)
+        return "#161616" if .2126*r+.7152*g+.0722*b > .53 else "white"
+
     if mode == "stacked":
         bottom = np.zeros(len(labels), dtype=float)
         w = 0.52
-        defaults = [p["gray_bar"], p["blue"], p["ochre_soft"]]
+        defaults = [p["gray_bar"], p["blue"], p.get("neutral_bar", p["ochre_soft"])]
         for idx, s in enumerate(series):
             vals = np.array([0.0 if v is None else float(v) for v in s.get("values", [])])
             mask = np.array([v is not None for v in s.get("values", [])])
@@ -525,7 +521,7 @@ def render_bar_line_chart(spec: dict[str, Any], p: dict[str, str], out: Path) ->
             for xi, bi, vi in zip(x[mask], bottom[mask], vals[mask]):
                 if vi > 0 and s.get("show_inner", False):
                     ax1.text(xi, bi + vi / 2, f"{vi:,.1f}", ha="center", va="center",
-                             fontsize=7.3, color="white", fontweight="bold")
+                             fontsize=7.3, color=label_color(c), fontweight="bold")
             bottom[mask] += vals[mask]
             legend_handles.append(mpatches.Patch(facecolor=c, edgecolor=ec, linestyle=ls, label=s.get("name", "")))
         for xi, tot in enumerate(bottom):
@@ -535,15 +531,19 @@ def render_bar_line_chart(spec: dict[str, Any], p: dict[str, str], out: Path) ->
     else:
         nb = max(len(series), 1)
         w = 0.70 / nb
-        defaults = [p["ink"], p["blue"], p["spruce"]]
+        defaults = [p["ink"], p["blue"], p.get("neutral_bar",p["spruce"])]
         for idx, s in enumerate(series):
             raw_vals = [float(v) for v in s.get("values", [])]
             offset = (idx - (nb - 1) / 2) * w
             if s.get("color_neg"):
                 cs = [p["terra"] if v < 0 else p["spruce"] for v in raw_vals]
-                ax1.bar(x + offset, raw_vals, width=w, color=cs, zorder=3)
+                bars = ax1.bar(x + offset, raw_vals, width=w, color=cs, zorder=3)
+                for rect, value in zip(bars, raw_vals):
+                    if value < 0:
+                        rect.set_edgecolor("white")
+                        rect.set_hatch("///")
                 legend_handles.append(mpatches.Patch(color=p["spruce"], label=s.get("name", "") + "（盈利）"))
-                legend_handles.append(mpatches.Patch(color=p["terra"], label=s.get("name", "") + "（亏损）"))
+                legend_handles.append(mpatches.Patch(facecolor=p["terra"], edgecolor="white", hatch="///", label=s.get("name", "") + "（亏损）"))
             else:
                 c = s.get("color") or defaults[idx % 3]
                 ax1.bar(x + offset, raw_vals, width=w, color=c, zorder=3)
@@ -630,6 +630,12 @@ def generate_diagram(spec: dict[str, Any], out_path: Path, theme: str = "eco_tea
         raise ValueError(f"不支持的图表类型：{kind}（可选：{', '.join(RENDERERS)}）")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     RENDERERS[kind](spec, palette, out_path)
+    if spec.get("theme", theme) == "mono":
+        # This is a newly generated diagram, never a participant's evidence image.
+        from PIL import Image
+        with Image.open(out_path) as source:
+            gray = source.convert("L")
+        gray.save(out_path, dpi=(300, 300))
     return out_path
 
 

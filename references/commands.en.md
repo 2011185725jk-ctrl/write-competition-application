@@ -24,6 +24,17 @@ python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('
 
 Extract the ZIP archive into a new folder with `python -m zipfile -e write-competition-application.skill competition-unpack`. Place the enclosed `write-competition-application` folder in the agent's skill directory. Keep local changes and private libraries separate. From the new skill folder, install dependencies as above and run `python scripts/quickstart.py`. If a local script is missing, restore it from the full archive. Never try to install a project module by its name from a package index.
 
+## Choose a Word layout
+
+Free-form drafts and worksheets select a layout from the material. Use `--style auto` or choose `scholar`, `technical`, `business`, `editorial` or `mono`. A fixed organizer template takes precedence. Monochrome styling leaves evidence photos intact. [Browse rendered Word pages](https://2011185725jk-ctrl.github.io/write-competition-application/samples/).
+
+```bash
+node scripts/review.cjs --lang en --demo robot --style mono --out ../print-copy
+python scripts/build_docx.py examples/application-demo.json ../application.docx
+```
+
+The first command produces an English worksheet. The second creates a sample research application in Chinese with simulated data.
+
 ## Download originals and prepare an illustrated draft
 
 Ask the agent to locate the organizer, download permitted past entries and official templates, retrieve high-resolution images and match them to your text. The agent creates the job file and checks the originals. Try this independent practice example.

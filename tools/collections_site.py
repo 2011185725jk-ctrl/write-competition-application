@@ -134,7 +134,7 @@ def page(slug, sources, mark, css):
     chunks.append(f'''<section><h2>用自己的项目试一次</h2>
 <p>{escape(practice)}</p><div class="links"><a class="file" href="{REPO}#安装">安装竞赛助手</a>
 <a href="{REPO}/releases/latest/download/engineering-example.docx">下载可编辑的 Word 教学样张</a></div></section>
-<footer><p>更多专题</p><div class="links">{list_guides()}</div>
+<footer><p><a href="{BASE}awards/">按学校和题目查挑战杯、国创赛获奖名单</a></p><p>更多专题</p><div class="links">{list_guides()}</div>
 <p>原稿与奖项以发布方为准。引用作品请注明原始来源，并遵守当届竞赛规则。</p>
 <a href="{REPO}">GitHub</a>　<a href="{REPO}#引用与分享">引用工具</a></footer>
 </main></body></html>''')
@@ -150,6 +150,7 @@ def build_guides(folder, rows, mark):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(page(slug, sources, mark, css).encode())
         locations.append(BASE + slug + "/")
+    locations.extend([BASE + "awards/", BASE + "samples/"])
     body = "".join(f"  <url><loc>{escape(loc)}</loc></url>\n" for loc in locations)
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

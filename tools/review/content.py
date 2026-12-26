@@ -55,7 +55,10 @@ def enrich(data, rows, topics):
         g["caution"] = (
             ["旧站可能暂停访问，阅读提示仅根据选题提出。", "The legacy site may be down. The question is based on the title."]
             if g["legacy"] else
-            ["高校公开的删节讲稿。", "The university published an edited pitch."] if key == "inno2021-xmx" else
+            ["高校只公开了删节讲稿，未披露的合同条款留空。", "The university published an edited pitch. Leave undisclosed terms blank."] if key == "inno2021-xmx" else
+            ["可核对高校指引中的专题页，未取得申报书、幻灯片或视频原件。",
+             "A public feature page is available. The original entry, slides and video were not retrieved."]
+            if key.startswith("cc17-wx-") else
             ["高校页面标注奖级，未独立核对队号。", "Award level per university, team number unconfirmed."] if key == "cn-gx-2009" else
             ["只核对到名单。", "Award list only."] if source["kind"] == "award_list" else
             ["仅有项目介绍，未取得申报书原件。", "Project profile only. The original application is unavailable."]

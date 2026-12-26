@@ -20,6 +20,7 @@ from acquire_materials import acquire, add_file, issues, read_json, safe_page
 from audit_docx_layout import audit_docx, audit_pdf
 from auto_illustrate import illustrate, strings
 from build_docx import build_document
+from document_style import STYLES
 from material_index import write_index
 from pdf_utils import render_pdf_to_pngs
 from render_pdf_preview import export_with_libreoffice, export_with_word_com
@@ -154,10 +155,16 @@ def preview(out, report):
         issues(report, "render", exc)
 
 
-def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False):
+def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False, style=None):
     job = read_json(job_path)
     base, out = job_path.resolve().parent, out.resolve()
     spec = project_spec(job, base)
+    if style is not None:
+        if style != "auto" and style not in STYLES:
+            raise ValueError("Unsupported document style")
+        if not (job.get("template_fill") or (job.get("learning") or {}).get("rules", {}).get("locked_layout")):
+            spec = {**spec, "document_style": style}
+            spec.pop("theme", None)
     layout = job.get("layout", {})
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError("Use a new or empty folder to keep previous originals and drafts intact")
@@ -243,10 +250,11 @@ def main():
     parser.add_argument("--offline", action="store_true", help="Read only explicit local inputs")
     parser.add_argument("--reuse", type=Path, help="Use a previous local manifest instead of searching or downloading")
     parser.add_argument("--no-pdf", action="store_true", help="Skip PDF/page preview for the free-layout draft")
+    parser.add_argument("--style", choices=("auto", *STYLES), help="Free-layout documents only. A fixed template takes precedence.")
     parser.add_argument("--materials-only", action="store_true", help="Collect and inspect files without typesetting")
     args = parser.parse_args()
     try:
-        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only)
+        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only, args.style)
     except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     print(json.dumps({"index": str(args.out / "index.html"),

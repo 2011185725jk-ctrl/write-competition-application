@@ -80,15 +80,30 @@ python <skill-dir>/scripts/fill_docx.py template.docx output.docx --mapping cont
 python <skill-dir>/scripts/build_docx.py build-spec.json output.docx
 ```
 
-内置特性：
-- **去模板化画报级视觉系统**（详见 `references/visual-design-system.md`）：75–80% 中性白/墨黑/冷灰主导，按章节语义分配多色强调（蓝/靛/松石/赭黄/陶土），告别单一主题色“绿表铺满全文”。
-- 三套克制配色主题：`eco_teal`（生态/绿色/农林）、`academic_blue`（学术/工科/大挑）、`innovation_red`（红旅/文创/社会治理），并支持白底画报封面（`cover_style: "editorial_white"`）。
-- 两套统一字体预设（避免“字体大杂烩”）：`modern_clean`（微软雅黑）与 `gb_official`（黑体标题 + 宋体正文，适合承诺书与正式配套表）。
-- **五种混排表格样式**（`style` 字段）：`three_line`（学术三线表，默认）、`editorial_minimal`（无竖线极简杂志表）、`financial_ledger`（会计双底线财务表，负值自动陶土红高亮）、`matrix_badge`（带语义徽章的状态矩阵）、`accent_header`（深色表头重点表，全文建议 ≤ 1–2 张）。
-- 安全页边距守卫（自动钳制 `>= 1.5 cm`，防止类似 `0.5 cm` 打印裁切），以及可选 Pillow 大图自动缩放压缩（`max_image_px: 2200`）以控制 DOCX/PDF 低于常见 **20 MB** 上传上限。
-- 封面页（独立无页眉页脚）、极简目录指引页、自动 `PAGE`/`NUMPAGES` 页码。
-- 所有表格默认 `tblHeader`（跨页重复表头）与 `cantSplit`（防单行截断），行数 `<= 6` 的短表整体 `keep_with_next` 防单行悬挂，标题强制 `keep_with_next`。
-- 当 `anonymous_review: true` 时自动清空 `author`/`last_modified_by`/`title`/`subject` 等文档属性。
+### 用材料决定版式
+
+没有指定风格时，保留 `"document_style": "auto"` 或省略该字段。标题、正文、图表、赛制和可用的对照稿会影响选择。材料太少时采用学术版。先看[五种 Word 实页](https://2011185725jk-ctrl.github.io/write-competition-application/samples/)，再判断分页、字号和表格是否适合当前稿件。
+
+| 场景 | 选项 | 阅读重点 |
+| --- | --- | --- |
+| 社会调查、论文、建模 | `scholar` | 宋体长文，居中封面，三线表保留样本和口径 |
+| 样机、算法、设备试验 | `technical` | 左对齐标题，结构图紧跟图注，参数和单位对齐 |
+| 商业计划、财务分析 | `business` | 金额靠右，汇总行用双线，假设贴近测算 |
+| 设计、展陈、出版 | `editorial` | 标题和图片留出空间，图注与细线表交代出处 |
+| 黑白打印 | `mono` | 以字重和线条区分层级，保留用户原始照片和证据图的颜色 |
+
+`build_docx.py` 读取顶层含 `blocks` 或 `cover` 的文档。完整任务用 `prepare_submission.py`，将版式写在 `project.document_style`，有策略文件时可在 `strategy.json` 的 `applied.document_style` 查看选择依据。
+
+```bash
+python scripts/build_docx.py examples/application-demo.json ../application.docx
+python scripts/build_docx.py examples/business-demo.json ../budget.docx --style mono
+python scripts/prepare_submission.py examples/engineering-job.json --offline --no-pdf --out ../prototype
+```
+
+- 主办方给出固定模板时走路径 A。`template_fill` 与 `learning.rules.locked_layout` 优先。没有模板时不要猜测固定表格的结构。
+- 若赛制要求黑白，完整任务设 `learning.rules.monochrome` 为 `true`。在自由排版范围内优先于手选版式。彩色证据图另核授权和辨识度，不改原件。
+- `--style` 只改变本次输出，可取表内任一值或 `auto`。为兼容旧任务，JSON 中明确写入的 `theme` 仍会保留旧配色。去掉该字段或传 `--style auto` 可启用新配色。黑白模式优先。
+- 已指定的字体、字号、页边距和单个表格的 `style` 继续生效。注意字体替换可能改变分页。查看[配图和表格选择](visual-design-system.md)，逐页核对图注、孤行、跨页表头和页码。
 
 支持的 `blocks` 类型：
 

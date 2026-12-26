@@ -17,7 +17,8 @@ RELEASES = "https://github.com/2011185725jk-ctrl/write-competition-application/r
 
 def check_demo_files() -> None:
     """Diagnose partial distribution packages before importing or creating any output."""
-    needed = (ROOT / "scripts" / "prepare_submission.py", ROOT / "scripts" / "generate_diagrams.py", EXAMPLE)
+    needed = (ROOT / "scripts" / "prepare_submission.py", ROOT / "scripts" / "generate_diagrams.py",
+              ROOT / "scripts" / "document_style.py", EXAMPLE)
     missing = [p.relative_to(ROOT).as_posix() for p in needed if not p.is_file()]
     if missing:
         raise ValueError(f"技能目录缺少 {', '.join(missing)}。请下载完整的 .skill 包。{RELEASES}")
@@ -100,12 +101,15 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid #cfdbdf}
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def quickstart(requested: Path | None = None) -> Path:
+def quickstart(requested: Path | None = None, style: str | None = None) -> Path:
     check_demo_files()
     from prepare_submission import run, save
 
     source = EXAMPLE.read_bytes()
     job, english = demo_input(source)
+    if style:
+        job["project"]["document_style"] = style
+        job["project"].pop("theme", None)
     out = new_folder(requested)
     # The ordinary submission pipeline requires an empty output directory.
     with TemporaryDirectory(dir=out.parent) as temp:
@@ -122,10 +126,12 @@ def quickstart(requested: Path | None = None) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="离线生成工程示例和可编辑 Word，无需 LibreOffice 或私有资料。")
+    parser.add_argument("--style", choices=("auto", "scholar", "technical", "business", "editorial", "mono"),
+                        help="自动适配或手动指定版式")
     parser.add_argument("--out", type=Path, help="技能目录外的输出路径，重名时自动追加 -2、-3 等")
     args = parser.parse_args()
     try:
-        out = quickstart(args.out)
+        out = quickstart(args.out, args.style)
     except ModuleNotFoundError as exc:
         requirements = ROOT / "requirements.txt"
         external = {"docx", "lxml", "matplotlib", "PIL", "pymupdf", "fitz", "numpy", "mpl_toolkits"}
