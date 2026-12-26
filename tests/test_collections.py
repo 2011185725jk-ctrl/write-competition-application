@@ -31,7 +31,10 @@ class CollectionsTest(unittest.TestCase):
                 self.assertEqual((ROOT/'docs'/file).read_text(encoding="utf8"),
                                  (temp/file).read_text(encoding="utf8"))
             entries = [el.text for el in ElementTree.parse(temp/'sitemap.xml').findall('.//{*}loc')]
-            self.assertEqual(entries, [BASE] + [BASE+slug+'/' for slug in GUIDES])
+            self.assertEqual(entries, [BASE, BASE+'en/'] + [BASE+slug+'/' for slug in GUIDES])
+            self.assertEqual(len(entries), len(set(entries)))
+            for loc in entries:
+                self.assertTrue((ROOT/'docs'/loc.removeprefix(BASE)/'index.html').is_file())
             for slug in GUIDES:
                 doc = html.fromstring((temp/slug/'index.html').read_text(encoding='utf8'))
                 self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [BASE+slug+'/'])

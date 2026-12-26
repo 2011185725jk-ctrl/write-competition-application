@@ -100,12 +100,13 @@ def main() -> int:
         "review_status": "review-status.json", "portal": "06_compliance/portal-fields.json",
         "policy_alignment": "06_compliance/policy-alignment.csv",
     }
+    options = vars(args)
     if args.workspace:
         for attr, rel in inputs.items():
             target = args.workspace / rel
-            if not getattr(args, attr) and target.is_file():
-                setattr(args, attr, target)
-    files = {k: getattr(args, k) for k in inputs if k != "review_status"}
+            if not options[attr] and target.is_file():
+                options[attr] = target
+    files = {k: options[k] for k in inputs if k != "review_status"}
     files.update(docx=args.docx, pdf=args.pdf)
     brief = load_json(args.brief, {})
     constraints = brief.get("constraints", {}) or {}

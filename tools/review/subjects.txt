@@ -1,0 +1,85 @@
+cc-hnu|survey|农户 贷款 信贷 融资 银行 农村金融 金融可得性 乡村振兴 小额贷款||
+cc-hznu|model|城市 热岛 雨岛 内涝 建筑形态 城市气候 气候模拟 城市规划||
+cc-qh|hardware|服务器 散热 机房 算力中心 数据中心 温控 制冷 节能||
+cc-zj|vision|污染 传感器 环境监测 生态环境 监测预警 风险监测||
+cc-jh|software|生成式设计 产品设计 工业设计 设计自动化 生成式AI||
+inno-cau|field|农田 耕地 盐碱地 土壤改良 盐碱化 农业技术 农业 土壤修复||
+inno-ustb|climb|墙面 外墙巡检 磁吸 附着 吸附 爬墙 爬壁 机器人 转角 墙角 壁面过渡 越障||
+inno-thu-wg|software|类脑 智能体 通用模型 模型推理 推理任务 HRM||
+inno-thu-craft|software|微流控 芯片定制 共享平台||
+inno-thu-space|software|航天器 卫星 运维 轨道 定轨||
+inno-thu-cp|software|桌面助手 智能助手 电脑操作 端侧 本地运行 本地智能体 桌面自动化||
+cn-gx-2009|model|医院 住院 入院 病床 候床 排床 眼科 床位 排队 等待时间 资源调度|比较两种排床规则对等待时间的影响，核对病人的到达顺序和床位数。奖项按高校标注，未独立核对全国组委会队号。|
+imm-2026|field|野生动物 物种保护 生物多样性|公开名单中可核对队号 2026033。这里只能确认题目和获奖信息。|
+jp-2024|model|酒店 住宿 留宿 过夜 旅游 游客 旅客 观光 旅馆 住宿人数 地区差异|先查各地怎样计算住宿人数的降幅，再看回归分析如何处理地区差异。论文和获奖公告为日文。|
+jp-2025|survey|东京 女性代表 女性议员 女性参政 地方议会 性别比例 面板数据|区分不同选区之间的差异和同一选区随时间的变化，再讨论女性议员的代表性。|
+us-m31|heat|热浪 热岛 高温 城市高温 热暴露 空调 制冷降温|先看冠军队怎样界定高温暴露，再选一项能核对制冷需求估计的实测指标。|
+us-m32|heat|热浪 高温预警 热岛 极端高温 孟菲斯 气象预警|把亚军队的高温预警阈值和你所在城市的数据放在一起。换个城市，阈值还适用吗？|
+us-m33|heat|热浪 高温 气温 电力预测 电力需求 能耗 空调负荷 用电量 用电负荷 城市制冷|从气温变化追到用电预测。改变一个假设，看哪一项最影响预测结果。|
+us-colo1|survey|洪灾 洪涝 洪水 水灾 灾后重建 灾后恢复 乡村 灾害 脆弱性|找出连接社会脆弱性与灾后恢复的依据。主办方发布了文字校订版，原投稿版式可能不同。|
+us-colo2|survey|应急管理 灾害 应急决策 人工智能 人机协作 信任|找出作者主张保留人工判断的环节，再看证据是否支撑这个边界。主办方发布了文字校订版。|
+gb-cam1|essay|老龄化 衰老 老化 变老 疾病 生物学 科学写作|先圈出作者给疾病下的定义，再找最难用这一定义解释的反例。|
+gb-cam2|essay|决定论 随机性 宇宙 物理学 可预测性|把系统的规律与观察者能做出的预测分开，找作者用来区分二者的例子。|
+gb-cam3|essay|转基因 农作物 粮食安全 农业 增产|把提高产量的证据和改善食物分配的论据分开读。|
+cc12-16660|survey|民族 宗教 康定 社群 田野调查|走访了哪些群体，有哪些声音可能被遗漏？|Whose voices might be missed by a survey in one town?
+cc12-18298|hardware|甲烷 二氧化碳 催化重整 煤热解 反应系统|怎样把单一反应和耦合系统放在同一能耗口径下比较？|What common energy basis would make the separate and coupled processes comparable?
+cc12-17607|survey|牧民 牧区 生态重建 生态修复 文化变迁|生态变化和定居后的生活变化分别需要哪些记录？|Which observations distinguish ecological change from changes after resettlement?
+cc12-16829|survey|少数民族 农民工 务工 就业 流动人口|样本来自哪些行业和地区，能代表谁？|Which sectors and districts does the sample cover?
+cc12-18248|survey|兼职 打工 勤工助学 校外工作|把兼职时长和课程安排放在同一周内比较。|How would weekly work hours line up with course schedules?
+cc12-17403|survey|公共服务 乡镇 政府治理 乡村治理|居民办事体验和乡镇公开记录能否互相印证？|Can service records corroborate residents’ experiences?
+cc12-17509|hardware|水车 水力发电 水电 水轮机|在相同流量和水头下应怎样比较输出？|Which output should be compared at the same flow and head?
+cc12-18277|hardware|微波 无线传能 无线供电 行星探测器 能量传输|传输距离变化时，接收端的效率怎样核算？|How would you measure efficiency at the receiver across distances?
+cc12-17762|hardware|喷洒 农药 植保 喷药 农机 车载|地形和车速变化时，怎样量化喷洒均匀度？|How would coverage uniformity vary with terrain and speed?
+cc12-17074|software|输入法 中文输入 滑行输入 键盘 人机交互|同一段文字同时比较输入速度和纠错次数。|Compare typing speed and corrections on the same passage.
+cc12-17017|survey|就业 求职 毕业生 招聘 劳动力市场|核对不同省份的样本比例与就业口径。|Do regions share one definition of employment?
+cc12-17836|survey|族群认同 少数民族 身份认同|自我认同如何测量，访谈和量表是否一致？|How would self-identification be compared across interviews and scales?
+cc12-17612|survey|心理健康 心理预警 心理状态 心理风险|区分调查中的相关因素和有独立数据验证的预警信号。|Separate survey associations from independently validated warning signals.
+cc12-17926|survey|宅基地 土地流转 合村并居 农村土地|先说明政策适用范围，再分组记录农户的选择。|Which households does the land policy cover?
+cc12-18296|hardware|足球机器人 足球 机器人 RoboCup 协作|区分单机控球表现和多机协作成功率。|How would you separate ball control from team coordination?
+cc12-17736|hardware|震灾 地震 救援 搜救 幸存者 搜索机器人 机器人|在同一模拟场地分别记录搜索时间、误报和漏报。|Measure search time, missed targets and false alarms on the same test course.
+cc12-17503|survey|社会支持 就业 求职 人脉 结构方程|把家庭支持与同伴支持分开测量，再解释相关性。|Which measures separate family support from peer support?
+cc12-16745|survey|医保 医疗保障 医疗保险 问卷调查|怎么核对参保覆盖率和实际报销体验的差异？|How could coverage rates be compared with actual reimbursement experiences?
+cc12-17362|survey|传统技艺 水酒 非遗 文化保护 传统工艺|把手艺传承情况和经营收入分开记录。|Distinguish transmission of the craft from income earned.
+cc12-16957|survey|戏台 古建筑 鄱阳湖 遗产保护|对照现场照片与档案，标出后期修缮痕迹。|Which features can be dated using photographs and local archives?
+cc12-16603|survey|贷款 融资 农村金融 信贷 金融抑制 农户|比较银行的授信条件和农户实际的借款需求。|How do credit conditions compare with household borrowing needs?
+cc12-16666|survey|村官 村级治理 基层治理 乡村治理|把岗位职责和村民实际反馈分开核对。|How do formal duties compare with residents’ accounts?
+cc12-16874|survey|并校 撤点并校 乡村学校 城镇化|合并学校前后的通勤时间怎样比较？|How would the school merger affect travel time?
+cc12-18247|survey|抑郁 心理健康 情绪 心理调查|核对量表、参与率和样本边界，区分自报情况与临床诊断。|Distinguish self-reported symptoms from diagnoses when describing the sample.
+cc12-16730|hardware|光伏 太阳能 屋顶发电 家用发电 并网 电网|把同一时段的发电量、家庭用电量和上网电量分别列出。|Separate generation, household use and grid exports over the same time period.
+cc12-17241|hardware|电动汽车 电动车 新能源汽车 电池管理 动力电池 BMS|比较同一负载和温度条件下的电池状态估计误差。|Compare state estimation errors at the same load and temperature.
+cc12-17495|hardware|余热 废热 工业余热 空气除湿 除湿 降湿|在相同入口湿度下，比较单位除湿量所需能耗。|Compare energy per unit of water removed at the same inlet humidity.
+cc12-17608|hardware|红枣 采收 收获 农机 果园 采摘|同时记录采净率和果实损伤率。|Track both harvest completeness and fruit damage.
+cc12-17841|hardware|手部康复 手指 康复训练 外骨骼 穿戴 辅助装置|同一动作下，分别呈现装置活动范围和重复性。|Compare range of motion and repeatability for the same movement.
+cc12-16616|hardware|激光器 可编程 激光 光学|哪些输出参数可以调节，如何验证其重复性？|Which outputs can be adjusted, and how repeatable are the settings?
+cc12-17792|hardware|高楼 外墙清洗 幕墙 清洁设备 悬吊|在同一面积下比较清洗时间和残留污渍。|Compare time and residue on equal areas.
+cc12-17480|hardware|折射率 液体 在线测量 光学仪器|比较不同温度下的读数与标准样品。|How would readings compare with a reference at several temperatures?
+cc12-17450|hardware|杨氏模量 弹性模量 光程 材料力学|把读数偏差和试样尺寸误差分开记录。|Separate reading error from uncertainty in specimen dimensions.
+cc12-16770|survey|留学 归国 跨文化 文化适应|出国前、留学中和归国后是否追踪了同一批人？|Were the same participants followed before, during and after studying abroad?
+cc12-18225|survey|希望小学 乡村教育 小学 教育资源|比较硬件投入和持续使用情况。|How do installed resources compare with sustained classroom use?
+cc12-17191|survey|村民选举 村庄 田野调查 基层民主|区分观察记录和访谈者对投票行为的解释。|Separate observed events from interviewees’ explanations of voting.
+cc12-18032|survey|就业心理 女性就业 毕业生 求职|如何把毕业年份、地区和岗位类型的影响分开？|What changes with graduation year, region and job type?
+cc12-17928|hardware|铝合金 稀土 相平衡 第一性原理 金属间化合物|把计算预测与实验观测的相区边界并列。|Compare predicted phase boundaries with observations.
+cc12-17984|software|地理教学 地理信息 GIS 中学教育 辅助教学|同一道空间分析题，如何比较学生使用工具前后的表现？|How would learners perform on the same spatial task with and without the tool?
+cc12-16703|survey|行政处罚 公众参与 公议 行政法|选出公众参与可能改变结果的具体程序环节。|Which step in the procedure could change with public participation?
+cc12-17280|hardware|废水 除磷 污水处理 吸附材料 水处理|在相同进水浓度下，核对去除率与材料用量。|Compare removal rates and material use at the same inlet concentration.
+cc12-17250|hardware|脱硫石膏 石膏 硫酸钙 晶须 固废资源化|把原料回收率、材料性能和处理成本放在同一张表里。|Which recovery, performance and cost measures belong together?
+cc12-17051|hardware|巷道 围岩 变形监测 矿山预警|把监测误差和预警提前量分开说明。|Separate measurement error from alert lead time.
+cc12-16949|hardware|行星轮 转轴 方孔钻头 机械加工|对同一种工件比较孔形误差和加工耗时。|Compare shape error and machining time on the same material.
+cc12-17473|hardware|海龟 仿生 扑翼 水下机器人 水下 机器人 滑翔|同样的推进功率下，比较不同运动方式的速度和续航。|Compare speed and endurance at a common propulsion power.
+cc19-bupt-deck|speed|大语言模型 大模型 模型量化 量化 推理速度 推理加速 算子优化 算子融合 并行计算 模型精度 昇腾 LLM|先对读答辩第 5 页与技术汇编原文件第 11 页的架构图。再翻到答辩第 16–19 页，看加速后精度有没有变化。|
+cc19-hust-speech|vision|线路板 印制板 电路板 PCB 视觉检测 缺陷检测 瑕疵识别 工业质检 流水线 产线质检 YOLO|看团队 README 第 7–23 行，给开头四个质检难点各找一个对应的解决办法。公开材料是讲稿，未见配套幻灯片。|
+cc17-wx-thu|hardware|航天器 卫星 载荷标定 在轨 天文 伽马暴||
+cc17-wx-sjtu|hardware|燃料电池 可逆燃料电池 水气管理 流道 电化学 氢能||
+cc17-wx-scu|hardware|主动脉瓣 瓣膜 人工心脏瓣膜 交联 聚合 生物材料 医疗器械||
+cc17-wx-zjnu|survey|劳动教育 高校调查 问卷量表 定量研究 定性研究||
+inno2021-xmx|publishing|文博 博物馆 文创 绘本 童书 出版 版税 设计费 版权 儿童读物|高校公开的是删节讲稿。读到合作和收入时，分清谁付设计费、谁付版税，分别凭什么计费。|
+cfa-rc-2026|finance|估值 现金流 商业模式 支付软件 零售 金融分析 财务分析||
+cfa-rc-2025|finance|估值 现金流 房地产 住宅 土地储备 房企||
+cfa-rc-2024|finance|估值 现金流 货运 航空货运 物流 运力 货运合同||
+cfa-rc-2023|finance|估值 现金流 航空公司 航空 客运 航油 燃油 燃油价格 航空业||
+cfa-rc-2022|finance|估值 现金流 通信设备 设备服务 电信||
+cfa-rc-2021|finance|估值 现金流 风电 可再生能源 风机||
+cfa-rc-2020|finance|估值 现金流 银行 商业银行 信贷 澳大利亚 澳洲||
+cfa-rc-2019|finance|估值 现金流 消费品 化工||
+cfa-rc-2018|finance|估值 现金流 真空阀 半导体设备||
+cfa-rc-2008|finance|估值 现金流 中国移动 移动通信 通信运营商 电信||

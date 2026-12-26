@@ -1,0 +1,52 @@
+湖南大学|Hunan University|HNU
+杭州师范大学|Hangzhou Normal University|HZNU 杭师大
+清华大学|Tsinghua University|THU 清华
+中国农业大学|China Agricultural University|CAU 中农
+北京科技大学|University of Science and Technology Beijing|USTB 北科大 北科
+上海中学国际部|Shanghai High School International Division|SHSID
+中央民族大学|Minzu University of China|MUC
+大连理工大学|Dalian University of Technology|DUT
+兰州大学|Lanzhou University|LZU
+南京理工大学|Nanjing University of Science and Technology|NJUST
+四川理工学院|Sichuan University of Science and Engineering|
+云南大学|Yunnan University|YNU
+福建工程学院|Fujian University of Technology|
+四川大学|Sichuan University|SCU 川大
+太原科技大学|Taiyuan University of Science and Technology|
+上海交通大学|Shanghai Jiao Tong University|SJTU 上交 上海交大
+华南理工大学|South China University of Technology|SCUT 华南理工
+上海大学|Shanghai University|SHU
+安徽大学|Anhui University|AHU
+山东大学|Shandong University|SDU
+中国地质大学(武汉)|China University of Geosciences, Wuhan|CUG
+洛阳理工学院|Luoyang Institute of Science and Technology|
+南方医科大学|Southern Medical University|
+赣南师范学院|Gannan Normal University|
+南昌工程学院|Nanchang Institute of Technology|
+北京大学|Peking University|PKU 北大
+扬州大学|Yangzhou University|
+华东师范大学|East China Normal University|ECNU 华东师大
+成都理工大学|Chengdu University of Technology|
+长沙理工大学|Changsha University of Science and Technology|
+合肥工业大学|Hefei University of Technology|HFUT
+安徽工业大学|Anhui University of Technology|
+石河子大学|Shihezi University|
+浙江大学|Zhejiang University|ZJU 浙大
+中国人民解放军国防科学技术大学|National University of Defense Technology|NUDT 国防科大
+广西工学院|Guangxi University of Technology|
+鲁东大学|Ludong University|
+大连海洋大学|Dalian Ocean University|
+天津外国语学院|Tianjin Foreign Studies University|
+西安理工大学|Xi’an University of Technology|
+山西大学|Shanxi University|
+吉林师范大学|Jilin Normal University|
+广西大学|Guangxi University|
+四川师范大学|Sichuan Normal University|
+福州大学|Fuzhou University|
+湖南科技大学|Hunan University of Science and Technology|
+中国石油大学(北京)|China University of Petroleum, Beijing|
+西北工业大学|Northwestern Polytechnical University|NPU 西工大
+北京邮电大学|Beijing University of Posts and Telecommunications|BUPT 北邮
+华中科技大学|Huazhong University of Science and Technology|HUST 华科 华科大
+浙江师范大学|Zhejiang Normal University|ZJNU 浙师大
+宁波工程学院|Ningbo University of Technology|NBUT

@@ -1,0 +1,9 @@
+business|需求证据|Demand|选一个真实使用场景，区分使用者、决策者和付款方，附可核对的试用或访谈记录。|Separate user, buyer and decision maker in one real situation. Identify a relevant interview or trial record.|试用 访谈 付款 客户 trial interview customer payer
+business|单笔收支|Unit economics|用一笔典型订单列出数量、价格和交付成本。把实际回款与预测收入分开。|Show quantity, price and delivery cost for a typical order. Separate payments received from forecasts.|订单 回款 成本 收入 价格 price sales payment cost order
+business|关键假设|Critical assumption|哪项假设最可能改变结论？写下验证方法、时间和判定标准。|Which assumption could change the decision? Specify a test, a date and a pass criterion.|假设 标准 复购 留存 付费 assumption conversion retention purchase
+materials|样品条件|Samples|列明样品编号、尺寸、制备批次和对照材料，注明各组样本数。|List specimen IDs, dimensions, batches, reference material and group sizes.|样品 试样 样本 批次 厚度 尺寸 specimen sample thickness batch
+materials|测试口径|Test conditions|核对仪器、温度、加载条件和指标单位。只把同一条件下的数据放在一起比较。|Record instrument, temperature, loading conditions and units. Compare only measurements taken under equivalent conditions.|温度 速度 应变 载荷 频率 条件 单位 temperature frequency load rate units
+materials|重复性|Repeatability|标出各次测量的范围和异常点。分别注明直接观测到的现象与对机制的解释。|Report the range across repeated measurements and any outliers. Separate observations from proposed mechanisms.|重复 误差 区间 标准差 异常点 repeat variance error range
+design|设计约束|Design brief|写清作品给谁用、在哪个场景使用，列出尺寸、时长或媒介限制。|Specify the intended audience and setting. List constraints on size, duration or medium.|用户 场景 受众 尺寸 时长 audience target user size duration
+design|版本取舍|Design choice|并排放初稿与修改稿，标出一次取舍和促成这次修改的反馈。|Compare two versions. Mark one decision and the feedback that led to it.|初稿 迭代 修改 反馈 版本 draft version feedback changes
+design|展示与授权|Presentation rights|按评审要求核对最终展示比例和文件格式，为图片、字体及其他素材列明出处与使用许可。|Verify scale and file format against the rubric. List sources and usage permissions for images, type and other assets.|出处 字体 许可 版权 授权 文件格式 source license permission rights format

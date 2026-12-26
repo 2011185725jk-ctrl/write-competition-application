@@ -1,6 +1,7 @@
 """Build the self-contained trial from public case metadata only. No network access."""
 from base64 import b64encode
 from hashlib import sha256
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -9,9 +10,15 @@ from urllib.parse import urlsplit
 if __package__:
     from .brand import MARK, illustration, write_banners
     from .collections_site import build_guides, list_guides
+    from .english.build_en import render as english_search, projects
+    from .review.site import integrate
+    from .review.content import questions
 else:
     from brand import MARK, illustration, write_banners
     from collections_site import build_guides, list_guides
+    from english.build_en import render as english_search, projects
+    from review.site import integrate
+    from review.content import questions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +54,25 @@ def cases():
             yield record
 
 
+def initial_examples(groups):
+    """Keep first-party case links and source citations usable without JavaScript."""
+    types = {"fulltext": "全文", "deck": "答辩演示", "speech": "答辩稿", "excerpt": "技术文档节选",
+             "showcase": "项目介绍", "award_list": "获奖名单"}
+    articles = []
+    for group in groups[:6]:
+        label = " · ".join(filter(None, [group["year"], group["zhEvent"], group["originalAward"], group["school"]]))
+        sources = {d["url"]: types[d["kind"]] for d in group["docs"]}
+        for d in group["docs"]:
+            sources.setdefault(d["proof"], "核对奖项")
+        links = "".join(
+            f'<a href="{escape(href)}" rel="noreferrer noopener" target="_blank">{escape(name)} ↗</a>'
+            for href, name in sources.items())
+        articles.append(
+            f'<article><p class="eyebrow">{escape(label)}</p><h3>{escape(group["original"])}</h3>'
+            f'<p class="summary">{escape(group["zhNote"])}</p><div class="links">{links}</div></article>')
+    return "\n".join(articles)
+
+
 def main():
     rows = list(cases())
     if not rows:
@@ -58,9 +84,17 @@ def main():
     if len(set(keys)) != len(keys) or not all(re.fullmatch(r"[a-zA-Z0-9._-]+", k) for k in keys):
         raise ValueError("Public entries need unique link-safe keys")
     write_banners(ROOT)
+    en = ROOT / "docs/en/index.html"
+    en.parent.mkdir(parents=True, exist_ok=True)
+    en.write_bytes(english_search(rows, MARK, illustration()).encode())
+    library = {"projects": projects(rows), "questions": questions(extra=True)}
+    (ROOT / "references/project-review.json").write_bytes(
+        (json.dumps(library, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
     build_guides(ROOT / "docs", rows, MARK)
     html = html.replace("@GUIDES@", list_guides())
     html = html.replace('@MARK@', MARK).replace('@FIGURE@', illustration())
+    html = integrate(html, library["projects"], "zh")
+    html = html.replace("@INITIAL@", initial_examples(library["projects"]))
     for tag in ("style", "script"):
         content, = re.findall(f"<{tag}>(.*?)</{tag}>", html, re.S)
         digest = b64encode(sha256(content.encode()).digest()).decode()
@@ -68,7 +102,7 @@ def main():
     target = ROOT / "docs/index.html"
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(html.replace("@COUNT@", str(len(rows))).replace("@DATA@", data).encode())
-    print(f"Built docs/index.html ({len(rows)} public records, {target.stat().st_size} bytes)")
+    print(f"Built docs/index.html and docs/en/index.html ({len(rows)} public records in each)")
 
 
 if __name__ == "__main__":

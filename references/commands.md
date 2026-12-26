@@ -23,6 +23,30 @@ cd .agents/skills/write-competition-application
 python -m pip install -r requirements.txt
 ```
 
+### 在独立环境里安装 Python 依赖
+
+只生成选题清单时，看[免依赖的 Node.js 示例](project-review.md)。使用 Python 工具时，可在单独的工作目录创建环境，下面的示例从完整技能目录运行。用环境自己的 Python，可以省去手动激活。按[社区对安装步骤的建议](https://github.com/2011185725jk-ctrl/write-competition-application/pull/1)补充分平台示例。
+
+Windows PowerShell
+
+```powershell
+python -m venv ../competition-env
+../competition-env/Scripts/python.exe -m pip install -r requirements.txt
+../competition-env/Scripts/python.exe -m pip check
+../competition-env/Scripts/python.exe scripts/quickstart.py
+```
+
+macOS / Linux
+
+```bash
+python3 -m venv ../competition-env
+../competition-env/bin/python -m pip install -r requirements.txt
+../competition-env/bin/python -m pip check
+../competition-env/bin/python scripts/quickstart.py
+```
+
+已使用独立环境时可沿用。新建环境请选择尚未使用的路径。`pip check` 检查依赖兼容性，运行示例后还应打开生成的 Word 核对图文。PDF 工具使用 [PyMuPDF 的现代导入名](https://pymupdf.readthedocs.io/en/latest/installation.html) `pymupdf`。Windows Word 预览只刷新目录页码，转换期间暂时关闭打开文件时的链接更新并在结束时恢复。对应接口见 [Word 链接设置](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)和[目录页码更新](https://learn.microsoft.com/en-us/office/vba/api/word.tableofcontents.updatepagenumbers)。
+
 ### 用下载包安装
 
 从同一个 [GitHub 版本](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest) 下载 `write-competition-application.skill` 和 `SHA256SUMS.txt`。在下载目录运行下列命令，将输出与校验清单中同名文件的值逐字核对。不一致时停止，重新从发布页获取文件。

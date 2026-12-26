@@ -4,6 +4,8 @@
 
 ## Install
 
+For a brief review and an editable checklist, [run the standalone Node command](project-review.md#working-with-a-brief). The illustrated drafting workflow below uses Python. If you prefer an isolated environment, see the [Windows, macOS and Linux commands](commands.md#在独立环境里安装-python-依赖).
+
 Clone the full directory into a skill path supported by your agent. For an agent that reads project-local skills, run the following commands. The tools use Python 3.10 or later. A virtual environment is recommended.
 
 ```bash

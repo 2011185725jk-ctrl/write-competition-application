@@ -11,6 +11,7 @@ body:
     attributes:
       label: 你用到了哪一部分？
       options:
+        - 选题匹配与 Word 清单
         - 网页检索或专题页
         - 安装或离线示例
         - 下载和案例库

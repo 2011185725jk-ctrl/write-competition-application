@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@STYLE_HASH@'; script-src 'sha256-@SCRIPT_HASH@'">
 <title>竞赛助手 · 挑战杯、国创赛与国际赛事获奖作品检索</title>
-<meta name="description" content="按你的选题查挑战杯、国创赛和海外获奖作品，查看答辩 PPT、论文原稿与获奖依据。免安装，检索在浏览器本地完成。">
+<meta name="description" content="按选题查挑战杯、国创赛和海外获奖项目。对照答辩 PPT、论文原稿与获奖依据，免费下载可编辑的 Word 证据清单，免安装。">
 <meta property="og:title" content="竞赛助手 · 按选题查挑战杯、国创赛与海外获奖作品">
 <meta property="og:site_name" content="竞赛助手">
 <meta property="og:type" content="website">
@@ -16,8 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="竞赛助手 · 按选题找往届作品">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:description" content="查获奖作品、答辩原稿和官方名单。先试试算子优化、爬壁机器人或文博童书。">
+<meta property="og:description" content="从项目难题找相近作品，核对原文页码和奖项，下载可编辑的 Word 清单。">
 <link rel="canonical" href="https://2011185725jk-ctrl.github.io/write-competition-application/">
+<link rel="alternate" hreflang="zh-CN" href="https://2011185725jk-ctrl.github.io/write-competition-application/">
+<link rel="alternate" hreflang="en" href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">
+<link rel="alternate" hreflang="x-default" href="https://2011185725jk-ctrl.github.io/write-competition-application/">
 <style>
 :root{--navy:#0b243d;--ink:#12293f;--sub:#51667a;--rule:#dbe4eb;--green:#066b63;--sea:#70e0c9;--wash:#e5f6f2}
 *{box-sizing:border-box}
@@ -158,7 +161,8 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
   .guides .demo{display:none}
   .copylink{font-size:13px}
 }
-@media(max-width:400px){.guides span{display:none}}
+@media(max-width:400px){.guides span,nav .repository{display:none}nav .actions{gap:10px}}
+@REVIEW_STYLE@
 </style>
 </head>
 <body>
@@ -167,24 +171,27 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
   <div class="brand">@MARK@竞赛助手</div>
   <div class="actions">
     <a class="navlink" href="https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml" target="_blank" rel="noopener noreferrer">推荐作品</a>
-    <a href="https://github.com/2011185725jk-ctrl/write-competition-application" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <a id="english" lang="en" hreflang="en" href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">English</a>
+    <a class="repository" href="https://github.com/2011185725jk-ctrl/write-competition-application" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     <button class="install action">安装 Skill</button>
   </div>
 </nav>
 <div class="hero wrap">
   <div class="intro">
-    <h1>获奖作品检索</h1>
-    <p>查阅往届论文、答辩材料与项目介绍，核对奖项出处。</p>
+    @INTRO@
+    @REVIEW_BOX@
     <div class="ask" role="search">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="query" maxlength="140" aria-label="项目、学校、关键词或作品编号" placeholder="输入项目、学校或关键词" autocomplete="off">
       <button class="primary" id="find">搜索</button>
     </div>
     <div class="quick" id="examples"><span>试试</span></div>
+    </div>
   </div>
   <div class="art">@FIGURE@</div>
 </div>
 </header>
+@REVIEW_PANEL@
 <div class="guidebar"><div class="guides wrap"><span>专题选读</span>@GUIDES@
 <a class="demo" href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 教学样张 ↓</a></div></div>
 <main class="wrap">
@@ -198,11 +205,11 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
 </aside>
 <section id="results" aria-labelledby="count">
   <div id="focus" hidden><button id="show-all">← 返回全部项目</button></div>
-  <div class="countline"><h2 id="count" role="status"></h2>
+  <div class="countline"><h2 id="count" role="status">作品选读</h2>
     <select id="order" aria-label="排序"><option value="">综合排序</option><option value="year">年份从新到旧</option></select>
   </div>
-  <noscript>请启用 JavaScript 查看本页的离线索引。</noscript>
-  <div id="list"></div><button id="more" hidden>查看更多作品</button>
+  <noscript>你可以直接打开下列作品和奖项来源。启用 JavaScript 后可使用选题匹配、检索和 Word 导出。</noscript>
+  <div id="list">@INITIAL@</div><button id="more" hidden>查看更多作品</button>
 </section>
 </main>
 <footer><div class="wrap">
@@ -227,6 +234,7 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
   <div class="links"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 样张</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill">下载 .skill 包</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application#安装" target="_blank" rel="noopener noreferrer">安装说明 ↗</a></div>
 </dialog>
 <script id="records" type="application/json">@DATA@</script>
+@BANK@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -391,6 +399,8 @@ function search(keepGroup=false){
     }
   }
   $('focus').hidden=!focusedGroup;
+  const visibleCase=focusedGroup && indexed.find(item=>item.group===focusedGroup);
+  $('english').href=publicBase+'en/'+(visibleCase?'#case-'+visibleCase.r.key:'');
   const q=$('query').value.trim(),event=$('event').value,kind=$('type').value,year=$('year').value;
   // School abbreviations are matched to the school field, never accidental title substrings.
   const keys=q.split(/[\s,，、]+/).map(fold).filter(Boolean);
@@ -491,6 +501,7 @@ function openPreset(){
 }
 window.addEventListener('hashchange',openPreset);
 openPreset();
+@REVIEW_JS@
 </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -40,30 +41,43 @@ def export_with_word_com(docx_path: Path, pdf_path: Path) -> tuple[bool, str]:
     if sys.platform != "win32":
         return False, "not_windows"
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    src = str(docx_path.resolve()).replace("'", "''")
-    dst = str(pdf_path.resolve()).replace("'", "''")
+    # Use a fixed script. Paths are data and may contain apostrophes or other punctuation.
+    shell = shutil.which("powershell.exe")
+    if not shell:
+        return False, "powershell_unavailable"
     ps_script = (
         "$ErrorActionPreference = 'Stop'; "
         "$word = New-Object -ComObject Word.Application; "
-        "$word.Visible = $false; "
-        "$word.AutomationSecurity = 3; "
-        "$word.DisplayAlerts = 0; "
         "try { "
-        f"  $doc = $word.Documents.Open('{src}', $false, $true); "
-        "  try { $doc.Fields.Update() | Out-Null } catch {}; "
-        f"  $doc.ExportAsFixedFormat('{dst}', 17); "
-        "  $doc.Close($false) "
+        "  $word.Visible = $false; "
+        "  $word.AutomationSecurity = 3; "
+        "  $word.DisplayAlerts = 0; "
+        "  $previous = $word.Options.UpdateLinksAtOpen; "
+        "  try { "
+        "    $word.Options.UpdateLinksAtOpen = $false; "
+        "    $doc = $word.Documents.Open($env:WCA_PREVIEW_SOURCE, $false, $true, $false); "
+        "    try { "
+        "      foreach ($toc in $doc.TablesOfContents) { $toc.UpdatePageNumbers() }; "
+        "      $doc.ExportAsFixedFormat($env:WCA_PREVIEW_OUTPUT, 17) "
+        "    } finally { $doc.Close($false) } "
+        "  } finally { $word.Options.UpdateLinksAtOpen = $previous } "
         "} finally { $word.Quit() }"
     )
-    proc = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", ps_script],
-        capture_output=True,
-        text=True,
-        timeout=180,
-    )
-    if proc.returncode == 0 and pdf_path.exists():
-        return True, "ok"
-    return False, (proc.stderr or proc.stdout).strip()[:400]
+    with tempfile.TemporaryDirectory(dir=pdf_path.parent) as tmp:
+        fresh = Path(tmp) / "preview.pdf"
+        env = dict(os.environ, WCA_PREVIEW_SOURCE=str(docx_path.resolve()),
+                   WCA_PREVIEW_OUTPUT=str(fresh.resolve()))
+        proc = subprocess.run(
+            [shell, "-NoProfile", "-NonInteractive", "-Command", ps_script],
+            env=env, capture_output=True, text=True, errors="replace", timeout=180,
+        )
+        if proc.returncode == 0 and fresh.is_file():
+            with fresh.open("rb") as stream:
+                ok = stream.read(5) == b"%PDF-"
+            if ok:
+                fresh.replace(pdf_path)
+                return True, "ok"
+    return False, (proc.stderr or proc.stdout or "no_new_pdf").strip()[:400]
 
 
 def main() -> int:

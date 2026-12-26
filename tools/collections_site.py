@@ -144,7 +144,7 @@ def page(slug, sources, mark, css):
 def build_guides(folder, rows, mark):
     sources = {r["key"]: r for r in rows}
     css = Path(__file__).with_name("collections.css").read_text(encoding="utf-8").strip()
-    locations = [BASE]
+    locations = [BASE, BASE + "en/"]
     for slug in GUIDES:
         target = folder / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)

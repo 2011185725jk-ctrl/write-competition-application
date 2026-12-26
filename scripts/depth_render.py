@@ -331,8 +331,8 @@ def render_depth(spec: dict, palette: dict, out: Path) -> None:
     ImageDraw.Draw(shadow).polygon([(100,395),(360,222),(1190,443),(930,616)], fill=255)
     soft = shadow.filter(ImageFilter.GaussianBlur(34)).point(lambda a:a*.13)
     hard = shadow.filter(ImageFilter.GaussianBlur(12)).point(lambda a:a*.17)
-    motifs = {"optics":"optics", "chip":"chip", "conveyor":"conveyor", "assembly":"assembly",
-              "modules":"assembly", "plain":None}
+    motifs = {"optics": Assembly.optics, "chip": Assembly.chip, "conveyor": Assembly.conveyor,
+              "assembly": Assembly.assembly, "modules": Assembly.assembly, "plain": None}
     for i in reversed(range(len(layers))):
         layer = layers[i]
         motif = layer.get("motif", "plain")
@@ -345,7 +345,7 @@ def render_depth(spec: dict, palette: dict, out: Path) -> None:
         scene = Assembly(layer)
         scene.base()
         if motifs[motif]:
-            getattr(scene, motifs[motif])()
+            motifs[motif](scene)
         image, mask = scene.render()
         y = first + i*step
         canvas.paste("#102D48", (23,y-343), soft)

@@ -13,6 +13,9 @@ Before running a bundled workflow, check its script and required resources in th
 
 ## 按任务选择路径
 
+- **先看选题、找对照和列证据缺口**。用户只给一个项目想法时，可以先按[选题对照指南](references/project-review.md)在本机用 `node scripts/review.cjs` 匹配公开案例，生成可编辑 Word，无需安装 Python 或先下载整个文库。选择同赛事、同对象、同问题的资料，核对类型和页码，按用户项目改写三项检查。没有合适案例就说明覆盖边界，允许选通用清单。已有材料、要求原件或要求实际排版时，继续完成相应工作。不可用通用清单代替用户要求的交付。
+- For a quick review of a brief, use the same offline workflow with `--lang en`. The worksheet is a starting point. Check the source type, rubric and user evidence before reporting a conclusion.
+
 - **找比赛、查规则或比较多个地区的机会**。用[全球赛事指南](references/global-playbook.md)和[来源检索](references/collecting-materials.md)。从参赛者条件、地区、年龄/身份、主题、语言、费用和日期筛选。目录只作线索，未收录时从主办方原文继续查。不要把往年举办等同于仍在报名。
 - **搜集高清图、往届获奖作品、官方模板或配图排版**。优先执行[下载与配图流程](references/auto-production.md)。自己读材料、找官网、生成任务文件，运行 `python scripts/prepare_submission.py ../job.json --out ../materials`。按请求写入必需类别。交付可用原件、索引和所需成稿。仅要求来源时给来源。下载失败检查原因并尝试其他原始来源，只有名单就如实标注。未核实的模板不直接套用。
 - **找真题、数据、代码和研究材料**。按[素材搜集流程](references/collecting-materials.md)检索并打开关键原件。说明适用范围、出处和缺口。

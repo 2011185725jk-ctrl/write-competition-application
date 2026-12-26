@@ -1,40 +1,42 @@
-<a href="https://2011185725jk-ctrl.github.io/write-competition-application/"><img src="assets/masthead-en.svg" width="100%" alt="Competition Assistant · Award research and submission writing"></a>
+<a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/"><img src="assets/masthead-en.svg" width="100%" alt="Competition Assistant · Award research and submission writing"></a>
 
 <p align="center">
-  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/">Search online ↗</a></strong> &ensp; <a href="#installation">Install</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">Download</a> &ensp; <a href="references/commands.en.md">Docs</a> &ensp; <a href="README.md">中文</a>
+  <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">Search online ↗</a></strong> &ensp; <a href="#installation">Install</a> &ensp; <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest">Download</a> &ensp; <a href="references/commands.en.md">Docs</a> &ensp; <a href="README.md">中文</a>
 </p>
 
-**Competition Assistant** is an open-source skill for agents such as Codex and Antigravity. Find comparable award winners, check the evidence behind each award and prepare an editable submission using this year's template.
+**What would convince a judge that your design works?** Describe a project and get a short list of comparable entries, the pages worth checking and an editable Word worksheet for your own evidence.
 
-The [public search page](https://2011185725jk-ctrl.github.io/write-competition-application/) covers **85 projects and 96 records**. Search in your browser without installing anything. Install the skill to download available originals, compare documents and prepare a draft.
+> Our robot can climb a flat wall but loses contact at corners. What should we measure after changing the joint?
 
-```bash
-npx skills add 2011185725jk-ctrl/write-competition-application
-```
+[Try this example](https://2011185725jk-ctrl.github.io/write-competition-application/en/#try-robot) to see a gold-winning university project, the limit of its public profile and three checks for the prototype. [Compare two heat-wave models](https://2011185725jk-ctrl.github.io/write-competition-application/en/#try-heat) to see how different teams addressed the same problem.
 
-[Set up Python](#installation) · [Download an editable Word example](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx) · [Cite the software](#citation)
+The [English search page](https://2011185725jk-ctrl.github.io/write-competition-application/en/) covers **85 projects and 96 records**. Your brief stays in the browser. No account or installation is required. Choose **Search by keyword** to filter by competition and save a reading list with original sources.
+
+Install the full skill in Codex or Antigravity to retrieve original files, check the official template and format an illustrated Word draft.
 
 ## Featured projects
 
 | Project | Primary material | What to compare |
 | --- | --- | --- |
-| [BUPT · Challenge Cup](https://2011185725jk-ctrl.github.io/write-competition-application/#defense) | 27-slide presentation and technical document | Slide 5 and page 11 of the original compilation show how the same architecture works in two formats. |
-| [University of Waterloo · CFA Research Challenge](https://2011185725jk-ctrl.github.io/write-competition-application/#finance) | Equity research report and presentation | Trace the growth assumptions from the written analysis to the valuation. |
-| [Urban heat · M3 Challenge](https://2011185725jk-ctrl.github.io/write-competition-application/#heat) | Modelling paper | Check how the team tested the model against observations. |
+| [BUPT · Challenge Cup](https://2011185725jk-ctrl.github.io/write-competition-application/en/#case-cc19-bupt-deck) | 27-slide presentation and technical excerpt | Slide 5 and page 11 of the original compilation show how the same architecture works in two formats. |
+| [University of Waterloo · CFA Research Challenge](https://2011185725jk-ctrl.github.io/write-competition-application/en/#case-cfa-rc-2026) | Equity research report and presentation | Trace the growth assumptions from the written analysis to the valuation. |
+| [Urban heat · M3 Challenge](https://2011185725jk-ctrl.github.io/write-competition-application/en/#heat) | Three modelling papers | Compare the assumptions and validation methods for the same problem. |
 
 ## Installation
 
-Paste this into a file-capable agent such as Codex or Antigravity.
+Use the [Skills CLI](https://github.com/vercel-labs/skills) or [install a release archive](references/commands.en.md). A [text-only edition](https://github.com/2011185725jk-ctrl/write-competition-application/tree/offline) is available for users who prefer a Markdown worksheet.
 
-```text
-Install this skill and its Python dependencies, then build a local case library.
-https://github.com/2011185725jk-ctrl/write-competition-application
-
-I'm modelling urban heat waves. Find comparable winners, save the available full papers
-and show me where each team tested its predictions. Separate other competitions from mine.
+```bash
+npx skills add 2011185725jk-ctrl/write-competition-application
 ```
 
-After running the [Skills CLI](https://github.com/vercel-labs/skills) command above, open the installed skill directory with Python 3.10 or later and run the following commands.
+In the installed skill directory, try an offline example with Node.js 18 or later. Pick a fresh output directory each time.
+
+```bash
+node scripts/review.cjs --demo speed --lang en --out ../my-review
+```
+
+[Use a brief of your own](references/project-review.md) or [download the English page](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search-en.html) for offline matching. To download source materials or build an illustrated draft, install Python 3.10 or later and the project dependencies.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -47,13 +49,13 @@ Open the generated `index.html` to inspect the example diagram, source data and 
 
 ## Citation
 
-Use GitHub’s **Cite this repository** action or download [BibTeX](citation.bib) or [CITATION.cff](CITATION.cff) to credit the software. To cite an award entry, credit the original authors and publisher. Public project links carry only a record ID. [Download a poster](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png) or [report how the tool worked for you](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml).
+Use GitHub’s **Cite this repository** action or download [BibTeX](citation.bib) or [CITATION.cff](CITATION.cff) to credit the software. To cite an award entry, credit the original authors and publisher. Public project links carry only a record ID. [Download the Chinese poster](https://2011185725jk-ctrl.github.io/write-competition-application/poster.png) or [report how the tool worked for you](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=feedback.yml).
 
 ## Sources and coverage
 
 Our urban heat example matched a [Challenge Cup project](https://www.hznu.edu.cn/c/2023-10-31/2891267.shtml) in China and retrieved [three complete M3 Challenge solutions](https://m3challenge.siam.org/resources/archives/2025-year-at-a-glance/2025-winning-solutions/). We could study the topic from the university's account and compare writing, charts and page layout in the full solutions.
 
-For a Chinese national first-prize entry, open [the BUPT team’s Challenge Cup presentation](https://2011185725jk-ctrl.github.io/write-competition-application/#defense). Compare slide 5 with page 11 of the original technical document, then see how slides 16–19 handle speed and accuracy. Only pages 7–42 of the compiled PDF go into the local library.
+For a Chinese national first-prize entry, open [the BUPT team’s Challenge Cup presentation](https://2011185725jk-ctrl.github.io/write-competition-application/en/#case-cc19-bupt-deck). Compare slide 5 with page 11 of the original technical document, then see how slides 16–19 handle speed and accuracy. Only pages 7–42 of the compiled PDF go into the local library.
 
 The **96 records** include 21 complete works, 11 presentations (one Challenge Cup PPTX and ten CFA global champion slide decks), one team script, one technical excerpt and 62 showcases or reports. The local library also indexes **9,183 award-list entries** from two Chinese competitions. One project can have several records. We are still looking for verified complete application forms and business plans from those two competitions. [Recommend a public source](https://github.com/2011185725jk-ctrl/write-competition-application/issues/new?template=share-case.yml).
 

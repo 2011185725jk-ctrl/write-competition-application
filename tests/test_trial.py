@@ -60,8 +60,11 @@ class TrialTests(unittest.TestCase):
             ElementTree.fromstring(text)
         for path in ("README.md", "README.en.md"):
             readme = (ROOT / path).read_text(encoding="utf-8")
-            for fragment in re.findall(r"github\.io/write-competition-application/#([a-z]+)", readme):
-                self.assertIn(fragment + ":[", page)
+            for fragment in re.findall(r"github\.io/write-competition-application/(?:en/)?#([a-z0-9-]+)", readme):
+                if fragment.startswith("case-"):
+                    self.assertIn(fragment[5:], {r["key"] for r in build_trial.cases()})
+                else:
+                    self.assertIn(fragment.removeprefix("try-") + ":[", page)
 
     def test_no_private_schemes(self):
         for link in ("javascript:alert(0)", "file:///a", "http://example.org", "https://a@x.org/",

@@ -1,0 +1,36 @@
+climb|转角条件|Test conditions|标出墙角角度、墙面材质和负载。用一张侧视图画清越角路径。|Label the angle, surface and payload. Sketch the path around the corner in side view.|角度 ° 负载 材质 表面 载重 angle surface payload load
+climb|失效位置|Failure point|用同一机位的三帧照片标出接近、转动和重新贴合的位置。|Use three frames from the same view to show approach, rotation and reattachment.|照片 机位 逐帧 失效 脱落 打滑 frame photo slip failure
+climb|重复测试|Repeatability|旧结构和新结构各试了几次，成功几次？注明失败时哪一侧先松开。|Give successes and total attempts for both designs. Where did contact break first?|成功率 成功次数 次试验 重复测试 失败次数 trials attempts successes repeated
+speed|运行条件|Test setup|写出硬件型号、模型版本、输入长度和批大小，固定对照条件。|Keep device, model version, input length and batch size fixed across runs.|型号 显卡 批大小 输入长度 gpu batch device accelerator
+speed|速度与质量|Speed and quality|同一测试集并排列出基线与改进版的延迟、吞吐量和精度。|Put baseline and new latency, throughput and accuracy on the same test set side by side.|精度 准确率 吞吐 延迟 latency throughput accuracy
+speed|改动贡献|Isolated effect|每次只改一项，记录加速收益和显存代价。保留原始日志位置。|Change one component at a time. Record speed, memory cost and the log location.|消融 日志 逐项 显存 ablation logs memory
+vision|测试样本|Test samples|标出样本来源、类别数量和留出的独立测试批次。检查同一对象是否跨组。|State the source, class counts and held-out batches. Check for repeated items across splits.|样本 测试集 批次 数据集 samples dataset split batches
+vision|错误代价|Cost of errors|按类别分别列出误报和漏报的数量及分母，配一组错例。|Report false alarms and missed cases by class, with counts, totals and an example error.|误报 漏检 误检 漏报 误判 错例 precision recall false misses
+vision|现场表现|Field performance|在相同采集条件下比较当前方案和原流程的处理时间。|Compare processing time against the existing workflow under the same capture conditions.|耗时 速度 延迟 节拍 时长 latency throughput time
+publishing|读者与客户|Reader and buyer|列出实际读者、采购方和付费方。给每种角色一条访谈或试用记录。|Identify readers, buyers and payers. Give one interview or trial record for each role.|读者 访谈 采购方 付费方 试读 reader interview buyer payer
+publishing|样品验证|Test copy|放同一跨页的初稿和修改稿，注明哪条读者反馈促成了改动。|Show one spread before and after revisions and the feedback behind the change.|初稿 样品 修改稿 样书 反馈 feedback prototype draft
+publishing|收入依据|Revenue evidence|分开列出一次性设计费和按销量计算的版税，注明合同或假设来源。|Separate design fees from sales royalties. Cite the contract or mark assumptions.|设计费 版税 计费 合同 收入 fee fees royalty royalties contract
+heat|热浪定义|Heat threshold|写出气温单位、连续天数、地区和观测时段，圈出超阈值日期。|Specify temperature units, consecutive days, region and period. Mark dates above the threshold.|阈值 连续 天数 摄氏度 ℃ threshold consecutive celsius
+heat|对照日期|Reference days|选同季节、同类型的非热浪日作对照，说明是否排除了节假日。|Use comparable non-heatwave days in the same season. Explain how holidays are treated.|非热浪 对照日 普通日 工作日 节假日 季节 holiday weekday baseline season
+heat|样本外检验|Held-out dates|留出一段没参与拟合的日期，画实测值与预测值，并标出误差最大的一天。|Reserve dates outside the fit. Plot observed and predicted values and mark the worst error.|留出 测试集 样本外 误差 实测值 holdout error validation observed
+field|现场差异|Field sites|记录地点、时间和干预前的基线。注明场地之间原有的差异。|Document place, date and baseline. State how sites differed before intervention.|场地 地块 地点 基线 干预前 site baseline plots
+field|对照条件|Comparison|同一时段比较处理组和对照组，单独记录天气或环境变化。|Compare treated and reference groups over the same period. Note environmental changes.|对照 天气 环境变化 control reference weather
+field|实际推广|Transferability|说明每单位面积的投入和结果，并划清能推广的范围。|Give inputs and outcomes per unit area and explain where the results might transfer.|成本 面积 每亩 推广 cost area transfer
+model|变量与约束|Inputs and limits|列出输入变量、单位和可行范围，选一条原始记录演示计算过程。|List variables, units and constraints. Walk through one observation.|变量 约束 数据来源 单位 variable units constraint
+model|参照方案|Baseline|用同一组输入运行现行规则和新模型，列出关键指标的变化。|Run the existing rule and new model on identical inputs and report the change.|对照 基线 现行 参照 传统 baseline comparison existing
+model|稳健性|Robustness|换一段时间或一组参数重算，标出结论发生变化的边界。|Repeat for a new period or parameter range. Mark where the conclusion changes.|稳健 误差 敏感性 验证集 validation error sensitivity
+survey|样本边界|Who took part|记录招募渠道、发出数和有效数，列出没覆盖到的人群。|Record recruitment, invitations, usable responses and excluded groups.|有效 回收 招募 抽样 样本 sample respondents recruitment
+survey|证据对照|Corroboration|挑一个主要判断，把访谈原意与统计结果或公开记录对照。|Compare one claim with interviews and an independent record or statistic.|访谈 统计 记录 对照 interview interviews statistics record
+survey|解释边界|Alternative explanations|列出一个相反个案，说明哪些差异可能来自抽样或其他因素。|Find a counterexample. Explain which differences might arise from sampling or other factors.|反例 偏差 混杂 局限 bias confounding limitation counterexample
+hardware|使用条件|Operating conditions|标出负载、环境和关键尺寸，给实物照片加比例尺。|Label load, environment and key dimensions. Add a scale to the prototype photo.|尺寸 负载 环境 比例尺 参数 dimensions environment load
+hardware|结构与问题|Design change|把一个失效现象与对应的结构改动放在同一张图上。|Pair one observed failure with the design change intended to address it.|结构 失效 故障 示意图 failure diagram design
+hardware|同条件对照|Controlled test|给出原方案与样机在相同条件下的重复次数、范围和失败记录。|Compare the existing design and prototype under equal conditions. Include repeats, ranges and failures.|重复 失败 对照 误差 范围 repeats failures baseline range
+software|任务边界|Task boundary|给出一次完整输入、预期输出和不支持的情况。|Give a complete input, expected output and one unsupported case.|输入 输出 预期 不支持 input output expected
+software|基准对照|Baseline|固定设备与任务集，比较现有方法和新方案的完成率、耗时与成本。|On one device and task set compare completion rate, time and cost with the existing method.|耗时 成本 成功率 完成率 基准 成本 latency cost baseline rate
+software|失败分析|Failure analysis|保存一次失败的复现步骤和修复前后的结果，注明还有哪些限制。|Document how to reproduce one failure, results before and after the fix and remaining limits.|复现 失败 限制 错误 error failure reproduce limits
+finance|经营依据|Business drivers|选一个能解释收入或成本的经营指标，注明原始披露日期与单位。|Choose a revenue or cost driver. Cite the disclosure date and units.|收入 成本 运力 销量 披露 revenue cost costs capacity sales
+finance|估值链条|Valuation bridge|把经营指标接到现金流和估值表，标出预测与历史数据的分界。|Connect the driver to cash flow and valuation. Mark the boundary between history and forecasts.|预测 现金流 历史数据 折现 forecast forecasts cash discount
+finance|关键风险|Sensitivity|改变一个关键假设，列出基准与不利情景的结果及适用范围。|Vary one assumption. Show the base case, downside and range of applicability.|敏感性 情景 假设 不利 sensitivity downside scenario assumption
+essay|定义范围|Definition|写清核心词的定义，并给出一个容易混淆的边界情况。|Define the central term and give a borderline example.|定义 概念 边界 definition define concept
+essay|证据与判断|Evidence|为中心判断找一条可追溯的证据，标明原文位置与适用条件。|Cite a traceable source for the central claim, including its location and limits.|证据 来源 研究显示 引用 evidence source citation
+essay|反方意见|Objection|写出最强的反例，交代它如何改变结论的范围。|Give the strongest objection and state how it limits your conclusion.|反例 反方 异议 质疑 counterexample objection argument

@@ -1,0 +1,85 @@
+cc-hnu|Access to rural finance across 27 counties|loans agriculture survey farmers households banking rural development|Compare what the 1,136 households could obtain with what financial institutions offered.
+cc-hznu|How city form affects heat islands and rainfall|heat wave heatwave flooding climate rain urban planning|Identify the features of the city that the team could observe, then trace how they informed a risk prediction.
+cc-qh|Cooling data centres with less energy|servers computing infrastructure cooling power energy efficiency|Separate the equipment changes from the control strategy. Which customer would benefit from each?
+cc-zj|Early warning for environmental hazards|ecology environmental monitoring pollution sensors detection|Look for the gap in monitoring coverage that motivated the choice of sensor locations.
+cc-jh|Generative AI for product design|manufacturing artificial intelligence design automation|Which design tasks had the team demonstrated, and which manufacturing steps were still goals?
+inno-cau|Making saline soils suitable for farming|agriculture salt alkali farmland soil restoration rural development|Look for comparable plots, the conditions before treatment and the cost of applying it to more land.
+inno-ustb|A wall-climbing robot that turns corners|robotics mechanical inspection magnetic adhesion engineering|Start at the outside corner where the robot can lose its grip. Which part of the mechanism deals with that failure?
+inno-thu-wg|Brain-inspired reasoning models and AI agents|reasoning architecture general models artificial intelligence HRM|Before comparing scores, check which tasks, baseline models and compute budgets were used.
+inno-thu-craft|MINI CRAFT|microfluidics artificial intelligence AI platform|Which features belong to the shared platform, and which were made for a single customer?
+inno-thu-space|Managing spacecraft across their operating life|space aerospace orbit satellite operations maintenance AI|Check whether the team measured orbit accuracy and processing time under the same conditions.
+inno-thu-cp|cPilot, a desktop agent that runs locally|AI assistant automation PC artificial intelligence|Trace which operations stay on the device. Which claims about cost and response time have measurements?
+cn-gx-2009|Scheduling hospital beds for eye care|mathematical modeling modelling health hospital allocation queueing scheduling CUMCM|The hosting university labels this a national first prize. The anonymous paper could not be matched independently to an organizer’s team number.
+imm-2026|Protecting Wildlife at Scale|mathematical modeling modelling wildlife conservation IMMC 2026033|Look for team 2026033 in the results. Only the award listing is linked here because the source file did not pass the local document checks.
+jp-2024|What accounts for the drop in overnight stays?|tourism regression lodging Japan statistics regional differences|Compare the measure of lost stays across regions. The paper and the prize announcement are in Japanese.
+jp-2025|Who sits on Tokyo’s ward councils?|Japan statistics panel data women representation politics local government|Check how the study distinguishes variation between wards from changes within a ward over time.
+us-m31||heat wave heatwave heat island air conditioning cooling urban electricity extreme temperature climate 18111|Start with the champion’s definition of heat exposure. Which observations could test its cooling estimates?
+us-m32||heat wave heatwave Memphis early warning safety extreme temperature climate 17928|Compare the runner-up’s warning threshold with the threshold you would choose for a different city.
+us-m33||heat wave heatwave electricity demand energy forecasting urban cooling climate 17524|Trace a change in temperature through to the electricity forecast. Which assumption matters most?
+us-colo1||flood flooding disaster recovery Appalachian rural marginalization vulnerability resilience|Look for the evidence connecting vulnerability to recovery. This copy was edited for publication, so its layout may differ from the entry.
+us-colo2||AI artificial intelligence emergency management disaster stakeholders trust automation|Which decisions require human judgment? The organizer links to an edited copy, so its layout may differ from the entry.
+gb-cam1||aging ageing disease biology health science essay Cambridge|Find the author’s working definition of disease and the strongest example that challenges it.
+gb-cam2||universe physics determinism randomness science essay Cambridge|Separate what a model determines from what an observer can predict.
+gb-cam3||agriculture food security crops population science essay Cambridge|Compare the evidence for higher yields with the argument about who can access food.
+cc12-16660|Religious coexistence in a multiethnic town in Sichuan|community religion culture sociology Kangding fieldwork social survey|
+cc12-18298|Coupling methane and carbon dioxide reforming with coal processing|energy chemistry catalysis pyrolysis CH4 CO2|
+cc12-17607|Cultural adaptation after ecological resettlement in Maqu|herders ecology communities restoration pastoral social survey|
+cc12-16829|Migrant workers from minority groups in southern Jiangsu|employment migration rural labor social survey|
+cc12-18248|How students work part-time off campus|education employment jobs social survey|
+cc12-17403|Township public services in rural Kunming|governance policy case study social survey|
+cc12-17509|Hydropower from a vertical-blade waterwheel|energy renewable power engineering electricity|
+cc12-18277|Wireless power for a planetary exploration rover|microwave space energy robotics engineering|
+cc12-17762|An adaptive vehicle-mounted crop sprayer|agriculture automation machinery robotics engineering|
+cc12-17074|AEVIOU, a swipe keyboard for Chinese|input method software interaction HCI typing|
+cc12-17017|Graduate employment across 29 provincial regions|jobs labor market social survey education|
+cc12-17836|Ethnic identity among minority students in Shanghai|sociology education identity social survey|
+cc12-17612|A mental health early warning system for university students|psychology wellbeing education social survey|
+cc12-17926|Rural land transfers after village consolidation in Shandong|housing policy land rights social survey|
+cc12-18296|A small-size RoboCup football platform|soccer robot robotics engineering competition|
+cc12-17736|A search robot for earthquake survivors|robotics rescue disasters engineering emergency|
+cc12-17503|How social support shapes graduate employment|education jobs structural equation modeling social survey|
+cc12-16745|Basic health insurance in China, a three-year survey|health policy insurance 30000 questionnaires social survey|
+cc12-17362|Preserving traditional rice wine production in Longnan|crafts heritage culture fieldwork economic development|
+cc12-16957|Historic theatre stages around Poyang Lake|architecture heritage theatre field survey culture|
+cc12-16603|Demand and supply in rural finance across nine counties|banking loans economics policy social survey|
+cc12-16666|How university graduates enter village governance|local government rural public service social survey|
+cc12-16874|School consolidation and urbanization in Yunnan|education rural schools social survey|
+cc12-18247|Depression among university students|psychology mental health education social survey|
+cc12-16730|A grid-connected solar power system for homes|photovoltaic energy electricity engineering|
+cc12-17241|Managing batteries in electric vehicles|energy EV cars power engineering|
+cc12-17495|An air dehumidifier powered by industrial waste heat|energy recovery HVAC efficiency engineering|
+cc12-17608|Harvesting jujubes in high-density orchards|fruit agriculture machinery engineering|
+cc12-17841|A hand exoskeleton for rehabilitation exercises|wearable assistive device robotics medical engineering|
+cc12-16616|A programmable multipurpose laser|optics physics instrumentation engineering|
+cc12-17792|A suspended machine for cleaning high-rise walls|robotics facade engineering automation|
+cc12-17480|Continuous measurement of refractive index in liquids|optics sensors physics instrumentation|
+cc12-17450|Measuring Young’s modulus with matched optical paths|mechanics optics physics materials|
+cc12-16770|Cross-cultural adjustment while studying abroad and returning home|international education language exchange social survey|
+cc12-18225|A survey of Project Hope schools in Shaanxi|rural education public policy primary school social survey|
+cc12-17191|Social ties and village elections in southeast Shanxi|rural governance politics fieldwork social survey|
+cc12-18032|How women students approach the job market|employment psychology careers graduate social survey|
+cc12-17928|Phase equilibria in aluminium and rare-earth alloys|aluminum materials simulation physics intermetallics|
+cc12-17984|Using geographic information systems in secondary schools|GIS geography education teaching software|
+cc12-16703|Public participation in administrative decisions in Hefei|governance law public policy social survey|
+cc12-17280|Removing phosphorus from wastewater with unfired materials|water treatment environmental chemistry engineering pollution|
+cc12-17250|Reusing gypsum from power stations to make calcium sulfate whiskers|recycling energy materials environmental engineering|
+cc12-17051|Monitoring rock deformation around mine tunnels|mining geology safety early warning sensors engineering|
+cc12-16949|A square-hole drill for a planetary gear shaft|machining mechanical design manufacturing|
+cc12-17473|A sea turtle-inspired underwater glider|robot robotics biomimetic ocean engineering flapping wings|
+cc19-bupt-deck|Training and accelerating large reasoning models|LLM inference speed AI BUPT ParCIS SH-05 Huawei 515501 operator optimization parallel computing quantization 北邮 推理加速|Compare the architecture on slide 5 with page 11 of the team’s compilation. On slides 16–19, check whether faster inference changed accuracy.
+cc19-hust-speech|Inspecting printed circuit boards with YOLOv9|HUST PCB defects manufacturing AI computer vision Huawei quality control speech script 华科|In lines 7–23 of the team’s README, match the four inspection problems to their proposed solutions. The source contains a script, with no slides.
+cc17-wx-thu|Calibrating a satellite payload and observing it in orbit|space spacecraft astronomy gamma rays Tiange TianGe|Separate calibration results from observations in orbit. The public page describes the project.
+cc17-wx-sjtu|Managing water and gas in a reversible fuel cell|clean energy electrochemistry hydrogen engineering|Identify why two-way operation is hard and what a test would have to demonstrate.
+cc17-wx-scu|Materials for a preloaded artificial aortic valve|medical device health heart materials engineering|Map each stated design constraint to the material choice it motivates.
+cc17-wx-zjnu|What students learn from practical work across 105 universities|labor labour education training research social survey|Check how the sample was chosen before extending the conclusions to other institutions.
+inno2021-xmx|Xia Xiaoman, museum stories for children|book publishing museum creativity royalties business model pitch excerpt D11 文博童书 互联网+|In the edited pitch, identify who pays the design fee and who pays royalties. The source gives six sections of the speech.
+cfa-rc-2026||Lightspeed software payments commerce retail|Compare the operating metrics on page 2 with the assumptions behind valuation and risk on pages 7–9.
+cfa-rc-2025||housing real estate property urban|Follow the land bank and target markets from page 3 to the scenarios on pages 9–11.
+cfa-rc-2024||air cargo aviation freight transport|Trace freight contracts and capacity use through revenue projections, then compare the valuation and risks on pages 6–9.
+cfa-rc-2023||airline travel aviation transport jet fuel passenger|Compare capacity and fuel costs in the financial analysis on page 7 with the valuation on page 9 and sensitivity analysis on page 11.
+cfa-rc-2022||telecom communications equipment services|Look at equipment and services separately. Check which financial assumptions change across scenarios on pages 8–11.
+cfa-rc-2021||wind renewable energy|Pick one chart in the presentation and find the assumptions behind it in the report.
+cfa-rc-2020||bank banking|Compare the key risk in the slides with the downside scenario in the report.
+cfa-rc-2019||industries team|Find one figure used in both formats and compare how much explanation it receives.
+cfa-rc-2018||industry equipment|Match the headline valuation in the presentation to the inputs in the written analysis.
+cfa-rc-2008||mobile communications telecom|Use the original data period when interpreting the demand assumptions in these historical materials.

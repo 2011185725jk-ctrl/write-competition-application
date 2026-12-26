@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@STYLE_HASH@'; script-src 'sha256-@SCRIPT_HASH@'">
+<title>Competition Assistant · Winning papers, presentations and project profiles</title>
+<meta name="description" content="Match a project to past entries from the CFA Research Challenge, M3 Challenge and China’s Challenge Cup. Check award sources and download an editable Word checklist.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Competition Assistant · Explore winning entries">
+<meta property="og:description" content="Compare award-winning papers, slides and scripts. Check each entry against its source.">
+<meta property="og:url" content="@BASE@en/">
+<meta property="og:site_name" content="Competition Assistant">
+<meta property="og:image" content="@BASE@en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Competition Assistant · Explore winning entries">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="@BASE@en/">
+<link rel="alternate" hreflang="zh-CN" href="@BASE@">
+<link rel="alternate" hreflang="en" href="@BASE@en/">
+<link rel="alternate" hreflang="x-default" href="@BASE@">
+<style>
+:root{color-scheme:light;--navy:#0b263e;--ink:#122f45;--dim:#4e6578;--teal:#056960;--rule:#d6e3e7;--pale:#edf7f6;--mint:#85e5d2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Microsoft YaHei",sans-serif;color:var(--ink);background:white}
+a,button,select,input,textarea{font:inherit}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:not(:hover){text-decoration:none}
+button,select,summary{cursor:pointer}
+button{background:none;border:0;color:var(--teal);padding:0}
+button:disabled{cursor:default;color:#70818e}
+button:not(:disabled):hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #e7a22e;outline-offset:4px}
+p,h1,h2,h3,pre,ul{margin:0}
+p,h1,h2,h3,pre,li,div{overflow-wrap:anywhere}
+svg{display:block;flex:none}
+.wrap{width:min(90%,1140px);margin-inline:auto}
+header{background:linear-gradient(111deg,#091f34,#103754);color:white}
+nav,.brand,.actions,.row,.tools,.tags,.filters,.links,.inline,.quick,.resources,.data{display:flex;align-items:center}
+nav,.row,.tools{justify-content:space-between;gap:12px}
+nav{min-height:72px;padding:14px 0;border-bottom:1px solid #ffffff2e}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.5px;gap:10px}
+.brand svg{width:30px;height:30px}
+.actions{gap:26px;font-size:14px;font-weight:550}
+.actions a{color:#f2fdff;white-space:nowrap}
+.cta,.solid{padding:8px 16px;border-radius:7px;background:var(--mint);color:#092f40;font-size:14px;font-weight:650}
+.solid{background:var(--teal);color:white}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;min-height:300px;gap:1%}
+.hero>div:first-child{min-width:0;padding:32px 0 35px}
+.art{justify-self:end;width:100%;pointer-events:none}
+.art svg{width:100%;height:auto;max-height:280px}
+h1{font-size:clamp(32px,4vw,48px);font-weight:650;letter-spacing:-.04em;line-height:1.14}
+.hero p{margin:11px 0 20px;font-size:17px;line-height:1.48;color:#d7e6ee}
+.search{border-radius:9px;background:white;display:flex;align-items:center;padding:6px 6px 6px 16px;max-width:650px;gap:12px;color:var(--dim)}
+.search:focus-within{box-shadow:0 0 0 3px #77e4cd}
+.search input{margin:0;border:none;outline:none;min-width:0;flex:1;color:var(--ink);padding:6px 0;line-height:1.4;background:white}
+.search input::placeholder{color:#647687}
+.search .solid{font-size:16px;padding:9px 20px}
+.quick{color:#bfd2dc;gap:7px 17px;flex-wrap:wrap;font-size:14px;margin-top:13px}
+.quick button{color:#a6efdf;font-weight:500}
+.strip{background:#f0f7f7;border-bottom:1px solid #d9e8eb}
+.data{gap:10px 30px;font-size:14px;min-height:52px;padding:9px 0;flex-wrap:wrap;color:var(--dim)}
+.data a{margin-left:auto;font-weight:600}
+.data b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:clamp(26px,4.6vw,72px);padding:33px 0 52px}
+aside{min-width:0;color:var(--dim)}
+h2{font-size:20px;letter-spacing:-.5px;font-weight:650;line-height:1.3;color:var(--ink)}
+.tools,.aside-top{min-height:42px}
+.tools{padding-bottom:11px;border-bottom:2px solid #244558}
+.aside-top{padding-bottom:11px;font-size:14px}
+.filters{display:grid;gap:15px;grid-template-columns:1fr;padding-top:16px;border-top:1px solid var(--rule)}
+label{font-size:14px;display:grid;gap:5px;color:#415c71;font-weight:550;min-width:0}
+select{max-width:100%;width:100%;padding:9px 26px 9px 9px;font-size:15px;background:white;border:1px solid #bccfd7;border-radius:6px;color:var(--ink);font-weight:450;text-overflow:ellipsis}
+.inline{gap:9px;flex-direction:row;cursor:pointer;font-size:14px}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--teal);flex:none}
+#facets{margin:19px 0;padding:14px 0;border-block:1px solid var(--rule)}
+.choice{width:100%;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;font-size:15px;border-radius:6px;color:var(--dim);gap:8px}
+.choice span{font-variant-numeric:tabular-nums;font-size:14px}
+.choice[aria-pressed=true]{font-weight:650;color:#03564f;background:#e0f4ef}
+.info{font-size:14px;color:var(--dim);line-height:1.55}
+.info strong{color:var(--ink);font-weight:600}
+.info p+p{margin-top:13px}
+.compact{display:none}
+#listHead{display:flex;align-items:center;gap:16px;font-size:14px}
+#listHead select{width:auto;padding:5px 22px 5px 8px;font-size:14px}
+#count{font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums}
+#reading{font-size:14px;white-space:nowrap;font-weight:600;padding:5px 8px;background:var(--pale);border-radius:6px}
+#pinned{padding-bottom:16px;font-size:14px}
+article{padding:24px 0 22px;border-bottom:1px solid var(--rule)}
+.tags{font-size:14px;color:var(--dim);flex-wrap:wrap;gap:5px 12px;line-height:1.5;font-weight:500}
+.award{color:var(--teal);font-weight:650}
+h3{margin:8px 0 3px;font-size:23px;line-height:1.3;font-weight:650;letter-spacing:-.52px}
+.meta{font-size:15px;color:var(--dim)}
+.note{line-height:1.55;color:#344e61;margin:9px 0 0;max-width:78ch}
+.note.muted{font-size:14px;color:var(--dim)}
+.links{flex-wrap:wrap;gap:9px 14px;margin:15px 0 12px;font-size:14px;font-weight:580}
+.source{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;line-height:1.45;background:#e4f4f1;color:#065f57;border:1px solid #c0e2da;border-radius:6px}
+.source:hover{background:#d9efea}
+.source svg{width:16px;height:16px}
+.aux,.aux summary{font-size:14px;color:var(--dim)}
+.aux{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.aux details{max-width:100%;flex:1;min-width:min(212px,100%)}
+.aux details[open]{flex-basis:100%}
+.folder{border-left:2px solid #aeccc8;padding:4px 0 4px 15px;display:grid;gap:8px;margin-top:11px}
+.folder p{max-width:85ch}
+.folder button{justify-self:start}
+.save{font-weight:600;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.save svg{width:15px;height:16px}
+.save[aria-pressed=true] svg{fill:var(--teal)}
+.morebox{text-align:center;margin-top:23px}
+#more,.outline{padding:8px 17px;border:1px solid #a1c9c3;border-radius:6px;font-size:15px;font-weight:550}
+#none{padding:32px 0}
+#none p{margin:9px 0 17px;color:var(--dim)}
+footer{background:#f5f8fa;border-top:1px solid var(--rule);color:var(--dim);font-size:14px;padding:26px 0}
+footer p{max-width:72ch}
+.resources{gap:10px 23px;flex-wrap:wrap;flex-shrink:0}
+dialog{width:min(94%,670px);max-height:90vh;max-height:90dvh;border:1px solid var(--rule);border-radius:12px;color:var(--ink);padding:25px 28px;box-shadow:0 18px 66px #102a4059}
+dialog::backdrop{background:#0b263ea3}
+dialog h2{font-size:24px}
+dialog h3{font-size:18px;margin-top:20px}
+.close{font-size:24px;line-height:1.25;padding:0 6px;color:var(--dim)}
+dialog p{margin-top:10px;color:#435d70}
+dialog .bottom{margin-top:18px;gap:14px;display:flex;align-items:center;flex-wrap:wrap;font-size:14px}
+dialog pre{white-space:pre-wrap;padding:14px;font:14px/1.55 Consolas,monospace;background:#edf4f6;border-radius:6px;color:#142d41;margin:10px 0 9px}
+dialog ul{padding:0;list-style:none}
+dialog li{padding:14px 0;border-bottom:1px solid var(--rule);font-size:15px}
+dialog li .row{align-items:start}
+dialog li button{font-size:14px}
+dialog li p{font-size:14px;margin:4px 0}
+dialog li .links{margin:10px 0 1px}
+textarea{width:100%;display:block;margin-top:9px;padding:10px;border:1px solid var(--rule);border-radius:5px;font-size:14px}
+dialog .solid{font-size:15px}
+.dialogtext{font-size:15px}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:920px){
+ .wrap{width:92%}.layout{grid-template-columns:210px minmax(0,1fr);gap:28px}.hero{grid-template-columns:1.85fr 1fr}
+ .tools{align-items:start;flex-wrap:wrap}#listHead{gap:8px}.actions{gap:17px}.data{gap:10px 18px}footer .row{align-items:start;flex-direction:column}
+}
+@media(max-width:760px){
+ .wrap{width:91%}.brand{font-size:17px;gap:7px}.brand svg{width:24px;height:25px}.actions{gap:14px}
+ nav{min-height:59px}.actions .code{display:none}.hero{display:block;min-height:0}.art{display:none}
+ .hero>div:first-child{padding:26px 0 24px}.hero p{font-size:16px;max-width:58ch;margin:10px 0 18px}
+ .data{font-size:13px;justify-content:flex-start;gap:5px 19px;min-height:44px}.data b{font-size:14px}.data a{display:none}
+ .layout{display:block;padding:21px 0 30px}.aside-top{min-height:0;padding-bottom:10px}.aside-top h2{font-size:17px}
+ .filters{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:9px 12px;padding-top:12px}.compact{display:grid}
+ #facets,aside .info{display:none}.filters select{font-size:14px;padding-block:8px}
+ .tools{margin-top:20px;align-items:center;gap:9px}#count{font-size:17px}#listHead{width:auto}#listHead label{display:none}
+ article{padding:19px 0}.tags,.aux,.aux summary{font-size:13px}.links{gap:9px 12px}.source{font-size:14px}
+ h3{font-size:21px}.note{font-size:15px}.quick{gap:5px 15px;font-size:14px}.search{padding-left:12px;gap:8px}.search .solid{font-size:15px;padding:8px 13px}
+ footer{font-size:13px}.cta{padding:7px 11px}.resources{gap:7px 15px}
+}
+@media(max-width:480px){
+ .brand{font-size:16px;gap:5px;letter-spacing:-.42px}.brand svg{width:20px;height:21px}
+ .actions{font-size:13px;gap:11px}.actions .cta{font-size:13px;padding-inline:9px}.data{gap:5px 13px}
+ .data span:first-child{display:none}.search>svg{display:none}h1{font-size:30px}
+ .inline{font-size:13px;gap:6px}label{font-size:13px}.quick{font-size:13px;gap:6px 12px}
+ .filters{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .source{padding:6px 9px}.links{gap:9px 10px}.links a{font-size:13px}
+ .tools{gap:6px}#count{font-size:16px}#reading{font-size:13px}#listHead{gap:4px}
+ dialog{padding:19px 17px}
+}
+@media(max-width:355px){
+ .brand{max-width:135px;line-height:1.14}.data{gap:4px 10px}.actions{gap:8px}h1{font-size:27px}
+ .search input{font-size:15px}.search .solid{padding-inline:10px}.inline{font-size:12px}
+}
+@media print{header,nav,.strip,aside,.tools,.morebox,#pinned,.save,button,footer{display:none!important}.layout{display:block}article{break-inside:avoid}body{font-size:12pt}}
+@REVIEW_STYLE@
+</style>
+</head>
+<body>
+<header>
+ <nav class="wrap" aria-label="Main">
+  <div class="brand">@MARK@Competition Assistant</div>
+  <div class="actions"><a id="chinese" href="@BASE@" hreflang="zh-CN" lang="zh-CN">中文</a><a class="code" href="@REPO@" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button class="cta" id="install">Get the skill</button></div>
+ </nav>
+ <div class="wrap hero">
+  <div>
+   @INTRO@
+   @REVIEW_BOX@
+   <div class="search" role="search">
+    <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="query" type="search" aria-label="Project, topic, team or university" placeholder="Topic, team or university" maxlength="140" autocomplete="off">
+    <button id="search" class="solid">Search</button>
+   </div>
+   <div id="examples" class="quick"><span>Try</span></div>
+   </div>
+  </div>
+  <div class="art">@FIGURE@</div>
+ </div>
+</header>
+@REVIEW_PANEL@
+<div class="strip"><div class="wrap data">
+ <span><b>@PROJECTS@</b> projects</span><span><b>@RECORDS@</b> records</span><span><b>@FULL@</b> full texts</span><span><b>@PAIRS@</b> paired sets</span>
+ <a href="@REPO@/releases/latest/download/engineering-example.docx">Word example · Chinese ↓</a>
+</div></div>
+<main class="layout wrap">
+ <aside aria-label="Filter entries">
+  <div class="row aside-top"><h2>Filters</h2><button id="reset">Clear all</button></div>
+  <div class="filters">
+   <label>Competition<select id="event"><option value="">All competitions</option></select></label>
+   <label>Year<select id="year"><option value="">All years</option></select></label>
+   <label class="compact">Material<select id="kind"></select></label>
+   <label class="inline" title="See teams with both slides and written material"><input type="checkbox" id="pairs">Slides + text</label>
+  </div>
+  <div id="facets" aria-label="Filter by material"></div>
+  <div class="info">
+    <p><strong>What’s in a pair?</strong><br>A presentation and the same team’s report or technical excerpt.</p>
+    <p>English topic labels help you search. Expand a result to see the original title, award and source. Profiles provide context only.</p>
+    <p>Search runs in your browser. Opening a source requires internet access.</p>
+  </div>
+ </aside>
+ <section aria-labelledby="count">
+  <div id="pinned" hidden><button id="back">← Browse all entries</button></div>
+  <div class="tools">
+   <h2 id="count" role="status" aria-live="polite">Selected entries</h2>
+   <div id="listHead"><label><span class="sr">Sort results</span><select id="sort"><option value="">Best match</option><option value="latest">Newest first</option></select></label><button id="reading" aria-haspopup="dialog">Reading list (0)</button></div>
+  </div>
+  <div id="list">@INITIAL@</div>
+  <div id="none" hidden><h3>No entries match these filters</h3><p>Try a shorter topic or clear the competition and year.</p><button id="emptyReset" class="outline">Show all entries</button></div>
+  <div class="morebox"><button id="more" class="outline" hidden>Show more</button></div>
+ </section>
+</main>
+<footer><div class="wrap row">
+ <p>This index links to public sources. Award listings verify results. Project profiles may omit the submission itself. Search terms stay on your device.</p>
+ <div class="resources"><a href="@REPO@/blob/main/README.en.md">English guide</a><a href="@REPO@/issues/new?template=share-case.yml">Suggest a source</a><a href="@REPO@">GitHub ↗</a></div>
+</div></footer>
+<dialog id="setup" aria-labelledby="setupTitle">
+ <div class="row"><h2 id="setupTitle">Use the skill</h2><button class="close" aria-label="Close installation guide">×</button></div>
+ <p class="dialogtext">To find more examples or format a draft, install Competition Assistant in a supported agent such as Codex. Browsing this page needs no installation.</p>
+ <h3>Install from GitHub</h3>
+ <pre id="command">npx skills add 2011185725jk-ctrl/write-competition-application</pre>
+ <div class="dialogtext"><button id="copyCommand">Copy command</button> · <a href="@REPO@/blob/main/references/commands.en.md" target="_blank" rel="noopener noreferrer">Set up Python and dependencies ↗</a></div>
+ <h3>Try a task</h3>
+ <p class="dialogtext" id="task"></p>
+ <div class="bottom"><button id="copyTask" class="solid">Copy prompt</button><a href="@REPO@/releases/latest">Full package and checksums ↗</a></div>
+ <p class="info">Respect your competition’s rules on AI assistance. The illustrated Word example uses synthetic data.</p>
+</dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle">
+ <div class="row"><h2 id="shelfTitle">Reading list</h2><button class="close" aria-label="Close reading list">×</button></div>
+ <p class="dialogtext" id="explain"></p><ul id="saved"></ul>
+ <div id="export" class="bottom"><button class="solid" id="download">Save as text</button><button id="copyList">Copy list</button><button id="useList">Use with skill →</button></div>
+</dialog>
+<div id="notice" class="sr" role="status" aria-live="polite"></div>
+<noscript>Enable JavaScript to search locally. The <a href="@REPO@/blob/main/README.en.md">English guide</a> includes direct examples.</noscript>
+<script id="entries" type="application/json">@DATA@</script>
+@BANK@
+<script>
+@BROWSER@
+@REVIEW_JS@
+</script>
+</body>
+</html>

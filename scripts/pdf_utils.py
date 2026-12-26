@@ -1,6 +1,6 @@
 """Cross-backend PDF extraction and optional page rendering helpers.
 
-Supports pypdf, pymupdf (fitz), and pdfplumber so scripts work across
+Supports pypdf, pymupdf, and pdfplumber so scripts work across
 different Python environments without hard-failing on a single PDF library.
 """
 from __future__ import annotations
@@ -9,16 +9,29 @@ from pathlib import Path
 from typing import Any
 
 
+def _pymupdf():
+    # The distribution named fitz is unrelated to PyMuPDF. Use its documented import.
+    try:
+        import pymupdf
+    except (ImportError, OSError):
+        return None
+    return pymupdf
+
+
 def available_pdf_backends() -> list[str]:
-    backends: list[str] = []
-    for name, module in (("pymupdf", "pymupdf"), ("fitz", "fitz"), ("pypdf", "pypdf"), ("pdfplumber", "pdfplumber")):
-        try:
-            __import__(module)
-            if name == "fitz" and "pymupdf" in backends:
-                continue
-            backends.append(name)
-        except Exception:
-            continue
+    backends = ["pymupdf"] if _pymupdf() is not None else []
+    try:
+        from pypdf import PdfReader
+    except (ImportError, OSError):
+        pass
+    else:
+        backends.append("pypdf")
+    try:
+        import pdfplumber
+    except (ImportError, OSError):
+        pass
+    else:
+        backends.append("pdfplumber")
     return backends
 
 
@@ -26,27 +39,19 @@ def read_pdf_info(path: Path) -> dict[str, Any]:
     """Return {'backend', 'page_count', 'pages_text', 'metadata'} for a PDF."""
     errors: list[str] = []
 
-    # 1. PyMuPDF (modern import name 'pymupdf', legacy 'fitz')
-    for mod_name in ("pymupdf", "fitz"):
+    # 1. PyMuPDF
+    mod = _pymupdf()
+    if mod is not None:
         try:
-            mod = __import__(mod_name)
-        except Exception:
-            continue
-        try:
-            doc = mod.open(str(path))
-            try:
-                pages_text = [page.get_text("text") or "" for page in doc]
-                meta = dict(doc.metadata or {})
+            with mod.open(str(path)) as doc:
                 return {
-                    "backend": mod_name,
+                    "backend": "pymupdf",
                     "page_count": len(doc),
-                    "pages_text": pages_text,
-                    "metadata": meta,
+                    "pages_text": [page.get_text("text") or "" for page in doc],
+                    "metadata": dict(doc.metadata or {}),
                 }
-            finally:
-                doc.close()
         except Exception as exc:
-            errors.append(f"{mod_name}: {exc}")
+            errors.append(f"pymupdf: {exc}")
 
     # 2. pypdf
     try:
@@ -93,13 +98,7 @@ def read_pdf_info(path: Path) -> dict[str, Any]:
 
 def render_pdf_to_pngs(pdf_path: Path, out_dir: Path, dpi: int = 130, max_pages: int | None = None) -> list[Path]:
     """Render PDF pages to PNG images using PyMuPDF when available."""
-    mod = None
-    for mod_name in ("pymupdf", "fitz"):
-        try:
-            mod = __import__(mod_name)
-            break
-        except Exception:
-            continue
+    mod = _pymupdf()
     if mod is None:
         raise RuntimeError("需要安装 pymupdf 才能将 PDF 渲染为 PNG 页面预览（pip install pymupdf）。")
 
