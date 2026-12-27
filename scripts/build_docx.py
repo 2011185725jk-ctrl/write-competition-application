@@ -409,6 +409,43 @@ def badge_text_color(val: str, theme: dict[str, str]) -> str | None:
     return None
 
 
+def folded_paper(theme, style):
+    """Print-size ornamental paper relief. No data or user content is rasterized."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageColor
+    import math
+    W,H=2048,460
+    art=Image.new("RGB",(W,H),"#"+theme["paper"])
+    ink=ImageColor.getrgb("#"+theme["ink"])
+    accent=ImageColor.getrgb("#"+theme["accent"])
+    def blend(a,b,t):
+        return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
+    # Continuous cut-paper contours with contact shadows on the sheet below.
+    for i in range(15):
+        t=i/14
+        def height(x):
+            u=x/W
+            if style=="technical":
+                return 210+abs((u-.48+.23*t)*650)-300*u+310*t
+            if style=="business":
+                return 58+360*t+110*math.cos(4*u+3*t)-105*u
+            return 80+365*t+116*math.cos(6*u+3*t)+54*math.sin(11*u-2*t)
+        pts=[(x,round(height(x))) for x in range(-8,W+10,4)]+[(W,H+8),(-8,H+8)]
+        mask=Image.new("L",art.size)
+        ImageDraw.Draw(mask).polygon(pts,255)
+        art.paste(ink,mask=mask.filter(ImageFilter.GaussianBlur(19)).point(lambda v:v*.38))
+        color=blend((255,253,247),accent,.08+.86*t) if i<10 else blend(accent,ink,(i-9)/5)
+        if i==8:color=(221,163,91)
+        layer=Image.new("RGB",(1,H))
+        for y in range(H):
+            layer.putpixel((0,y),blend(color,ink,.24*y/H))
+        art.paste(layer.resize(art.size),mask=mask)
+        ImageDraw.Draw(art).line(pts[:-2],fill=blend(color,(255,255,255),.72),width=3)
+    buf=io.BytesIO()
+    art.save(buf,"PNG",dpi=(300,300))
+    buf.seek(0)
+    return buf
+
+
 def build_cover(doc: Document, spec: dict[str, Any], theme: dict[str, str], h_font: str, b_font: str, usable_w: float) -> None:
     """Use ordinary paragraphs and an editable project table, including on long covers."""
     cover = spec["cover"]
@@ -445,7 +482,12 @@ def build_cover(doc: Document, spec: dict[str, Any], theme: dict[str, str], h_fo
         set_para_bottom_border(p, theme["ink"], "8")
     if cover.get("sub_badge"):
         line(cover["sub_badge"], 10.5, theme["muted"], 6)
+    relief = (cover.get("art", "auto") != "none" and spec["document_style"] != "mono"
+              and not dense and measure <= 24 and len(meta) <= 4 and
+              sum(len(str(v)) for v in cover.values()) < 290 and usable_w <= 18)
     lift = (92 if center else 83) * scale
+    if relief:
+        lift=32
     if cover.get("track_line"):
         line(cover["track_line"], 11, theme["accent"], lift, 12, True)
         lift = 1
@@ -456,9 +498,16 @@ def build_cover(doc: Document, spec: dict[str, Any], theme: dict[str, str], h_fo
         line(cover["subtitle"], 13, theme["slate"], 7, 10)
     if cover.get("tagline"):
         line(cover["tagline"], 11, theme["primary"], 7, 4, True)
+    if relief:
+        p=doc.add_paragraph()
+        p.paragraph_format.space_before=Pt(13)
+        p.paragraph_format.line_spacing=1.0
+        p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+        shape=p.add_run().add_picture(folded_paper(theme,spec["document_style"]),width=Cm(usable_w-.1))
+        shape._inline.docPr.set("descr","装饰性纸雕纹样")
     if meta:
         p = doc.paragraphs[-1]
-        p.paragraph_format.space_after = Pt(78 * scale)
+        p.paragraph_format.space_after = Pt(22 if relief else 78 * scale)
         width = usable_w * (.82 if center else 1)
         fields = [width * .30, width * .70]
         table = doc.add_table(rows=len(meta), cols=2)
@@ -471,7 +520,8 @@ def build_cover(doc: Document, spec: dict[str, Any], theme: dict[str, str], h_fo
             set_row_cant_split(row)
             for j, cell in enumerate(row.cells):
                 set_col_width_cm(cell, fields[j])
-                set_cell_margins(cell, top=135, bottom=135, left=65, right=85)
+                if relief and not j: set_cell_shading(cell,theme["paper"])
+                set_cell_margins(cell, top=135, bottom=135, left=145 if relief else 65, right=85)
                 set_cell_borders(cell, top=f"6:{theme['ink']}" if not i else None,
                                  bottom=f"6:{theme['ink']}" if i == len(meta)-1 else f"3:{theme['border']}")
                 p = cell.paragraphs[0]
@@ -544,6 +594,46 @@ def add_toc_page(doc: Document, toc: dict[str, Any], theme: dict[str, str], h_fo
     doc.add_page_break()
 
 
+def comparison_values(headers, rows, option, enabled):
+    """Only compare like-for-like, unambiguous values in short tables."""
+    if not enabled or option is False or not headers or not 2 <= len(rows) <= 6:
+        return []
+    label=str(headers[-1])
+    values=[str(r[-1]).strip().replace("−","-") for r in rows if len(r)==len(headers)]
+    if len(values)!=len(rows) or any(re.search("合计|总计|小计|total",str(r[0]),re.I) for r in rows):
+        return []
+    if not all(re.fullmatch(r"[+-]?[0-9]{1,10}(?:\.[0-9]+)?%?",v) for v in values):
+        return []
+    percent=all(v.endswith("%") for v in values)
+    if not percent and any("%" in v for v in values):
+        return []
+    if option is not True and not (percent or re.search("结余|损益|净利润|净收益",label)):
+        return []
+    return [float(v.rstrip("%")) for v in values]
+
+
+def comparison_bar(p, values, i, width, theme):
+    """Draw a common zero baseline. The original value stays editable above it."""
+    from PIL import Image, ImageDraw
+    low,high=min(0,min(values)),max(0,max(values))
+    if high==low or width<1.9:
+        return
+    project=lambda v:round(4+592*(v-low)/(high-low))
+    zero,end=project(0),project(values[i])
+    img=Image.new("RGB",(600,45),"#"+theme["paper"])
+    draw=ImageDraw.Draw(img)
+    if end!=zero:
+        color=theme["terra"] if end<zero else theme["primary"]
+        draw.rectangle((min(zero,end),6,max(zero,end),38),fill="#"+color)
+    draw.rectangle((zero-3,0,zero+3,44),fill="#"+theme["ink"])
+    stream=io.BytesIO()
+    img.save(stream,"PNG")
+    mark=p.add_run()
+    mark.font.size=Pt(5)
+    picture=mark.add_picture(stream,width=Cm(width-.5))
+    picture._inline.docPr.set("descr","同列比较，竖线为零，数值见单元格")
+
+
 def render_styled_table(
     doc: Document,
     block: dict[str, Any],
@@ -567,6 +657,7 @@ def render_styled_table(
     if not headers and not rows:
         return
     ncols = len(headers) if headers else len(rows[0])
+    comparison = comparison_values(headers,rows,block.get("bars"),theme.get("layout") != "mono")
     raw_widths = block.get("widths")
     widths = [usable_w * float(w) / float(sum(raw_widths)) for w in raw_widths] if (raw_widths and len(raw_widths) == ncols) else [usable_w / ncols] * ncols
     aligns = block.get("aligns", [])
@@ -604,9 +695,9 @@ def render_styled_table(
                 set_cell_borders(c, top=f"12:{theme['ink']}", bottom=f"6:{theme['ink']}")
                 h_color = theme["ink"]
             elif style == "financial_ledger":
-                set_cell_shading(c, theme["paper"])
+                set_cell_shading(c, theme["ink"])
                 set_cell_borders(c, top=f"12:{theme['ink']}", bottom=f"6:{theme['ink']}")
-                h_color = theme["ink"]
+                h_color = "FFFFFF"
             elif style == "matrix_badge":
                 set_cell_shading(c, theme["paper"])
                 set_cell_borders(c, top=f"8:{theme['blue']}", bottom=f"6:{theme['border']}")
@@ -665,12 +756,16 @@ def render_styled_table(
             if keep_table_together and not is_last:
                 p.paragraph_format.keep_with_next = True
 
+            if style=="three_line" and theme.get("layout")!="mono" and j==0 and len(rows)>2:
+                set_cell_shading(c,theme["paper"])
             txt_col = theme["text"]
             if style == "financial_ledger" and NEG_NUM_RE.match(plain_val):
                 txt_col = theme["terra"]
             elif style == "matrix_badge" and j == ncols - 1:
                 txt_col = badge_text_color(plain_val, theme) or txt_col
             add_rich_text(p, raw_val, b_font, font_size, txt_col, default_bold=(is_hi and style == "financial_ledger"))
+            if comparison and j==ncols-1:
+                comparison_bar(p,comparison,i,widths[j],theme)
 
     if block.get("note"):
         np = doc.add_paragraph()
@@ -763,6 +858,14 @@ def render_block(
         accent = level == 2 and style in {"business", "technical", "editorial"}
         set_run_font(p.add_run(title), h_font, float(block.get("size", (flexible, 13, 11.5)[level-1])),
                      theme["primary" if accent else "ink"], bold=True)
+        if level == 1 and style not in {"mono","business"}:
+            border=OxmlElement("w:pBdr")
+            edge=OxmlElement("w:left")
+            for key,value in (("val","single"),("sz","26"),("space","7"),("color",theme["accent"])):
+                edge.set(qn("w:"+key),value)
+            border.append(edge)
+            p._p.get_or_add_pPr().insert_element_before(border,"w:spacing","w:ind","w:jc")
+            p.paragraph_format.left_indent=Pt(11)
         if style == "business" and level == 1:
             set_para_bottom_border(p, theme["border"], "4")
         return
@@ -777,6 +880,24 @@ def render_block(
         p.paragraph_format.space_after = Pt(block.get("space_after", 6))
         p.paragraph_format.line_spacing = block.get("line_spacing", 1.38)
         p.paragraph_format.widow_control = True
+        emphasis = block.get("emphasis",str(block.get("text","")).startswith("**"))
+        if emphasis and theme.get("layout")!="mono":
+            p.paragraph_format.first_line_indent=Pt(0)
+            p.paragraph_format.left_indent=Pt(12)
+            p.paragraph_format.right_indent=Pt(10)
+            p.paragraph_format.space_before=Pt(5)
+            p.paragraph_format.space_after=Pt(10)
+            props=p._p.get_or_add_pPr()
+            border=OxmlElement("w:pBdr")
+            for side in ("top","left","bottom","right"):
+                edge=OxmlElement("w:"+side)
+                for k,v in (("val","single"),("sz","19" if side=="left" else "4"),("space","5"),("color",theme["accent" if side=="left" else "paper"])):
+                    edge.set(qn("w:"+k),v)
+                border.append(edge)
+            props.insert_element_before(border,"w:spacing","w:ind","w:jc")
+            shade=OxmlElement("w:shd")
+            shade.set(qn("w:fill"),theme["paper"])
+            props.insert_element_before(shade,"w:spacing","w:ind","w:jc")
         add_rich_text(p, block.get("text", ""), b_font, size, theme["text"])
         return
 

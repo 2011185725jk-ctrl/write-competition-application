@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-mShOBrXn+7JS+fbUwuRdZeQ56yghaU7U2gLIT4+4N2o='; script-src 'sha256-pH3Ct8rWgygRMmmzRK0mR7dhMvw7tfCSdLiMDc/He+Y='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-mShOBrXn+7JS+fbUwuRdZeQ56yghaU7U2gLIT4+4N2o='; script-src 'sha256-0E4mmfzAQjEVqPmDMIKRqcxP8OBr+gHJ/7YTcQ/neTY='">
 <title>挑战杯、国创赛获奖名单查询 · 竞赛助手</title>
 <meta name="description" content="按学校、题目、届次和奖项查 9,183 条挑战杯和中国国际大学生创新大赛获奖名单，定位原始 PDF 页码，导出 Word 对照表。无需登录。">
 <link rel="canonical" href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/">
@@ -440,7 +440,7 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
     }
     function masthead(left,detail){
       return paragraph(run(left,true,accent,21,theme.latin)+tab+run(detail,false,muted,20,theme.latin),
-        'Kicker',rule('bottom',academic?ink:accent,academic?6:8,6)+right);
+        'Kicker',rule('bottom',academic?ink:accent,academic?9:15,6)+right);
     }
     function title(value){
       const points=Array.from(value).reduce((n,c)=>n+(/[ -~]/.test(c)?.51:1),0);
@@ -464,13 +464,14 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
       function cell(runs,i,heading,keep){
         const y=heading?92:dense?72:compact?106:editorial?155:132;
         const pad=['top','left','bottom','right'].map(side=>{
-          const v=(side==='left'&&i===0||side==='right'&&i===widths.length-1)&&!business?12:
+          const v=(side==='left'&&i===0||side==='right'&&i===widths.length-1)&&theme.name==='mono'?12:
             side==='left'||side==='right'?94:y;
           return '<w:'+side+' w:w="'+v+'" w:type="dxa"/>';
         }).join('');
         const top=heading?'<w:tcBorders>'+border('bottom','single',academic?6:5,business?line:ink)+'</w:tcBorders>':'';
-        const fill=business&&heading?'<w:shd w:val="clear" w:fill="'+theme.pale+'"/>':'';
-        const p=Array.isArray(runs)?runs.join(''):paragraph(heading?run(runs,true,business?accent:ink,20,theme.latin):runs,
+        const tone=theme.name==='mono'?'':heading?(academic?theme.pale:ink):i===0&&!academic?theme.pale:'';
+        const fill=tone?'<w:shd w:val="clear" w:fill="'+tone+'"/>':'';
+        const p=Array.isArray(runs)?runs.join(''):paragraph(heading?run(runs,true,tone===ink?'FFFFFF':ink,20,theme.latin):runs,
           heading?'Column':'TableText',heading||keep?'<w:keepNext/>':
           dense?'<w:spacing w:line="244" w:lineRule="auto"/>':'');
         return '<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+top+fill+
@@ -551,7 +552,7 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
       body.push(section(++count,tr('项目核对记录','Evidence to collect')));
       const rows=checks.map(item=>{
         const marker=item.mention?tr('待核实','To verify'):tr('待填写','To fill in');
-        return [run(item.name,true,ink,21,theme.latin),run(item.question),run(marker,false,muted,20)+br+br+run(' ')];
+        return [run(item.name,true,ink,21,theme.latin),run(item.question),run(marker,true,item.mention?accent:muted,20)+br+br+run(' ')];
       });
       const widths=theme.name==='business'?[2030,4520,2810]:en?[2070,4870,2420]:[1690,4810,2860];
       body.push(grid(widths,[tr('核对项','Check'),tr('核对方法','How to check'),tr('数据或附件','Data or file')],rows));

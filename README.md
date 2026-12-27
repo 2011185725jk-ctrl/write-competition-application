@@ -83,7 +83,7 @@ python scripts/quickstart.py
 
 > 按今年的申报书模板整理初稿。用我的样机照片说明结构，把测试条件和对照结果排在同一页。缺少的证据请标注，最后交付可编辑的 Word。
 
-[看爬壁机器人的选题示例](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot) · [下载申报书样张](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/application-example.docx) · [自由排版说明](references/docx-workflow.md)
+[看爬壁机器人的选题示例](https://2011185725jk-ctrl.github.io/write-competition-application/#try-robot) · [下载申报书样张](https://2011185725jk-ctrl.github.io/write-competition-application/samples/application-example.docx) · [自由排版说明](references/docx-workflow.md)
 
 ## 资料范围
 

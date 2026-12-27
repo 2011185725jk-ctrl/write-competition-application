@@ -40,7 +40,14 @@ class Awards(unittest.TestCase):
             node=doc.get_element_by_id(key)
             self.assertEqual(len(node.xpath(".//img")),len(pages))
             href, = node.xpath('.//a[@class="download"]/@href')
-            self.assertEqual(href,build.REPO+"/releases/download/"+VERSION+"/"+file+"-example.docx")
+            if key in ("scholar","business"):
+                self.assertEqual(href,file+"-example.docx")
+                word=Document(OUT/href)
+                self.assertGreaterEqual(len(word.inline_shapes),3)
+                self.assertEqual(word.tables[1].rows[2].cells[-1].text,"15.0%" if key=="scholar" else "0")
+                self.assertFalse(any(rel.is_external for rel in word.part.rels.values()))
+            else:
+                self.assertEqual(href,build.REPO+"/releases/download/"+VERSION+"/"+file+"-example.docx")
             for path in node.xpath(".//img/@src"):
                 with Image.open(OUT/path) as im:
                     self.assertGreaterEqual(im.width,1100)

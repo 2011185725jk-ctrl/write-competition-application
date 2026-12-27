@@ -20,13 +20,13 @@ OUT = ROOT / "docs/samples"
 VERSION = "v11.4.1"
 SAMPLES = [
     ("scholar", "社会调查", "申报书", "闭馆前的还书队伍", "application", ("封面", "预调查", "验证方案"),
-     "宋体正文配三线表。先看两种排队方式下的等候人数，再看正式调查打算怎样排除客流差异。",
+     "表中横条按同列最大值缩放。先看两种排队方式下的等候人数，再看正式调查打算怎样排除客流差异。",
      "研究对象与数据均为教学设定。", "examples/application-demo.json"),
     ("technical", "工程技术", "试验记录", "侧向补光能减少重复扫码吗？", "engineering", ("结构与试验",),
      "按光学部件、读码单元和传送带分层标注。试验表列出两轮用时，单独说明目前还不能判断的结果。",
      "结构图为示意，数据为虚构。", "examples/engineering-job.json"),
     ("business", "商业分析", "商业计划书节选", "咖啡车一天卖几杯才保本？", "business", ("保本测算",),
-     "金额按列右对齐，合计行与明细分开。看完单杯成本，再比较日销 30、40 和 50 杯三种情形。",
+     "结余栏的竖线标出零点，亏损向左、盈利向右。看完单杯成本，再比较日销 30、40 和 50 杯三种情形。",
      "成本、售价和销量均为示范假设。", "examples/business-demo.json"),
     ("editorial", "文创出版", "选题对照清单", "儿童绘本的设计费和版税", "editorial", ("案例清单",),
      "从《夏小满》的公开路演节选查付款方式。留出一列给自己的合同、打样和读者反馈记录。",
@@ -71,6 +71,9 @@ def render():
             if len(labels)>1:
                 buttons.append(f'<button data-page="{n}">{label}</button>')
         file_url = REPO + "/releases/download/" + VERSION + "/" + file + "-example.docx"
+        if key in ("scholar", "business"):
+            file_url = file+"-example.docx"
+            url = REPO+"/blob/main/"+target
         panels.append(f'''<section id="{key}" aria-labelledby="title-{key}">
 <div class="info">
 <div class="kind">{escape(kind)}　/　{len(labels)} 页</div>
