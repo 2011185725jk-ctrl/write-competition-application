@@ -1,4 +1,5 @@
 <h1 align="center">竞赛助手</h1>
+<p align="center"><a href="https://2011185725jk-ctrl.github.io/campus-competition-search/"><strong>免安装查资料 → 赛寻 · 大学生竞赛资料搜索</strong></a></p>
 
 <p align="center">查挑战杯和国创赛获奖名单，读往届原稿，按自己的材料排一份 Word。</p>
 
