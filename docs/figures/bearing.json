@@ -1,0 +1,150 @@
+{
+  "kind": "cutaway",
+  "model": "assembly",
+  "title": "教学模型 · 套筒支座",
+  "theme": "technical",
+  "view": [
+    38,
+    27
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        145,
+        110,
+        10
+      ],
+      "radius": 4,
+      "finish": "enamel",
+      "color": "#1B435E",
+      "name": "固定底板"
+    },
+    {
+      "shape": "box",
+      "at": [
+        0,
+        0,
+        10
+      ],
+      "size": [
+        94,
+        76,
+        20
+      ],
+      "finish": "metal",
+      "color": "#9DABB4",
+      "notch": [
+        0,
+        0
+      ],
+      "name": "支座"
+    },
+    {
+      "shape": "post",
+      "at": [
+        0,
+        0,
+        30
+      ],
+      "size": [
+        38,
+        55
+      ],
+      "bore": 30,
+      "cut": true,
+      "finish": "alloy",
+      "color": "#486B81",
+      "name": "外套筒"
+    },
+    {
+      "shape": "post",
+      "at": [
+        0,
+        0,
+        30
+      ],
+      "size": [
+        30,
+        61
+      ],
+      "bore": 20,
+      "cut": true,
+      "finish": "metal",
+      "color": "#ECA34E",
+      "name": "衬套"
+    },
+    {
+      "shape": "post",
+      "at": [
+        0,
+        0,
+        30
+      ],
+      "size": [
+        19,
+        81
+      ],
+      "finish": "metal",
+      "color": "#B1BCCB",
+      "name": "轴"
+    },
+    {
+      "shape": "post",
+      "at": [
+        -59,
+        -42,
+        10
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "finish": "alloy"
+    },
+    {
+      "shape": "post",
+      "at": [
+        59,
+        -42,
+        10
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "finish": "alloy"
+    },
+    {
+      "shape": "post",
+      "at": [
+        -59,
+        42,
+        10
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "finish": "alloy"
+    },
+    {
+      "shape": "post",
+      "at": [
+        59,
+        42,
+        10
+      ],
+      "size": [
+        5,
+        4
+      ],
+      "finish": "alloy"
+    }
+  ]
+}

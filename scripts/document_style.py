@@ -90,7 +90,7 @@ def select_style(spec, *, family="", event="", rules=None, source_style=""):
         kind = block.get("type", "paragraph")
         target = labels if kind in {"title", "chapter_header", "heading1", "heading2", "heading3"} else fragments
         target.extend([block.get("text"), block.get("caption"), block.get("headers")])
-        if kind == "diagram" and block.get("spec", {}).get("kind") in {"depth_layers", "isometric_layers", "architecture_layers"}:
+        if kind == "diagram" and block.get("spec", {}).get("kind") in {"depth_layers", "isometric_layers", "architecture_layers","cutaway","equipment","experiment"}:
             clues["technical"] = 4
         if kind == "table" and block.get("style") == "financial_ledger":
             clues["business"] = 4

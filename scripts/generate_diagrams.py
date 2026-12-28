@@ -5,7 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 from typing import Any
+
+if __name__=="__main__" and sys.platform=="win32" and sys.path[:1]==[""]:
+    sys.path[0]=str(Path(__file__).resolve().parent)
 
 import matplotlib
 matplotlib.use("Agg")
@@ -623,11 +627,14 @@ RENDERERS = {
 
 
 def generate_diagram(spec: dict[str, Any], out_path: Path, theme: str = "eco_teal", font: str | None = None) -> Path:
+    from original_graphics import KINDS, generate
+    if spec.get("kind") in KINDS:
+        return generate(spec, out_path, spec.get("theme", theme), font)
     configure_cjk_font(font)
     palette = PALETTES.get(spec.get("theme", theme), PALETTES["eco_teal"])
     kind = spec.get("kind", "process_flow")
     if kind not in RENDERERS:
-        raise ValueError(f"不支持的图表类型：{kind}（可选：{', '.join(RENDERERS)}）")
+        raise ValueError(f"不支持的图表类型：{kind}（可选：{', '.join((*RENDERERS,*KINDS))}）")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     RENDERERS[kind](spec, palette, out_path)
     if spec.get("theme", theme) == "mono":
@@ -640,7 +647,7 @@ def generate_diagram(spec: dict[str, Any], out_path: Path, theme: str = "eco_tea
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成多色语义、编辑杂志风格的 300-DPI 竞赛图表 (v5.0)")
+    parser = argparse.ArgumentParser(description="从本地数据绘制竞赛图表、剖面、设备或实验布置示意")
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--theme", default="eco_teal", choices=tuple(PALETTES))

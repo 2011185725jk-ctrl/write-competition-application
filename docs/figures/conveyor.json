@@ -1,0 +1,10 @@
+{
+  "kind": "equipment",
+  "model": "conveyor",
+  "language": "zh",
+  "theme": "technical",
+  "title": "包裹读码工位",
+  "lights": true,
+  "parcel": true,
+  "barcode": true
+}

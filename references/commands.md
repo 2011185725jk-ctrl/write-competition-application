@@ -69,6 +69,16 @@ node scripts/review.cjs --demo robot --style mono --out ../print-copy
 
 ### 直接试用作品分析和立体排版
 
+看[按正文绘图的示例](original-graphics.md)，不用准备 API 密钥。第一条生成三页工程稿，第二条读取双杯对照的短文，第三条把一个自定义零件模型绘成独立图片。
+
+```bash
+python scripts/prepare_submission.py examples/illustrated-job.json --offline --out ../illustrated
+python scripts/prepare_submission.py examples/field-notes.md --out ../thermal
+python scripts/generate_diagrams.py examples/section-bearing.json ../bearing.png
+```
+
+继续试用既有的作品匹配与排版流程。
+
 ```bash
 python scripts/prepare_submission.py examples/engineering-job.json --offline --out ../engineering
 python scripts/prepare_submission.py examples/modeling-job.json --offline --out ../modeling

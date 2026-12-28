@@ -1,0 +1,29 @@
+{
+  "language": "zh",
+  "kind": "infographic",
+  "model": "paired",
+  "title": "等候中位数",
+  "unit": "分钟",
+  "labels": [
+    "东一",
+    "东二",
+    "西一"
+  ],
+  "values": [
+    "8.5",
+    "6.0",
+    "4.5"
+  ],
+  "basis": "窗口",
+  "groups": [
+    "调整前",
+    "调整后"
+  ],
+  "second": [
+    "4.0",
+    "6.0",
+    "5.5"
+  ],
+  "illustrative": true,
+  "theme": "scholar"
+}

@@ -16,6 +16,17 @@ The [English search page](https://2011185725jk-ctrl.github.io/write-competition-
 
 Install the full skill in Codex or Antigravity to retrieve original files, check the official template and format an illustrated Word draft.
 
+### From a project brief to an illustrated manuscript
+
+[Open the three-page engineering example](https://2011185725jk-ctrl.github.io/write-competition-application/figures/) or [download its editable Word file](https://2011185725jk-ctrl.github.io/write-competition-application/figures/illustrated-example.docx). In the [English exercise](examples/pipe-trial.md), a pipe wall description becomes a cutaway with three labeled thicknesses. The next section shows a three-point bending fixture. The drawings are local, original schematics. They cannot establish that an experiment took place.
+
+```bash
+python scripts/prepare_submission.py examples/pipe-trial.md --out ../pipe-demo
+python scripts/illustrate_docx.py your-manuscript.docx --out ../figures
+```
+
+Open `index.html` for the graphics, their JSON recipes and the page proof. Existing Word documents produce a separate figure pack by default. Use `--free-layout` only for your own editable manuscript when the event permits insertion. Approved photos and manual figures take priority. Fixed templates, evidence and private material need separate review. [Figure options and restrictions](references/original-graphics.md)
+
 [Look up 9,183 award records in China](https://2011185725jk-ctrl.github.io/write-competition-application/awards/) by institution or topic. The [same title, two awards](https://2011185725jk-ctrl.github.io/write-competition-application/awards/#compare) example shows why the event and edition matter. Open the source list at its PDF page or save up to eight records as a Word worksheet. The award index and its controls are in Chinese.
 
 [Browse five editable Word examples](https://2011185725jk-ctrl.github.io/write-competition-application/samples/) including a three-page application, an illustrated engineering trial and a break-even analysis. The free-layout engine chooses a style from the material. You can override it or use a monochrome version for print. Locked competition forms keep their layout.

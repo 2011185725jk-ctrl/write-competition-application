@@ -133,6 +133,39 @@ def write_index(out: Path, report: dict) -> None:
                 f'<p class="meta">{details}</p>{notes}</div>{footer}</article>')
 
     nav, sections = [], []
+    graphics=report.get("generated_visuals",[])
+    if graphics:
+        heading=tr("按项目绘制","Original visualizations")
+        nav.append(f'<a href="#original">{heading} · {len(graphics)}</a>')
+        sections.append(f'<h2 id="original">{heading}</h2>')
+        sections.append('<p>'+tr("图形在本地生成。示意图不能用作实拍或实验证据，投稿前请复核名称、数值、授权和赛事规则。",
+                        "Drawn locally. These are not photographs or proof of results. Review labels, data, permissions and event rules.")+'</p>')
+        sections.append('<div class="grid">')
+        for row in graphics:
+            url=relative(root,row.get("path"))
+            recipe=relative(root,row.get("recipe"))
+            if not url or not recipe:
+                continue
+            spare=tr("备选图 · 避免孤页","Spare · short last page") if row.get("spare_reason")=="short_tail" else tr("备选图 · 超出页数","Spare · page limit")
+            if row.get("spare_reason")=="pack":
+                spare=tr("独立配图 · 原稿未改动","Standalone · original unchanged")
+            flag=tr("已排入正文","In document") if row.get("included") else spare
+            sections.append(f'<article><a href="{url}"><img src="{url}" alt="{text(row.get("alt"))}"></a>'
+                            f'<div class="info"><p class="status">{flag} · {text(row.get("section"))}</p>'
+                            f'<h3>{text(row.get("title"))}</h3><p>{text(row.get("width"))} × {text(row.get("height"))} px</p></div>'
+                            f'<footer><a href="{url}">PNG</a><a href="{recipe}">{tr("重绘参数","Recipe")} · JSON</a></footer></article>')
+        sections.append('</div>')
+    if report.get("visual_notes"):
+        reasons={"insufficient_or_ambiguous_description":"结构、部件关系或实验布置尚不明确。请核对原文。",
+                 "flat_only":"按规则只保留平面图。","duplicate":"已绘制相同内容。","figure_limit":"已达图数上限。",
+                 "short_tail":"流程已写在原文中，移出重复配图可避免末页仅剩几行。图文件已保留。",
+                 "page_limit":"受页数限制，保留为备选图。","insufficient_print_area":"图位过小或达不到印刷清晰度。"}
+        sections.append("<h2>"+tr("配图取舍","Figure review")+"</h2><ul>")
+        for note in report["visual_notes"]:
+            why=note["reason"]
+            explanation=reasons.get(why,why) if zh else why.replace("_"," ")
+            sections.append(f'<li>{tr("内容块","Block")} {int(note["block"])+1} · {text(explanation)}</li>')
+        sections.append("</ul>")
     for role, heading in [("image", tr("图片", "Images")), ("winner", tr("作品参考", "Reference entries")),
                           ("template", tr("模板", "Templates")), ("issues", tr("待核对", "Needs review"))]:
         issues = role == "issues"
@@ -147,7 +180,7 @@ def write_index(out: Path, report: dict) -> None:
         else:
             cards = "".join(card(r) for r in rows)
             sections.append(f'<div class="{"grid" if role == "image" else "docs"}">{cards}</div>')
-    if not files:
+    if not files and not graphics:
         parts.append(f'<p>{tr("暂无已保存的素材。", "No material files saved.")}</p>')
     if nav:
         parts.append(f'<nav>{"".join(nav)}</nav>')

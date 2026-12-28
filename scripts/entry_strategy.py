@@ -354,8 +354,11 @@ def check_limits(job, spec, report):
     if (rules.get("allow_images") is False and count) or count > rules.get("max_figures", count):
         problems.append("Existing figures exceed the supplied limit")
     if not job.get("template_fill") and rules.get("allow_depth") is False and any(
-            b.get("spec", {}).get("kind") in ("depth_layers", "isometric_layers") for b in figures):
+              b.get("spec", {}).get("kind") in ("depth_layers", "isometric_layers","cutaway","equipment","experiment") for b in figures):
         problems.append("An explicit dimensional diagram conflicts with the supplied flat-only rule")
+    if not job.get("template_fill") and rules.get("allow_generated") is False and any(
+            b.get("type")=="diagram" for b in figures):
+        problems.append("An explicit diagram conflicts with the restriction on generated illustrations")
     if rules.get("section_order") and not job.get("template_fill"):
         expected = rules["section_order"]
         actual = [purpose(b) for b in spec.get("blocks", []) if b.get("type") in ("heading1", "chapter_header")]
@@ -381,7 +384,7 @@ def adapt(job, spec, files, out, language):
     for key in ("max_pages", "max_figures", "min_ppi"):
         if key in rules and (type(rules[key]) is not int or rules[key] < (0 if key == "max_figures" else 1)):
             raise ValueError("Invalid rule " + key)
-    for key in ("allow_images", "allow_depth", "locked_layout", "monochrome"):
+    for key in ("allow_images", "allow_depth", "allow_generated", "locked_layout", "monochrome"):
         if key in rules and type(rules[key]) is not bool:
             raise ValueError("Invalid rule " + key)
     event = job.get("event", "")
@@ -461,6 +464,10 @@ def adapt(job, spec, files, out, language):
         layout["depth"] = False
     if rules.get("allow_images") is False:
         layout["max_figures"] = 0
+    if rules.get("allow_generated") is False:
+        layout["auto_visuals"] = False
+    from figure_plan import apply_decoration_limits
+    apply_decoration_limits(result,rules)
     if "max_figures" in rules:
         manual = sum(len(b["items"]) if b.get("type") == "figure_pair" else 1
                      for b in blocks if b.get("type") in {"diagram", "figure", "figure_pair"})

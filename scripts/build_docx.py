@@ -791,7 +791,13 @@ def render_block(
     btype = block.get("type", "paragraph")
 
     if btype == "page_break":
-        doc.add_page_break()
+        # The break must not consume an extra line at the foot of a figure-heavy page.
+        p=doc.add_paragraph()
+        p.paragraph_format.space_before=Pt(0)
+        p.paragraph_format.space_after=Pt(0)
+        p.paragraph_format.line_spacing=Pt(1)
+        from docx.enum.text import WD_BREAK
+        p.add_run().add_break(WD_BREAK.PAGE)
         return
 
     if btype == "chapter_header":
@@ -836,7 +842,8 @@ def render_block(
             set_run_font(sp_p.add_run(subtitle), b_font, 9.5, theme["muted"])
         gap = doc.add_paragraph()
         gap.paragraph_format.space_before = Pt(0)
-        gap.paragraph_format.space_after = Pt(6)
+        gap.paragraph_format.line_spacing = Pt(5)
+        gap.paragraph_format.space_after = Pt(4)
         gap.paragraph_format.keep_with_next = True
         return
 
@@ -1260,13 +1267,23 @@ def render_block(
         return
 
     if btype == "diagram":
-        from generate_diagrams import generate_diagram
         dspec = dict(block.get("spec", {}))
         dspec.setdefault("theme", active_theme_name)
         width_cm = min(float(block.get("width_cm", usable_w * 0.96)), usable_w)
         with tempfile.TemporaryDirectory() as td:
             img_file = Path(td) / "diagram.png"
-            generate_diagram(dspec, img_file, theme=active_theme_name, font=h_font)
+            from original_graphics import FigureError, KINDS, generate
+            if dspec.get("kind") in KINDS:
+                try:
+                    generate(dspec, img_file, active_theme_name, h_font)
+                except FigureError as exc:
+                    if not block.get("optional"):
+                        raise
+                    print(f"Skipped illustration {block.get('id')}: {exc}",file=sys.stderr)
+                    return
+            else:
+                from generate_diagrams import generate_diagram
+                generate_diagram(dspec, img_file, theme=active_theme_name, font=h_font)
             render_figures(doc, {**block, "type":"figure", "path":str(img_file), "width_cm":width_cm},
                            theme, b_font, usable_w, base_dir, max_image_px)
         return
@@ -1280,6 +1297,14 @@ def render_block(
 
 def build_document(spec: dict[str, Any], out_path: Path, base_dir: Path) -> None:
     keep_fonts = any(k in spec for k in ("heading_font", "body_font", "preset"))
+    if (spec.get("auto_visuals",True) and spec.get("illustrate",True)) or spec.get("learning"):
+        from figure_plan import plan
+        rules=(spec.get("learning") or {}).get("rules") or {}
+        if rules.get("locked_layout") or spec.get("template_fill"):
+            raise ValueError("Use template_copy for an official locked template")
+        spec, _, skipped = plan(spec,spec.get("layout"),rules)
+        for row in skipped:
+            print(f"Figure review · block {row['block']}: {row['reason']}",file=sys.stderr)
     spec = document_defaults(spec)
     style_name = spec["document_style"]
     chosen = STYLES[style_name]
@@ -1385,6 +1410,7 @@ def main() -> int:
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--style", choices=["auto", *STYLES], help="按本次任务指定版式")
+    parser.add_argument("--no-auto-visuals", action="store_true", help="保留手工图位，关闭自动绘制")
     args = parser.parse_args()
     spec_path = args.spec.resolve()
     spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
@@ -1395,6 +1421,8 @@ def main() -> int:
     if args.style:
         spec["document_style"] = args.style
         spec.pop("theme", None)
+    if args.no_auto_visuals:
+        spec["auto_visuals"]=False
     build_document(spec, args.output.resolve(), spec_path.parent)
     out = args.output.resolve()
     print(json.dumps({

@@ -1,0 +1,9 @@
+{
+  "kind": "experiment",
+  "model": "impact",
+  "language": "zh",
+  "theme": "technical",
+  "title": "试样放置与落锤位置",
+  "sample": "圆柱试样",
+  "round_sample": true
+}

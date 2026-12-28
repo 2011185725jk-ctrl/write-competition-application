@@ -1,11 +1,27 @@
 <h1 align="center">竞赛助手</h1>
 <p align="center"><a href="https://2011185725jk-ctrl.github.io/campus-competition-search/"><strong>免安装查资料 → 赛寻 · 大学生竞赛资料搜索</strong></a></p>
 
-<p align="center">查挑战杯和国创赛获奖名单，读往届原稿，按自己的材料排一份 Word。</p>
+<p align="center">查获奖出处，读往届原稿，用自己的材料画图、排版、交付 Word。</p>
 
 <p align="center">
   <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/awards/">查获奖名单</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/">按选题找作品</a> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/samples/">看 Word 样张</a> &ensp; / &ensp; <a href="#安装">安装 Skill</a> &ensp; / &ensp; <a href="README.en.md">English</a>
 </p>
+
+## 先翻三页项目书
+
+给手持检测仪换一块背垫，怎么说明它装在哪、里面有几层、怎么测？第一张图留出读数和握持的位置，第二页切开背垫、摆好压板，最后把三个力值放在同一条刻度上。
+
+[![手持检测仪的三页工程样张，包含外观、剖面、压缩试验和模拟数据对照](https://2011185725jk-ctrl.github.io/write-competition-application/figures/spread.png)](https://2011185725jk-ctrl.github.io/write-competition-application/figures/)
+
+**[放大看四类图](https://2011185725jk-ctrl.github.io/write-competition-application/figures/)**　[下载 Word](https://2011185725jk-ctrl.github.io/write-competition-application/figures/illustrated-example.docx)　[直接读 PDF](https://2011185725jk-ctrl.github.io/write-competition-application/figures/illustrated-example.pdf)　[下载 15 张图和重绘参数](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.5.0/original-figures.zip)　[看原始输入](examples/illustrated-job.json)
+
+安装后，把自己的稿子交给助手就能这样说。
+
+> 按我给的层序画剖面，把实验装置放在方法旁边。原图和数据都保留，不确定的地方先空着。给我 Word、逐页预览和能单独修改的图。
+
+图在本地绘制，附 PNG 和重绘参数。已有 Word 默认只出图包，允许自由排版时另存副本。样张使用虚构项目和模拟读数，图里注明了哪些是方案示意。也可以直接[试一段测温记录或校园调研](references/original-graphics.md)。
+
+## 查奖项，先对上比赛和届次
 
 > 同一个项目，有人说拿了金奖，也有人说拿了银奖。引用哪个？
 

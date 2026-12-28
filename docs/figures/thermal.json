@@ -1,0 +1,13 @@
+{
+  "language": "zh",
+  "kind": "experiment",
+  "model": "thermal",
+  "water": true,
+  "jacket": true,
+  "groups": [
+    "未加保温套",
+    "加装保温套"
+  ],
+  "title": "测温对照",
+  "theme": "scholar"
+}

@@ -150,7 +150,7 @@ def build_guides(folder, rows, mark):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(page(slug, sources, mark, css).encode())
         locations.append(BASE + slug + "/")
-    locations.extend([BASE + "awards/", BASE + "samples/"])
+    locations.extend([BASE + "awards/", BASE + "samples/", BASE + "figures/"])
     body = "".join(f"  <url><loc>{escape(loc)}</loc></url>\n" for loc in locations)
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

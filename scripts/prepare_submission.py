@@ -18,7 +18,7 @@ if __name__ == "__main__" and sys.platform == "win32" and sys.path[:1] == [""]:
 
 from acquire_materials import acquire, add_file, issues, read_json, safe_page
 from audit_docx_layout import audit_docx, audit_pdf
-from auto_illustrate import illustrate, strings
+from auto_illustrate import strings
 from build_docx import build_document
 from document_style import STYLES
 from material_index import write_index
@@ -31,6 +31,47 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def plain_blocks(content):
+    """Simple UTF-8 input. Recognize ordinary Markdown pipe tables without loading links or embeds."""
+    lines=[s.strip() for s in content.splitlines()]
+    blocks=[]
+    def cells(s):
+        return [c.strip() for c in s[1:-1].split("|")] if s.startswith("|") and s.endswith("|") and "\\|" not in s else []
+    i=0
+    code=False
+    while i<len(lines):
+        line=lines[i]
+        i+=1
+        if not line:
+            continue
+        if line.startswith(("\x60\x60\x60","~~~")):
+            code=not code
+            blocks.append({"type":"paragraph","text":line,"illustrate":False})
+            continue
+        if code or line.startswith((">", "![")):
+            blocks.append({"type":"paragraph","text":line,"illustrate":False})
+            continue
+        heading=re.fullmatch(r"(#{1,3})\s+(.+)",line)
+        if heading:
+            blocks.append({"type":"heading"+str(len(heading[1])),"text":heading[2]})
+            continue
+        head=cells(line)
+        if 2<=len(head)<=8 and i+1<len(lines):
+            separator=cells(lines[i])
+            if len(separator)==len(head) and all(re.fullmatch(r":?-{3,}:?",s) for s in separator):
+                j=i+1
+                rows=[]
+                while j<len(lines) and cells(lines[j]):
+                    rows.append(cells(lines[j]))
+                    j+=1
+                if rows and all(len(row)==len(head) for row in rows):
+                    blocks.append({"type":"table","headers":head,"rows":rows})
+                    i=j
+                    continue
+        blocks.append({"type":"paragraph","text":line})
+    return blocks
+
+
 def project_spec(job, base):
     source = job.get("project", {})
     if isinstance(source, str):
@@ -39,14 +80,7 @@ def project_spec(job, base):
         if path.suffix.lower() == ".json":
             source = read_json(path)
         elif path.suffix.lower() in {".txt", ".md"}:
-            blocks = []
-            for line in path.read_text(encoding="utf-8-sig").splitlines():
-                line = line.strip()
-                if line:
-                    heading = re.fullmatch(r"(#{1,3})\s+(.+)", line)
-                    blocks.append({"type": "heading" + str(len(heading[1])), "text": heading[2]}
-                                  if heading else {"type": "paragraph", "text": line})
-            source = {"blocks": blocks}
+            source = {"blocks":plain_blocks(path.read_text(encoding="utf-8-sig"))}
         else:
             raise ValueError("Use a build-spec JSON or UTF-8 Markdown/text for a free-layout draft")
     spec = deepcopy(source)
@@ -109,13 +143,13 @@ def review(files, notes):
         row["visual_note"] = True
 
 
-def compose(spec, layout, out, report):
+def compose(spec, layout, out, report, rules=None, render=False):
+    from figure_export import allocate, fit_pages, materialize, materialized_copy
+    rules=rules or {}
     photos = {r["id"]: r for r in report["files"] if r["role"] == "image"}
     local = [dict(r, path=str(out / r["path"])) for r in photos.values()]
-    result, placements = illustrate(spec, local, layout)
-    report["placements"] = placements
-    report["figure_count"] = sum(2 if b["type"] == "figure_pair" else 1 for b in result["blocks"]
-                                 if b.get("type") in {"figure", "figure_pair", "diagram"})
+    result, placements, originals, notes = allocate(spec, local, layout, rules)
+    generated=materialize(result, originals, notes, out)
     ids = {p["id"] for p in placements}
     for block in result["blocks"]:
         uid = block.get("id")
@@ -134,19 +168,39 @@ def compose(spec, layout, out, report):
             block["source_url"] = page
             block["license_url"] = safe_page(row.get("license_url"))
             block["link_language"] = report["language"]
+    verified=False
+    if render and generated:
+        try:
+            review_notes,verified=fit_pages(result,generated,out,rules.get("max_pages"),build_document,
+                                            export_pdf,layout.get("tidy_pages",True))
+            notes.extend(review_notes)
+        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+            issues(report,"page_fit",exc)
+    report["generated_visuals"]=generated
+    report["visual_notes"]=notes
+    auto=[r for r in generated if r["included"] and r["input"]!="manual"]
+    report["placements"] = sorted(placements+auto,key=lambda r:r["after_block"])
+    report["figure_count"] = sum(2 if b["type"] == "figure_pair" else 1 for b in result["blocks"]
+                                 if b.get("type") in {"figure", "figure_pair", "diagram"})
     save(out / "illustrated.json", result)
-    build_document(result, out / "draft.docx", out)
+    if not verified:
+        build_document(materialized_copy(result,generated), out / "draft.docx", out)
     report["outputs"].extend(["draft.docx", "illustrated.json"])
     report["docx_audit"] = audit_docx(out / "draft.docx", 20)
+    return verified
 
 
-def preview(out, report):
+def export_pdf(doc,pdf):
+    if export_with_libreoffice(doc,pdf):
+        return True
+    return export_with_word_com(doc,pdf)[0]
+
+
+def preview(out, report, verified=False):
     doc, pdf = out / "draft.docx", out / "draft.pdf"
     try:
-        if not export_with_libreoffice(doc, pdf):
-            success, _ = export_with_word_com(doc, pdf)
-            if not success:
-                raise ValueError("PDF unavailable. Use LibreOffice or Windows Word for the page review.")
+        if not verified and not export_pdf(doc,pdf):
+            raise ValueError("PDF unavailable. Use LibreOffice or Windows Word for the page review.")
         report["outputs"].append(pdf.name)
         report["pdf_audit"] = audit_pdf(pdf, 20)
         pages = render_pdf_to_pngs(pdf, out / "pages", dpi=115)
@@ -155,10 +209,16 @@ def preview(out, report):
         issues(report, "render", exc)
 
 
-def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False, style=None):
-    job = read_json(job_path)
+def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False, style=None, no_auto_visuals=False):
+    if job_path.suffix.lower() in {".md",".txt"}:
+        job={"project":job_path.name,"case_library":False}
+        offline=True
+    else:
+        job = read_json(job_path)
     base, out = job_path.resolve().parent, out.resolve()
     spec = project_spec(job, base)
+    if no_auto_visuals:
+        spec["auto_visuals"]=False
     if style is not None:
         if style != "auto" and style not in STYLES:
             raise ValueError("Unsupported document style")
@@ -213,9 +273,9 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
             issues(report, "rules", "Layout locked. Map the official template before typesetting.")
             report["incomplete"] = True
         elif not materials_only and spec.get("blocks"):
-            compose(spec, layout, out, report)
+            verified=compose(spec, layout, out, report, (job.get("learning") or {}).get("rules"), render)
             if render:
-                preview(out, report)
+                preview(out, report, verified)
                 if not report.get("pages"):
                     report["incomplete"] = True
         if not materials_only and not report["placements"] and job.get("require_placement"):
@@ -250,16 +310,18 @@ def main():
     parser.add_argument("--offline", action="store_true", help="Read only explicit local inputs")
     parser.add_argument("--reuse", type=Path, help="Use a previous local manifest instead of searching or downloading")
     parser.add_argument("--no-pdf", action="store_true", help="Skip PDF/page preview for the free-layout draft")
+    parser.add_argument("--no-auto-visuals", action="store_true", help="Keep existing images and manual diagrams, skip inferred drawings")
     parser.add_argument("--style", choices=("auto", *STYLES), help="Free-layout documents only. A fixed template takes precedence.")
     parser.add_argument("--materials-only", action="store_true", help="Collect and inspect files without typesetting")
     args = parser.parse_args()
     try:
-        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only, args.style)
+        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only, args.style, args.no_auto_visuals)
     except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     print(json.dumps({"index": str(args.out / "index.html"),
                       "saved": Counter(f["role"] for f in result["files"]),
-                      "placed": len(result["placements"]), "outputs": result["outputs"],
+                      "placed": len(result["placements"]), "originals":len(result.get("generated_visuals",[])),
+                      "outputs": result["outputs"],
                       "issues": len(result["issues"]), "incomplete": result.get("incomplete", False)},
                      ensure_ascii=False, indent=2))
     return 2 if result.get("incomplete") else 0
