@@ -22,6 +22,7 @@ from case_catalog_ui import write_catalog
 from case_match import body_terms, rank, readable_terms
 from entry_strategy import ROUTES, checked_record, material_kind
 from material_download import fetch_bytes
+from job_paths import JobPaths
 from source_files import discover
 from winner_profile import profile
 from case_study import SUPPORT, guide_path, reviewed_span, save_selected, study, write_study
@@ -490,7 +491,8 @@ def use_library(job, base, spec, out, report, local_only):
     location = options.get("path", "case-library")
     if not isinstance(location, str) or not location or location.replace("\\", "/").startswith("//"):
         raise ValueError("Expected a local case library path")
-    root = (base / location).resolve()
+    scope = JobPaths.for_job(base)
+    root = scope.library(location)
     if "case_library" not in job and not (root / DB).is_file():
         return ""
     days = options.get("update_after_days")
@@ -500,9 +502,11 @@ def use_library(job, base, spec, out, report, local_only):
     # auto-ingest and one-off imports never postpone the next online refresh.
     if days is not None and not local_only:
         source = options.get("source")
-        path = (base / source).resolve() if source else PACK
+        path = scope.input(source) if source else PACK
         bundle = read_json(path) if source else package(options.get("pack", "all"))
         marker = root / ("refresh-" + digest(encode(bundle).encode())[:20] + ".json")
+        if marker.is_symlink():
+            raise ValueError("Unexpected case library marker link")
         age = ((datetime.now(timezone.utc) - datetime.fromisoformat(read_json(marker)["time"])).days
                if marker.is_file() else None)
         if age is None or age >= days or age < 0 or not (root / DB).exists():

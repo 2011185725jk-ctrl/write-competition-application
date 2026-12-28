@@ -21,6 +21,7 @@ from audit_docx_layout import audit_docx, audit_pdf
 from auto_illustrate import strings
 from build_docx import build_document
 from document_style import STYLES
+from job_paths import JobPaths
 from material_index import write_index
 from pdf_utils import render_pdf_to_pngs
 from render_pdf_preview import export_with_libreoffice, export_with_word_com
@@ -73,9 +74,11 @@ def plain_blocks(content):
 
 
 def project_spec(job, base):
+    scope = JobPaths.for_job(base)
+    base = scope.root
     source = job.get("project", {})
     if isinstance(source, str):
-        path = (base / source).resolve()
+        path = scope.input(source)
         base = path.parent
         if path.suffix.lower() == ".json":
             source = read_json(path)
@@ -89,7 +92,7 @@ def project_spec(job, base):
     for block in spec.get("blocks", []):
         if block.get("type") in ("figure", "figure_pair"):
             for image in block.get("items", [block]):
-                image["path"] = str((base / image["path"]).resolve())
+                image["path"] = str(scope.input(image["path"], relative_to=base))
                 image["sha256"] = hashlib.sha256(Path(image["path"]).read_bytes()).hexdigest()
     return spec
 
@@ -209,13 +212,15 @@ def preview(out, report, verified=False):
         issues(report, "render", exc)
 
 
-def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False, style=None, no_auto_visuals=False):
+def run(job_path, out, offline=False, reuse_path=None, render=True, materials_only=False, style=None, no_auto_visuals=False, *,
+        input_dirs=(), library_dir=None):
     if job_path.suffix.lower() in {".md",".txt"}:
         job={"project":job_path.name,"case_library":False}
         offline=True
     else:
         job = read_json(job_path)
-    base, out = job_path.resolve().parent, out.resolve()
+    base = JobPaths(job_path.resolve().parent, input_dirs, library_dir)
+    out = out.resolve()
     spec = project_spec(job, base)
     if no_auto_visuals:
         spec["auto_visuals"]=False
@@ -264,7 +269,7 @@ def run(job_path, out, offline=False, reuse_path=None, render=True, materials_on
                 report["incomplete"] = True
         if not materials_only and job.get("template_fill"):
             from template_copy import fill_template
-            target = fill_template(out, report["files"], job["template_fill"], base)
+            target = fill_template(out, report["files"], job["template_fill"], base.root)
             report["outputs"].append(target.name)
             report["placements"] = [{"id": fig["id"], "section": fig["placeholder"]}
                                     for fig in job["template_fill"].get("figures", [])]
@@ -307,6 +312,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--input-dir", action="append", default=[], type=Path,
+                        help="Also allow reads from this selected local folder. Repeat for more folders.")
+    parser.add_argument("--library-dir", type=Path,
+                        help="Explicit local case library location, overriding the job path (may write)")
     parser.add_argument("--offline", action="store_true", help="Read only explicit local inputs")
     parser.add_argument("--reuse", type=Path, help="Use a previous local manifest instead of searching or downloading")
     parser.add_argument("--no-pdf", action="store_true", help="Skip PDF/page preview for the free-layout draft")
@@ -315,7 +324,8 @@ def main():
     parser.add_argument("--materials-only", action="store_true", help="Collect and inspect files without typesetting")
     args = parser.parse_args()
     try:
-        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only, args.style, args.no_auto_visuals)
+        result = run(args.job, args.out, args.offline, args.reuse, not args.no_pdf, args.materials_only, args.style, args.no_auto_visuals,
+                     input_dirs=args.input_dir, library_dir=args.library_dir)
     except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     print(json.dumps({"index": str(args.out / "index.html"),

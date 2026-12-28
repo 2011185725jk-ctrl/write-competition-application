@@ -16,6 +16,7 @@ from collect_materials import canonical, collect, IMAGES
 from competition_sources import CATALOG, lookup, normalized
 from material_download import fetch_bytes, store_file, _public_url, _hostname
 from source_files import discover
+from job_paths import JobPaths
 from visual_library import save_preview, sheets
 
 IMAGE_PAGES = {"upload.wikimedia.org": {"commons.wikimedia.org"},
@@ -111,7 +112,7 @@ def issues(report, stage, reason, row=None):
 
 def get_bytes(row, hosts, base):
     if row.get("path"):
-        path = base / row["path"]
+        path = JobPaths.for_job(base).input(row["path"])
         with path.open("rb") as stream:
             data = stream.read(25_000_001)
         if len(data) > 25_000_000:
@@ -257,11 +258,12 @@ def image_list(job, base, report, offline):
     if set(providers) - set(IMAGES) or len(queries) > 6 or any(
             not q.strip() or len(q) > 120 or "://" in q for q in queries):
         raise ValueError("Use image providers and up to six short public search terms")
-    imports = [base / p for p in strings(job.get("catalogs"))]
+    imports = strings(job.get("catalogs"))
     per_query = limit(job, "per_query", 10, 30)
     rows, errors, runs = collect([] if offline else list(dict.fromkeys(providers)), queries, per_query, [])
-    for path in imports:
+    for name in imports:
         try:
+            path = JobPaths.for_job(base).input(name)
             if path.stat().st_size > 15_000_000:
                 raise ValueError("Catalog over 15 MB")
             hits, failures, _ = collect([], [], per_query, [path])

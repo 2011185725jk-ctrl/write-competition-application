@@ -23,7 +23,7 @@
 ```bash
 python scripts/case_library.py sync --library ../case-library
 python scripts/case_library.py match --library ../case-library --job examples/case-match-cn.json
-python scripts/prepare_submission.py examples/case-match.json --materials-only --offline --out ../heat-study
+python scripts/prepare_submission.py examples/case-match.json --library-dir ../case-library --materials-only --offline --out ../heat-study
 ```
 
 第一条需要网络。第二条只在本机查国创赛高教主赛道，明确要求中国国家级。第三条阅读可比的获奖全文，打开 `../heat-study/case-matches.html` 和 `strategy.md`。每次用新输出目录。资料库可以反复使用，双击 `../case-library/index.html` 就能查题目、学校、届次和奖项，名单链接可打开本地 PDF 原页。`--language en` 生成英文目录，也可以在页面切换语言。
@@ -49,7 +49,7 @@ python scripts/prepare_submission.py examples/case-match.json --materials-only -
 
 ```json
 {
-  "path": "../case-library",
+  "path": "case-library",
   "top_k": 3,
   "update_after_days": 7,
   "auto_ingest": true
@@ -65,7 +65,7 @@ python scripts/prepare_submission.py examples/case-match.json --materials-only -
 ## 答辩材料怎么读
 
 ```bash
-python scripts/prepare_submission.py examples/defense-match.json --materials-only --offline --out ../defense-study
+python scripts/prepare_submission.py examples/defense-match.json --library-dir ../case-library --materials-only --offline --out ../defense-study
 ```
 
 先按上面的命令建库。打开 `../defense-study/case-matches.html`。本例限定挑战杯、中国国家级、揭榜挂帅和发榜方核实。预期有两份材料，均出自[北京邮电大学 BUPT-ParCIS 团队](https://github.com/dinosaur666/Challenge-Cup-2025#license)，对应[华为赛题终审名单](https://developer.huaweicloud.com/tags/200035/post_2)的 515501。应显示 0 份可比较的完整书面稿。

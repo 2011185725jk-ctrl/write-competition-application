@@ -29,7 +29,8 @@ class DocumentBackends(unittest.TestCase):
     def test_word_paths_are_data_and_stale_preview_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "team's (A&B) 图.docx"
-            source.write_bytes(b"fixture")
+            from docx import Document
+            Document().save(source)
             target = Path(folder) / "old.pdf"
             target.write_bytes(b"unrelated")
             return_ok = SimpleNamespace(returncode=0, stderr="", stdout="")

@@ -1,5 +1,23 @@
 # 从项目内容到本地素材与配图稿
 
+## 选好项目目录
+
+把任务 JSON 放在本次项目文件夹里。正文、素材、图片索引和库配置默认只读该目录及子目录。项目 JSON 内嵌的图片路径仍按项目 JSON 所在目录解释。预览前会检查 DOCX 包结构和外链，预览只适用于来源可信的文档。
+
+需要跨文件夹使用个人素材时，在启动命令追加 `--input-dir ../photos`。路径相对当前终端，允许多次指定。每一个输入文件都按原路径查找，额外目录只提供读取范围，不会自动扫描。若使用已有共享库，另加 `--library-dir ../case-library`。它会覆盖任务中的库位置，按任务执行查询或更新。模板填写映射仍放在任务目录内。
+
+### 官网暂时打不开
+
+浏览器里已有主办方公开的网页或 PDF 时，可以离线检查。以下示例须将网址和文件名换成对应来源。
+
+```bash
+python scripts/competition_sources.py --page https://example.org/results --saved-html ./results.html --out ./links.json
+python scripts/competition_sources.py --page https://example.org/list.pdf --saved-pdf ./list.pdf --out ./pages.json
+```
+
+两种方式每次只读一个输入。PDF 最大 20 MB，返回页数和文件摘要。`source_check` 会标记网址尚未在线核验，`review` 保持待核对。确认发布方、年份和附件编号后再引用。网页检查仅接受 HTTPS，跳转限同一主机。配置代理时，真实地址经已配置代理连接，合成地址只允许内置目录内的主办方由本地代理代为解析。页面或下载受限时保留来源和缺口，不绕过限制。
+
+
 只用本地材料绘图时，[直接给程序一份 Markdown 或已有 Word](original-graphics.md) 即可。联网任务也只从本项目正文、表格和经确认的参数生成示意。检索到的作品和照片不会自动变成绘图输入。`manifest.json` 的 `generated_visuals` 保存图文件、重绘参数、正文位置和去留原因，与下载清单 `files` 分开。
 
 **用户说“帮我找素材”时，由 Agent 组织检索、下载、看图和交付。** 不让用户写 JSON、整理链接或逐张选图。仅当用户限定只查来源、只做目录或不要下载时，使用[检索工具](collecting-materials.md)并遵守范围。以下命令均从技能根目录执行，任务文件和输出保存在仓库外。一个实际项目只使用同一赛事、同一组别适用的官方模板。

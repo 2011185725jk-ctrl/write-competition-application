@@ -16,12 +16,14 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from pdf_utils import render_pdf_to_pngs
+from material_download import check_preview_input
 
 
 def export_with_libreoffice(docx_path: Path, pdf_path: Path) -> bool:
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
         return False
+    check_preview_input(docx_path)
     out_dir = pdf_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     # Isolate the export so a stale PDF cannot masquerade as the latest render.
@@ -45,6 +47,7 @@ def export_with_word_com(docx_path: Path, pdf_path: Path) -> tuple[bool, str]:
     shell = shutil.which("powershell.exe")
     if not shell:
         return False, "powershell_unavailable"
+    check_preview_input(docx_path)
     ps_script = (
         "$ErrorActionPreference = 'Stop'; "
         "$word = New-Object -ComObject Word.Application; "
@@ -97,14 +100,17 @@ def main() -> int:
 
     engine = None
     error_detail = ""
-    if export_with_libreoffice(docx_path, pdf_path):
-        engine = "libreoffice"
-    else:
-        ok, detail = export_with_word_com(docx_path, pdf_path)
-        if ok:
-            engine = "microsoft_word_com"
+    try:
+        if export_with_libreoffice(docx_path, pdf_path):
+            engine = "libreoffice"
         else:
-            error_detail = detail
+            ok, detail = export_with_word_com(docx_path, pdf_path)
+            if ok:
+                engine = "microsoft_word_com"
+            else:
+                error_detail = detail
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
     result: dict = {
         "docx": str(docx_path),

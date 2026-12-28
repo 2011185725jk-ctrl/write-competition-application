@@ -15,15 +15,20 @@
 
 ## 手动安装和快速体验
 
-保留 Antigravity 使用的 `SKILL.md`，附 Codex 界面元数据。将整个仓库放入你的 Agent 支持的技能目录。下例使用项目级路径。已有克隆在确认本地改动后可用 `git pull --ff-only` 更新。Python 工具建议使用 3.10 以上版本和独立虚拟环境。
+保留 Antigravity 使用的 `SKILL.md`，附 Codex 界面元数据。将整个仓库放入你的 Agent 支持的技能目录。下例使用项目级路径。已有副本请先核对本地改动。若要升级固定版本，请另存备份，再选择目标发布标签。
 
 ```bash
-git clone https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
+git clone --branch v11.6.2 --depth 1 https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
 cd .agents/skills/write-competition-application
-python -m pip install -r requirements.txt
 ```
 
+完整版发布包包含 Python 工具，但安装技能本身无需运行 `pip`、下载获奖作品或读取你的项目。[直接练答辩](https://2011185725jk-ctrl.github.io/write-competition-application/defense/)不需要额外软件。
+
 ### 在独立环境里安装 Python 依赖
+
+下面两组命令任选与你电脑对应的一组。在常规 CPython 3.12 至 3.14 环境，从完整版技能目录运行。`requirements.lock` 固定 15 个依赖，使用 [pip 哈希校验](https://pip.pypa.io/en/stable/topics/secure-installs/)和预编译包。已在 Windows x64、CPython 3.14 验证。清单还包含 PyPI 提供的多种 macOS 和 Linux 文件校验值，未逐平台实测。
+
+若你的平台没有相应的预编译包，请换用受支持的环境。需要保留 Python 3.10 或 3.11 时，可审阅 `requirements.txt` 后在独立环境中手动安装兼容版本。该文件允许浮动版本，没有锁文件的精确校验，不会自动替你切换。
 
 只生成选题清单时，看[免依赖的 Node.js 示例](project-review.md)。使用 Python 工具时，可在单独的工作目录创建环境，下面的示例从完整技能目录运行。用环境自己的 Python，可以省去手动激活。按[社区对安装步骤的建议](https://github.com/2011185725jk-ctrl/write-competition-application/pull/1)补充分平台示例。
 
@@ -31,7 +36,7 @@ Windows PowerShell
 
 ```powershell
 python -m venv ../competition-env
-../competition-env/Scripts/python.exe -m pip install -r requirements.txt
+../competition-env/Scripts/python.exe -m pip install --require-hashes --only-binary=:all: -r requirements.lock
 ../competition-env/Scripts/python.exe -m pip check
 ../competition-env/Scripts/python.exe scripts/quickstart.py
 ```
@@ -40,22 +45,26 @@ macOS / Linux
 
 ```bash
 python3 -m venv ../competition-env
-../competition-env/bin/python -m pip install -r requirements.txt
+../competition-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
 ../competition-env/bin/python -m pip check
 ../competition-env/bin/python scripts/quickstart.py
 ```
 
 已使用独立环境时可沿用。新建环境请选择尚未使用的路径。`pip check` 检查依赖兼容性，运行示例后还应打开生成的 Word 核对图文。PDF 工具使用 [PyMuPDF 的现代导入名](https://pymupdf.readthedocs.io/en/latest/installation.html) `pymupdf`。Windows Word 预览只刷新目录页码，转换期间暂时关闭打开文件时的链接更新并在结束时恢复。对应接口见 [Word 链接设置](https://learn.microsoft.com/en-us/office/vba/api/word.options.updatelinksatopen)和[目录页码更新](https://learn.microsoft.com/en-us/office/vba/api/word.tableofcontents.updatepagenumbers)。
 
+### 读取自己的文件
+
+默认把任务和自己的文件放在同一个项目目录。照片单独存放时，可在运行 `prepare_submission.py` 时追加 `--input-dir ../photos`。共享案例库单独指定 `--library-dir ../case-library`。若官网不支持直接读取，见[在本机核对已保存的官方附件](auto-production.md#官网暂时打不开)。
+
 ### 用下载包安装
 
-从同一个 [GitHub 版本](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest) 下载 `write-competition-application.skill` 和 `SHA256SUMS.txt`。在下载目录运行下列命令，将输出与校验清单中同名文件的值逐字核对。不一致时停止，重新从发布页获取文件。
+从同一个 [GitHub 版本](https://github.com/2011185725jk-ctrl/write-competition-application/releases/tag/v11.6.2) 下载 `write-competition-application.skill` 和 `SHA256SUMS.txt`。在下载目录运行下列命令，将输出与校验清单中同名文件的值逐字核对。不一致时停止，重新从发布页获取文件。
 
 ```bash
 python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('write-competition-application.skill').read_bytes()).hexdigest())"
 ```
 
-`.skill` 是 ZIP 压缩包。用 `python -m zipfile -e write-competition-application.skill competition-unpack` 解压到新目录。将里面含 `SKILL.md`、`requirements.txt`、`scripts`、`references` 和 `examples` 的整个 `write-competition-application` 文件夹放到技能目录。保留已有修改和私有库。进入新技能目录，运行上面的依赖安装命令和 `python scripts/quickstart.py`。缺少项目脚本时请重新取完整包，不要按模块名下载同名依赖。
+`.skill` 是 ZIP 压缩包。用 `python -m zipfile -e write-competition-application.skill competition-unpack` 解压到新目录。将里面含 `SKILL.md`、`requirements.txt`、`scripts`、`references` 和 `examples` 的整个 `write-competition-application` 文件夹放到技能目录。保留已有修改和私有库。需要 Python 工具时，再按上文创建独立环境并运行示例。缺少项目脚本时请重新取完整包，不要按模块名下载同名依赖。
 
 ### 先试一份可编辑的 Word
 

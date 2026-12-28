@@ -6,7 +6,7 @@
   },
   "layout": {"language": "zh"},
   "learning": {"family": "engineering", "levels": ["national"], "track": "揭榜挂帅", "require_official": true},
-  "case_library": {"path": "../../case-library", "event_only": true, "countries": ["CN"], "top_k": 3},
+  "case_library": {"path": "case-library", "event_only": true, "countries": ["CN"], "top_k": 3},
   "max_winners": 0,
   "max_templates": 0,
   "max_images": 0

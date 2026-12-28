@@ -88,14 +88,34 @@ def _remaining(deadline):
     return min(15.0, left)
 
 
-def _connection(host, deadline):
+def _connection(host, deadline, *, organizer_hosts=None):
     proxy, address = _route(host)
     context = ssl.create_default_context()
     if proxy is not None:
-        conn = http.client.HTTPSConnection(proxy.hostname, proxy.port or 80,
-                                            timeout=_remaining(deadline), context=context)
-        conn.set_tunnel(host, 443)
-        return conn
+        # A local synthetic-DNS proxy must resolve hostnames itself. For organizer
+        # inspection that exception is limited to the shipped directory, never
+        # granted by job data or a redirect. Never dial synthetic IPs directly.
+        ip = ipaddress.ip_address(address)
+        synthetic = ip in FAKE_DNS or ip in PAIRED_FAKE_IPV6
+        if synthetic and organizer_hosts is not None and host not in organizer_hosts:
+            raise ValueError("Synthetic DNS requires a known organizer. Use --saved-html for other pages.")
+        if organizer_hosts is None or synthetic:
+            conn = http.client.HTTPSConnection(proxy.hostname, proxy.port or 80,
+                                               timeout=_remaining(deadline), context=context)
+            conn.set_tunnel(host, 443)
+            return conn
+        # Keep the user's proxy. CONNECT to the checked public address and use
+        # the original name for certificate verification, SNI and the Host header.
+        tunnel = http.client.HTTPConnection(proxy.hostname, proxy.port or 80, timeout=_remaining(deadline))
+        tunnel.set_tunnel(address, 443)
+        try:
+            tunnel.connect()
+            conn = http.client.HTTPSConnection(host, timeout=_remaining(deadline), context=context)
+            conn.sock = context.wrap_socket(tunnel.sock, server_hostname=host)
+            return conn
+        finally:
+            # SSLContext.wrap_socket takes ownership of the socket on success.
+            tunnel.close()
     # Pin the validated address, retaining the original host for TLS and HTTP.
     conn = http.client.HTTPSConnection(host, timeout=_remaining(deadline), context=context)
     with socket.create_connection((address, 443), timeout=_remaining(deadline)) as raw:
@@ -123,6 +143,12 @@ def _read(response, max_bytes, deadline):
 
 def fetch_bytes(url: str, allowed_hosts: set[str], max_bytes: int = 25_000_000) -> tuple[bytes, str]:
     """Fetch a public URL, approving each redirect target independently before connecting."""
+    data, final, _headers = fetch_response(url, allowed_hosts, max_bytes)
+    return data, final
+
+
+def fetch_response(url, allowed_hosts, max_bytes, *, organizer_hosts=None):
+    """Bounded HTTPS response and its final headers. Only follow approved hosts."""
     if type(max_bytes) is not int or max_bytes < 1:
         raise ValueError("Supply a positive maximum file size")
     hosts = {_hostname(host) for host in allowed_hosts}
@@ -130,10 +156,13 @@ def fetch_bytes(url: str, allowed_hosts: set[str], max_bytes: int = 25_000_000) 
     for _ in range(4):
         url = _public_url(url, hosts)
         parsed = urlsplit(url)
-        conn = _connection(parsed.hostname, deadline)
+        conn = _connection(parsed.hostname, deadline, organizer_hosts=organizer_hosts)
         try:
             path = parsed.path + ("?" + parsed.query if parsed.query else "")
-            conn.request("GET", path, headers={"User-Agent": AGENT, "Connection": "close"})
+            headers = {"User-Agent": AGENT, "Connection": "close"}
+            if organizer_hosts is not None:
+                headers["Accept"] = "text/html,application/xhtml+xml,application/pdf"
+            conn.request("GET", path, headers=headers)
             with conn.getresponse() as response:
                 if response.status in {301, 302, 303, 307, 308}:
                     new = response.getheader("Location")
@@ -143,7 +172,7 @@ def fetch_bytes(url: str, allowed_hosts: set[str], max_bytes: int = 25_000_000) 
                     continue
                 if response.status != 200:
                     raise OSError(f"Download failed with HTTP {response.status}")
-                return _read(response, max_bytes, deadline), url
+                return _read(response, max_bytes, deadline), url, response.headers
         except http.client.HTTPException as exc:
             raise OSError("Invalid download response") from exc
         finally:
@@ -253,6 +282,19 @@ def _office(data):
         if not (declared and linked):
             raise ValueError("Missing Office package metadata")
         return {"format": kind}
+
+
+def check_preview_input(path: Path) -> None:
+    """Apply the Office package checks before either local preview backend opens the file."""
+    if path.suffix.lower() != ".docx" or not path.is_file() or path.stat().st_size > 100_000_000:
+        raise ValueError("Preview requires a local DOCX of at most 100 MB")
+    try:
+        if _office(path.read_bytes())["format"] != "docx":
+            raise ValueError("Preview requires a Word document")
+    except (ValueError, OSError):
+        raise
+    except Exception as exc:
+        raise ValueError("Unsupported or damaged DOCX. No preview program was started.") from exc
 
 
 def store_file(data: bytes, folder: Path, role: str, min_width: int = 0, min_height: int = 0) -> dict:

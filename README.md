@@ -6,7 +6,7 @@
 
 同样 60 件破损包装，旧方案找出 48 件，新方案找出 57 件。多出来的 9 件，该除以 60，还是 48？
 
-**[先选个答案](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#q=vision)**　[换成我的项目摘要](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#mine)　[下载五题离线包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.6.1/defense-practice.zip)
+**[先选个答案](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#q=vision)**　[换成我的项目摘要](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#mine)　[下载五题离线包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.6.2/defense-practice.zip)
 
 粘贴一段话，或在浏览器里读入 Word。每次练三问，记下没答上来的地方，带一张可编辑的排练单去组会。**无需安装、登录或上传原稿。** 这是本地规则练习，数字和案例都要回到原始材料核对。
 
@@ -78,10 +78,10 @@
 
 ## 安装
 
-只想试一下，直接打开[网页版](https://2011185725jk-ctrl.github.io/write-competition-application/)。需要本地处理时，用 [Skills CLI](https://github.com/vercel-labs/skills) 安装，或[下载完整包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill)后[手动安装](references/commands.md)。
+想先试试，用[一分钟答辩题](https://2011185725jk-ctrl.github.io/write-competition-application/defense/)。需要在自己的项目里用时，选[下载 v11.6.2 完整包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/tag/v11.6.2)并[核对文件](references/commands.md)，或用 [Skills CLI](https://github.com/vercel-labs/skills) 安装下面这个版本。此命令需要 Node.js 22.20 或更高版本。
 
 ```bash
-npx skills add 2011185725jk-ctrl/write-competition-application --skill write-competition-application
+npx skills@1.12.2 add https://github.com/2011185725jk-ctrl/write-competition-application/tree/v11.6.2 --skill write-competition-application
 ```
 
 在安装好的技能目录运行下面一行，就能看到北邮案例的 Word 对照清单。需要 Node.js 18 或更新版本，无需安装额外的包。输出目录请用新名字。
@@ -90,10 +90,10 @@ npx skills add 2011185725jk-ctrl/write-competition-application --skill write-com
 node scripts/review.cjs --demo speed --out ../my-review
 ```
 
-要下载原件、生成示意图和按模板排版，再安装 Python 3.10 或更高版本及依赖。也可以按[系统选择独立环境的安装步骤](references/commands.md#在独立环境里安装-python-依赖)。
+下载原件、绘制示意图和按模板排版需要 Python。按[系统创建独立环境](references/commands.md#在独立环境里安装-python-依赖)，激活后在技能目录执行下面两行。固定版本清单适用于常规 CPython 3.12 至 3.14，旧版 Python 的用法见安装说明。
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
 python scripts/quickstart.py
 ```
 

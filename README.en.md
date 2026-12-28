@@ -43,10 +43,10 @@ Open `index.html` for the graphics, their JSON recipes and the page proof. Exist
 
 ## Installation
 
-Use the [Skills CLI](https://github.com/vercel-labs/skills) or [install a release archive](references/commands.en.md). A [text-only edition](https://github.com/2011185725jk-ctrl/write-competition-application/tree/offline) is available for users who prefer a Markdown worksheet.
+[Verify and install the v11.6.2 archive](references/commands.en.md) or use the [Skills CLI](https://github.com/vercel-labs/skills) command below with Node.js 22.20 or newer. A [text-only edition](https://github.com/2011185725jk-ctrl/write-competition-application/tree/offline) is available for users who prefer a Markdown worksheet.
 
 ```bash
-npx skills add 2011185725jk-ctrl/write-competition-application
+npx skills@1.12.2 add https://github.com/2011185725jk-ctrl/write-competition-application/tree/v11.6.2 --skill write-competition-application
 ```
 
 In the installed skill directory, try an offline example with Node.js 18 or later. Pick a fresh output directory each time.
@@ -55,10 +55,10 @@ In the installed skill directory, try an offline example with Node.js 18 or late
 node scripts/review.cjs --demo speed --lang en --out ../my-review
 ```
 
-[Use a brief of your own](references/project-review.md) or [download the English page](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search-en.html) for offline matching. To download source materials or build an illustrated draft, install Python 3.10 or later and the project dependencies.
+[Use a brief of your own](references/project-review.md) or [download the English page](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/competition-search-en.html) for offline matching. For source downloads and illustrated drafts, use an [isolated environment](references/commands.en.md) with standard CPython 3.12–3.14. Run these commands after activation.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
 python scripts/quickstart.py
 ```
 

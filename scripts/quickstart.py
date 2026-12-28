@@ -133,10 +133,13 @@ def main() -> int:
     try:
         out = quickstart(args.out, args.style)
     except ModuleNotFoundError as exc:
-        requirements = ROOT / "requirements.txt"
+        locked = ROOT / "requirements.lock"
+        use_lock = (3, 12) <= sys.version_info[:2] <= (3, 14) and locked.is_file()
+        requirements = locked if use_lock else ROOT / "requirements.txt"
         external = {"docx", "lxml", "matplotlib", "PIL", "pymupdf", "fitz", "numpy", "mpl_toolkits"}
         if requirements.is_file() and (exc.name or "").split(".")[0] in external:
-            parser.error(f'缺少依赖 {exc.name}。请先运行 python -m pip install -r "{requirements}"')
+            flags = "--require-hashes --only-binary=:all: " if use_lock else ""
+            parser.error(f'缺少依赖 {exc.name}。请在独立环境运行 python -m pip install {flags}-r "{requirements}"')
         parser.error(f"无法导入 {exc.name}。请检查技能目录是否完整、Python 环境是否正确。{RELEASES}")
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         parser.error(str(exc))

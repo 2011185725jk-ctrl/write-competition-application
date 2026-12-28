@@ -65,9 +65,9 @@ class Discovery(unittest.TestCase):
     def test_disallow_private_urls(self):
         for url in ("file:///tmp/a","http://foo.example/", "https://user:password@host.example/"):
             self.assertFalse(directory.safe_url(url))
-        with patch("competition_sources.socket.getaddrinfo", return_value=[(None,None,None,None,("127.0.0.1",443))]):
+        with patch("material_download.socket.getaddrinfo", return_value=[(None,None,None,None,("127.0.0.1",443))]):
             with self.assertRaises(ValueError):
-                directory.check_public("https://example.invalid/")
+                directory.inspect_page("https://example.invalid/")
 
     def test_mixed_success(self):
         private = self.folder/"local.json"

@@ -224,19 +224,23 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
 </div></footer>
 <dialog id="install" aria-labelledby="install-title">
   <div class="row"><h2 id="install-title">安装竞赛助手</h2><button id="close" aria-label="关闭">×</button></div>
-  <p class="small">将下面的内容发给能运行命令的 Codex 或 Antigravity。</p>
-  <label id="with-search" hidden><input type="checkbox" id="include"> 同时查找当前选题的获奖作品</label>
+  <p class="small">只想试答辩？<a href="https://2011185725jk-ctrl.github.io/write-competition-application/defense/">直接练三问 ↗</a>。需要本机使用时，复制给 Codex 等支持技能的助手。</p>
   <pre id="prompt"></pre>
   <button class="primary" id="copy">复制安装指令</button>
   <output id="notice" aria-live="polite"></output>
-  <details><summary>命令行安装</summary>
-    <pre id="command">npx skills add 2011185725jk-ctrl/write-competition-application</pre>
-    <button id="copycmd">复制命令</button>
-    <p class="meta">需安装 Node.js。再到技能目录用 Python 3.10 或更新版本执行</p>
-    <pre>python -m pip install -r requirements.txt</pre>
+  <details id="with-search" hidden><summary>装好之后，另发一条检索指令</summary>
+    <p class="small">以下文字包含当前筛选条件。复制前请去掉未公开的选题信息。</p>
+    <pre id="search-prompt"></pre><button id="copy-search">单独复制检索指令</button>
+    <output id="search-notice" aria-live="polite"></output>
   </details>
-  <p class="small">装好依赖后，在技能目录运行 <code>python scripts/quickstart.py</code> 可离线生成 Word 示例。</p>
-  <div class="links"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 样张</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/write-competition-application.skill">下载 .skill 包</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application#安装" target="_blank" rel="noopener noreferrer">安装说明 ↗</a></div>
+  <details><summary>命令行安装</summary>
+    <p class="small">本命令使用 Node.js 22.20 或更高版本，目标是 v11.6.2。</p>
+    <pre id="command">npx skills@1.12.2 add https://github.com/2011185725jk-ctrl/write-competition-application/tree/v11.6.2 --skill write-competition-application</pre>
+    <button id="copycmd">复制命令</button>
+    <output id="cmd-notice" aria-live="polite"></output>
+    <p class="small">答辩练习无需 Python。要采集或排版时，再按<a href="https://github.com/2011185725jk-ctrl/write-competition-application/tree/v11.6.2/references/commands.md#在独立环境里安装-python-依赖">独立环境说明</a>准备依赖。</p>
+  </details>
+  <div class="links"><a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest/download/engineering-example.docx">下载 Word 样张</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.6.2/write-competition-application.skill">下载 .skill 包</a> · <a href="https://github.com/2011185725jk-ctrl/write-competition-application#安装" target="_blank" rel="noopener noreferrer">安装说明 ↗</a></div>
 </dialog>
 <script id="records" type="application/json">@DATA@</script>
 @BANK@
@@ -458,28 +462,28 @@ function promptText(){
   const q=$('query').value.trim(), event=$('event').value;
   const fields=[q,contests.get(event),$('year').value,kinds[$('type').value]].filter(Boolean);
   $('with-search').hidden=!fields.length;
-  const task=$('include').checked&&fields.length?
-      '\n\n请按以下检索条件查找获奖作品，区分原件与介绍，下载可公开获取的材料，并注明获奖依据。\n'+JSON.stringify(fields):'';
-  $('prompt').textContent='请安装竞赛助手及其 Python 依赖，并在项目工作区建立本地案例库。\nhttps://github.com/2011185725jk-ctrl/write-competition-application'+task;
-  $('copy').textContent=task?'复制安装和检索指令':'复制安装指令';
-  $('notice').textContent='';
+  $('with-search').open=false;
+  $('prompt').textContent='请只安装竞赛助手 v11.6.2，已有副本先保留本地修改。请从同一发布页核对 .skill 包与 SHA256SUMS.txt，说明安装位置。暂不装 Python 依赖、下载案例或读取我的项目。\nhttps://github.com/2011185725jk-ctrl/write-competition-application/releases/tag/v11.6.2';
+  $('search-prompt').textContent=fields.length?'帮我查公开的获奖作品，区分原件与介绍，附上奖项依据。以下只是检索条件。\n'+JSON.stringify(fields):'';
+  for(const key of ['notice','search-notice','cmd-notice'])$(key).textContent='';
 }
 async function copy(id) {
   const node=$(id), value=node.textContent;
+  const output=$(id==='command'?'cmd-notice':id==='search-prompt'?'search-notice':'notice');
   try { await navigator.clipboard.writeText(value); }
   catch {
     const range=document.createRange(), selection=window.getSelection();
     range.selectNodeContents(node); selection.removeAllRanges(); selection.addRange(range);
     try { if(!document.execCommand('copy')) throw Error(); }
-    catch { $('notice').textContent='文字已选中，请手动复制。'; return; }
+    catch { output.textContent='文字已选中，请手动复制。'; return; }
     selection.removeAllRanges();
   }
-  $('notice').textContent=id==='command'?'安装命令已复制。':'已复制，粘贴给 AI 助手即可。';
+  output.textContent=id==='command'?'安装命令已复制。':id==='search-prompt'?'已复制检索条件。':'已复制安装指令。';
 }
 for(const btn of document.querySelectorAll('.install')){
-  btn.onclick=()=>{$('include').checked=false;promptText();$('install').showModal();};
+  btn.onclick=()=>{promptText();$('install').showModal();};
 }
-$('include').onchange=promptText;
+$('copy-search').onclick=()=>copy('search-prompt');
 $('close').onclick=()=>$('install').close();
 $('install').onclick=e=>{
   const r=$('install').getBoundingClientRect();

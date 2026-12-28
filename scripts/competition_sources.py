@@ -3,20 +3,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import ipaddress
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 import re
-import socket
 import unicodedata
 from urllib.parse import unquote, urljoin, urlsplit, urldefrag
-from urllib.request import HTTPRedirectHandler, Request, build_opener, getproxies
+from material_download import fetch_response
 
 from lxml import html
 
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "competition-sources.json"
-USER_AGENT = "CompetitionApplication/7.0 (https://github.com/2011185725jk-ctrl/write-competition-application)"
 # Search hints, not translations of any binding provisions.
 TERMS = {
     "en": ("rules judging criteria", "brief submission template", "past winners archive"),
@@ -102,33 +99,6 @@ def safe_url(url):
         return False
 
 
-def check_public(url):
-    if not safe_url(url):
-        raise ValueError("Expected a public HTTPS URL without tokens or credentials")
-    host = urlsplit(url).hostname
-    # A configured HTTPS proxy resolves its own origin hosts. Only trust exact
-    # organizer domains shipped in this skill in that case, never arbitrary inputs.
-    if getproxies().get("https"):
-        directory = json.loads(CATALOG.read_text(encoding="utf-8"))
-        hosts = {urlsplit(r["url"]).hostname for event in directory
-                 for r in [event, *event["resources"]]}
-        if host in hosts:
-            return
-    addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    if not addresses or any(not ipaddress.ip_address(item[4][0]).is_global for item in addresses):
-        raise ValueError("Non-public host")
-
-
-class OrganizerRedirects(HTTPRedirectHandler):
-    max_redirections = 3
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        check_public(newurl)
-        if urlsplit(newurl).hostname != urlsplit(req.full_url).hostname:
-            raise ValueError(f"Confirm the new organizer domain first: {urlsplit(newurl).hostname}")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
 def classify(text):
     for kind, pattern in PATTERNS.items():
         if re.search(pattern, text, flags=re.I):
@@ -165,36 +135,44 @@ def parse_links(data, base, charset=None):
     return list(records.values())
 
 
+def inspect_pdf(data, final, folder=None, *, access="pdf_opened"):
+    if not data.startswith(b"%PDF-") or len(data) > 20_000_000:
+        raise ValueError("Expected a PDF up to 20 MB")
+    import pymupdf
+    digest = hashlib.sha256(data).hexdigest()
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        if pdf.needs_pass or not pdf.page_count:
+            raise ValueError("Locked or empty PDF")
+        title = (pdf.metadata or {}).get("title") or unquote(urlsplit(final).path.rsplit("/", 1)[-1])
+        item = {"title": title, "page": final, "kind": classify(title) or "document",
+                "access": access, "pages": pdf.page_count, "sha256": digest}
+    if folder is not None:
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"{digest}.pdf"
+        if target.is_symlink():
+            raise ValueError("Unexpected archive link")
+        if not target.exists():
+            with target.open("xb") as stream:
+                stream.write(data)
+        elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+            raise ValueError("Existing file does not match the source")
+        item["local_path"] = str(target)
+    return [item]
+
+
 def inspect_page(url, folder=None):
     # No crawling or auto-following links from a page. Only inspect explicit inputs.
-    check_public(url)
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/pdf"})
-    with build_opener(OrganizerRedirects()).open(request, timeout=18) as response:
-        final = response.geturl()
-        content_type = response.headers.get_content_type()
-        charset = response.headers.get_content_charset()
-        data = response.read(20_000_001)
-    if len(data) > 20_000_000:
-        raise ValueError("Response over 20 MB")
+    if not safe_url(url):
+        raise ValueError("Expected a public HTTPS URL without tokens or credentials")
+    directory = json.loads(CATALOG.read_text(encoding="utf-8"))
+    trusted = {urlsplit(item["url"]).hostname for event in directory
+               for item in [event, *event["resources"]]}
+    data, final, headers = fetch_response(url, {urlsplit(url).hostname}, 20_000_000,
+                                          organizer_hosts=trusted)
+    content_type = headers.get_content_type()
+    charset = headers.get_content_charset()
     if data.startswith(b"%PDF-"):
-        import pymupdf
-        digest = hashlib.sha256(data).hexdigest()
-        with pymupdf.open(stream=data, filetype="pdf") as pdf:
-            if pdf.needs_pass or not pdf.page_count:
-                raise ValueError("Locked or empty PDF")
-            title = (pdf.metadata or {}).get("title") or unquote(urlsplit(final).path.rsplit("/", 1)[-1])
-            item = {"title": title, "page": final, "kind": classify(title) or "document",
-                    "access": "pdf_opened", "pages": pdf.page_count, "sha256": digest}
-        if folder is not None:
-            folder.mkdir(parents=True, exist_ok=True)
-            target = folder / f"{digest}.pdf"
-            if not target.exists():
-                with target.open("xb") as stream:
-                    stream.write(data)
-            elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
-                raise ValueError("Existing file does not match the source")
-            item["local_path"] = str(target)
-        return [item]
+        return inspect_pdf(data, final, folder)
     if content_type not in ("text/html", "application/xhtml+xml") or not data.strip():
         raise ValueError(f"Expected HTML or PDF, received {content_type}")
     if not charset:
@@ -213,14 +191,19 @@ def main():
     p.add_argument("--edition", default="", help="Search hint only, never a verification")
     p.add_argument("--languages", nargs="+", help="e.g. fr en zh")
     p.add_argument("--page", action="append", default=[], help="Explicit public HTTPS landing page or PDF")
-    p.add_argument("--saved-html", type=Path, help="Inspect a saved HTML page offline, with --page as its base URL")
+    saved = p.add_mutually_exclusive_group()
+    saved.add_argument("--saved-pdf", type=Path, help="Inspect a local PDF offline. --page is a user-supplied source hint.")
+    saved.add_argument("--saved-html", type=Path, help="Inspect a saved HTML page offline, with --page as its base URL")
     p.add_argument("--save-pdfs", type=Path, help="Archive explicitly requested public PDFs only")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    if args.saved_html and (len(args.page) != 1 or not safe_url(args.page[0])):
-        p.error("--saved-html requires exactly one public HTTPS --page as base")
-    if args.saved_html and args.out.resolve() == args.saved_html.resolve():
-        p.error("Output cannot overwrite input HTML")
+    local = args.saved_html or args.saved_pdf
+    if local and (len(args.page) != 1 or not safe_url(args.page[0])):
+        p.error("A saved file requires exactly one public HTTPS --page as its source")
+    if local and args.out.resolve() == local.resolve():
+        p.error("Output cannot overwrite input")
+    if local and args.save_pdfs:
+        p.error("--save-pdfs only archives online documents")
     if len(args.page) > 8:
         p.error("Inspect at most eight explicit pages at a time")
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -244,7 +227,11 @@ def main():
             hints = search_hints(args.event,args.edition,["en"],domain)
     for url in dict.fromkeys(args.page):
         try:
-            if args.saved_html:
+            if args.saved_pdf:
+                with args.saved_pdf.open("rb") as stream:
+                    data = stream.read(20_000_001)
+                found = inspect_pdf(data, url, access="saved_pdf")
+            elif args.saved_html:
                 if args.saved_html.stat().st_size > 20_000_000:
                     raise ValueError("HTML file over 20 MB")
                 data = args.saved_html.read_bytes()
@@ -253,10 +240,15 @@ def main():
             else:
                 found = inspect_page(url, args.save_pdfs)
             for row in found:
-                row["provider"] = "organizer_link"
+                row["provider"] = "saved_document" if local else "organizer_link"
+                if local:
+                    row["source_check"] = "user_supplied_url_not_fetched"
                 rows.append(row)
         except Exception as exc:
-            errors.append({"host": urlsplit(url).hostname if safe_url(url) else "(invalid)", "error": str(exc)[:240]})
+            issue = {"host": urlsplit(url).hostname if safe_url(url) else "(invalid)", "error": str(exc)[:240]}
+            if not local and safe_url(url):
+                issue["fallback"] = "If you have a public copy, use --saved-html or --saved-pdf with --page for offline review."
+            errors.append(issue)
     for row in rows:
         row["review"] = "pending"
     result = {"created_utc": datetime.now(timezone.utc).isoformat(), "edition_hint": args.edition,

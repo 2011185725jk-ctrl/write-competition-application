@@ -9,20 +9,37 @@ For a brief review and an editable checklist, [run the standalone Node command](
 Clone the full directory into a skill path supported by your agent. For an agent that reads project-local skills, run the following commands. The tools use Python 3.10 or later. A virtual environment is recommended.
 
 ```bash
-git clone https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
+git clone --branch v11.6.2 --depth 1 https://github.com/2011185725jk-ctrl/write-competition-application.git .agents/skills/write-competition-application
 cd .agents/skills/write-competition-application
-python -m pip install -r requirements.txt
 ```
+
+## Optional Python tools
+
+For a project with an existing virtual environment, activate it before running these commands. On Windows x64 we tested a clean standard CPython 3.14 environment. The lock includes PyPI wheel hashes for standard CPython 3.12–3.14 on common Windows, macOS and Linux systems, subject to availability.
+
+```bash
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip check
+python scripts/quickstart.py
+```
+
+A missing wheel or a hash mismatch stops installation. If an older CPython 3.10 or 3.11 environment is essential, manually review the floating constraints in `requirements.txt` and install them in a separate environment. This alternative does not provide the version and integrity guarantees of the lock. Installing the skill alone does not require installing Python packages, starting a case library, or sharing a project.
+
+### Project files and saved sources
+
+Keep a job and its input files together. For an explicitly chosen folder of additional materials, use `--input-dir ../photos` with `prepare_submission.py`. That directory is read-only for job inputs. Select a separate read/write library with `--library-dir ../case-library`. Both options belong on the command line. Referenced input paths in JSON resolve relative to the job or to the project specification, never relative to the extra folder.
+
+To review a public copy already saved from an organizer, run `python scripts/competition_sources.py --page https://example.org/list.pdf --saved-pdf ./list.pdf --out ./review.json`. Replace the example URL with the original. For a saved HTML page use `--saved-html` instead. The local mode does not contact the site or verify the source URL. Check authorship, publication date and edition separately.
 
 ## Install a release archive
 
-Download `write-competition-application.skill` and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/2011185725jk-ctrl/write-competition-application/releases/latest). Run this in the download directory. If the digest differs from the entry for the archive, stop and fetch it again from the release.
+Download `write-competition-application.skill` and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/2011185725jk-ctrl/write-competition-application/releases/tag/v11.6.2). Run this in the download directory. If the digest differs from the entry for the archive, stop and fetch it again from the release.
 
 ```bash
 python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('write-competition-application.skill').read_bytes()).hexdigest())"
 ```
 
-Extract the ZIP archive into a new folder with `python -m zipfile -e write-competition-application.skill competition-unpack`. Place the enclosed `write-competition-application` folder in the agent's skill directory. Keep local changes and private libraries separate. From the new skill folder, install dependencies as above and run `python scripts/quickstart.py`. If a local script is missing, restore it from the full archive. Never try to install a project module by its name from a package index.
+Extract the ZIP archive into a new folder with `python -m zipfile -e write-competition-application.skill competition-unpack`. Place the enclosed `write-competition-application` folder in the agent's skill directory. Keep local changes and private libraries separate. If you need the Python tools, set up the separate environment above and run the offline example. If a local script is missing, restore it from the full archive. Never try to install a project module by its name from a package index.
 
 ## Choose a Word layout
 
