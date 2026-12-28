@@ -6,7 +6,7 @@
 
 同样 60 件破损包装，旧方案找出 48 件，新方案找出 57 件。多出来的 9 件，该除以 60，还是 48？
 
-**[先选个答案](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#q=vision)**　[换成我的项目摘要](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#mine)　[下载五题离线包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.6.0/defense-practice.zip)
+**[先选个答案](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#q=vision)**　[换成我的项目摘要](https://2011185725jk-ctrl.github.io/write-competition-application/defense/#mine)　[下载五题离线包](https://github.com/2011185725jk-ctrl/write-competition-application/releases/download/v11.6.1/defense-practice.zip)
 
 粘贴一段话，或在浏览器里读入 Word。每次练三问，记下没答上来的地方，带一张可编辑的排练单去组会。**无需安装、登录或上传原稿。** 这是本地规则练习，数字和案例都要回到原始材料核对。
 

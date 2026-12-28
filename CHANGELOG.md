@@ -1,5 +1,10 @@
 # Changelog
 
+## v11.6.1
+
+- 更正 2025 M3 数模赛亚军论文的阅读提示。第 17928 队讨论的是住房条件和脆弱性评分，旧导读误写成了高温预警阈值。
+- 为三份公开论文补上 PDF 页码和图号。对照模拟次数、单项变量和预测范围时，请区分模型输出与实测验证。查阅 [SIAM 发布的原文](https://m3challenge.siam.org/resources/archives/2025-year-at-a-glance/2025-winning-solutions/)。
+
 ## v11.6.0
 
 - [答辩三问](https://2011185725jk-ctrl.github.io/write-competition-application/defense/)可在本机读入摘要，按工程、调查、商业计划、建模和设计等方向练习，计时、记笔记并下载 Word。网页仅按规则提示，不判定数据真伪。
