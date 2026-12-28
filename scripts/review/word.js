@@ -251,6 +251,40 @@ const layouts=typeof module!=='undefined'&&module.exports?require('./layout.js')
       return body;
     });
   }
-  return {build,buildAwards,styleFor,awardStyle};
+  function buildDefense({review,notes=[],include=false,style='auto',sample=false,reference=null}){
+    if(!review||review.rows.length!==3)throw Error('Three rehearsal questions required.');
+    const theme=layouts.describe({style,subject:review.subject});
+    const {ink,accent,muted}=theme,first=review.rows[0];
+    return compose(theme,'zh',({run,text,paragraph,hyperlink,grid,title,section,masthead,br,rule})=>{
+      const body=[
+        masthead('竞赛助手     /     答辩排练单',review.label+'     /     '+(sample?'虚构练习':'组内使用')),
+        title(first.question),
+        paragraph(run('每轮 60 秒    ',true,accent,21,theme.latin)+run('先说结论，再报证据，最后说清适用范围。',false,muted,21),'Caption')
+      ];
+      if(include&&first.quote)body.push(text('原句　'+first.quote,'Compact'));
+      if(include&&first.fact)body.push(paragraph(run(first.fact,true,accent,23),'Compact'));
+      body.push(section(1,'轮流提问'));
+      const rows=review.rows.map((r,i)=>[
+        run(String(i+1).padStart(2,'0')+'   '+r.name,true,ink,21,theme.latin),
+        run(r.question),run(r.guide)
+      ]);
+      body.push(grid([1780,3280,4300],['关注点','队友问','回答时核对'],rows,{notes:true,compact:true}));
+      body.push(section(2,'把回答落到一条记录上'));
+      const fields=review.rows.map((r,i)=>[
+        run(r.name,true,ink,21,theme.latin),
+        notes[i]?run(String(notes[i]).slice(0,100)):run(' ')+br+run(' '),
+        run(' ')+br+run(' ')
+      ]);
+      body.push(grid([1780,4880,2700],['关注点','我的回答或待补内容','附件页码或责任人'],fields,{notes:true,compact:true}));
+      if(reference&&/^[a-zA-Z0-9._-]+$/.test(reference.id)){
+        const url='https://2011185725jk-ctrl.github.io/write-competition-application/#case-'+reference.id;
+        body.push(paragraph(run('对读练习    ',true,accent,20,theme.latin)+
+          hyperlink('打开公开案例',url)+run('    对照它的材料类型和论据，勿把他人的结果写成自己的成果。',false,muted,20),'Fine'));
+      }
+      body.push(paragraph(run((sample?'本页基于虚构示例。':'')+'本地规则生成练习题，结论和数字请回到原始记录核对。'+(include?'分享前检查原句和笔记。':'已省略原句和复算数值。'),false,muted,19),'Endnote',rule('top',theme.line,4,6)));
+      return body;
+    });
+  }
+  return {build,buildAwards,buildDefense,styleFor,awardStyle};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ReviewDocx;

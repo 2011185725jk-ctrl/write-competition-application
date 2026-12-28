@@ -103,6 +103,9 @@ def main():
     build_guides(ROOT / "docs", rows, MARK)
     build_awards(rows, MARK)
     build_samples()
+    from tools.build_defense import build as build_defense, practice
+    build_defense(MARK)
+    practice()
     html = html.replace("@GUIDES@", list_guides())
     html = html.replace('@MARK@', MARK).replace('@FIGURE@', illustration())
     html = integrate(html, library["projects"], "zh")

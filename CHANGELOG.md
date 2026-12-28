@@ -1,5 +1,10 @@
 # Changelog
 
+## v11.6.0
+
+- [答辩三问](https://2011185725jk-ctrl.github.io/write-competition-application/defense/)可在本机读入摘要，按工程、调查、商业计划、建模和设计等方向练习，计时、记笔记并下载 Word。网页仅按规则提示，不判定数据真伪。
+- [命令行和离线练习](references/defense.md)与网页共用出题规则。加入五道可分享的虚构题目。用户文本不会拼进分享链接。收紧通用词匹配，查奖页补充教育部通知入口。
+
 ## v11.5.0
 
 - [看完整的三页工程稿](https://2011185725jk-ctrl.github.io/write-competition-application/figures/)。根据项目正文绘制剖面、设备外观、实验布置和信息图。独立 PNG 与重绘 JSON 随稿保留。示意图均标明性质，不能代替样机照片或实验记录。

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@JS_HASH@'; style-src 'sha256-@CSS_HASH@'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>答辩三问 · 把项目摘要变成模拟答辩题和 Word 排练单｜竞赛助手</title>
+<meta name="description" content="挑战杯、国创赛、数学建模答辩前，粘贴一段项目摘要或在本机读取 Word。核对百分点、问卷样本和意向客户，练三道追问，导出可编辑的答辩排练单。免安装，无需登录。">
+<link rel="canonical" href="@URL@">
+<link rel="icon" href="data:,">
+<meta property="og:url" content="@URL@">
+<meta property="og:title" content="从 80% 到 95%，究竟提升了多少？｜答辩三问">
+<meta property="og:description" content="给队友出一道题，或换成自己的项目摘要，练三道答辩追问。原稿留在浏览器。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="@URL@preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="@HOME@"><span>@MARK@</span>竞赛助手</a>
+  <nav aria-label="更多工具"><a href="@HOME@awards/">查国奖</a><a href="@HOME@figures/" class="wide">看成稿</a><a href="#install" class="toSkill">使用 Skill <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+  <noscript>本页需要启用 JavaScript 才能在本机生成练习题。也可在安装后用 Node 运行命令行版。</noscript>
+  <section id="quiz" hidden aria-labelledby="quizTitle" class="challenge">
+    <div><p class="eyebrow" id="quizLabel">队友出题</p><h1 id="quizTitle"></h1></div>
+    <div><div id="options"></div><p id="lesson" role="status"></p><button class="primary" id="reveal">继续练这段摘要 ↓</button></div>
+  </section>
+  <section class="intro" id="intro">
+    <div><p class="eyebrow"><i></i> 答辩三问 <span>／</span> 组内排练</p>
+    <h1>这句，评委会怎么问<span>？</span></h1>
+    <p>给一段项目摘要，练三道追问。先自己讲一遍，再看怎么补证据。</p></div>
+    <div class="switches"><button class="primary" id="mine">用我的摘要 <span aria-hidden="true">↓</span></button>
+    <button id="import" class="line">读入 Word / TXT</button>
+    <input id="file" type="file" accept=".docx,.txt" hidden></div>
+  </section>
+  <section class="studio" aria-label="模拟答辩">
+    <div class="desk">
+      <div class="deskTitle"><h2><label for="draft">项目摘要</label></h2><span class="state" id="state">虚构示例</span><button id="clear" class="text">清空</button></div>
+      <div id="examples" role="group" aria-label="换一个虚构示例"></div>
+      <textarea id="draft" maxlength="3000" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="粘贴你准备在台上说的那一段。比如做了什么、拿什么作比较、结果怎么样。" aria-describedby="hint info"></textarea>
+      <div class="hint" id="hint"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> 本页不上传、不保存原稿</span><span id="counter"></span></div>
+      <div class="generate"><select id="type" aria-label="项目方向"><option value="auto">自动判断方向</option></select><button id="run" class="primary">生成三问 <span aria-hidden="true">→</span></button></div>
+      <p class="info" id="info" role="status"></p>
+    </div>
+    <section class="panel" id="panel" tabindex="-1" aria-labelledby="question">
+      <div id="wait" hidden><span>01 — 03</span><h2>准备好就开始。</h2><p>先填一段摘要，或直接选一个示例。</p></div>
+      <div id="exercise">
+        <div class="panelBar"><span id="field"></span><span aria-hidden="true" class="divider"></span><button id="timer" title="每题 60 秒，可暂停"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 4V3m0 7v5l3 2"/></svg><span id="clock">开始 60 秒</span></button><button id="resetTime" aria-label="重置计时" hidden>↻</button></div>
+        <div id="questions" role="group" aria-label="选择练习题"></div>
+        <div id="asking" aria-live="polite">
+          <h2 id="question"></h2>
+          <blockquote id="quote"></blockquote>
+          <p id="fact"></p>
+        </div>
+        <details id="coach"><summary>怎么回答</summary><p id="advice"></p></details>
+        <div id="noteBlock"><label for="note">记下我的回答 <span>会写进 Word</span></label>
+        <textarea id="note" rows="2" spellcheck="false" maxlength="100" placeholder="一句结论，附一条记录或页码。" autocomplete="off"></textarea></div>
+        <div class="step"><button id="jot">＋ 记一句</button><button id="next">下一问 →</button></div>
+      </div>
+    </section>
+  </section>
+  <section class="export" id="export" aria-labelledby="exportTitle">
+    <div class="pageicon" aria-hidden="true"><svg width="50" height="58" viewBox="0 0 50 58"><g stroke-width="1.5" stroke="#1b4e83"><rect x="7" y="6" width="34" height="46" rx="2" fill="#cadaeb" transform="rotate(-9 24 28)"/><rect x="11" y="4" width="34" height="46" rx="2" fill="#fff"/><path d="M16 12h16M16 18h23M16 22h19M16 40h23M16 27h23v9H16zM22 27v9M16 31h23"/><path d="M16 12h13" stroke-width="3"/></g></svg></div>
+    <div><h2 id="exportTitle">带一张排练单去组会</h2><p id="exportInfo">含三问、回答提示和你的笔记，Word 可编辑。</p>
+    <label class="opt"><input id="include" type="checkbox">附上原句和复算数值</label></div>
+    <button id="save" class="line">下载 Word 排练单 ↓</button>
+  </section>
+  <div id="downloadStatus" role="status"></div>
+  <section class="under">
+    <article id="exampleCase"><p class="eyebrow">01　对照往届材料</p><h2 id="caseName">从获奖作品里找证据</h2>
+      <p id="caseNote"></p><a id="caseLink" href="@HOME@" rel="noopener noreferrer" target="_blank">打开作品库 ↗</a></article>
+    <article id="relay"><p class="eyebrow">02　考考队友</p><h2 id="relayQuestion"></h2><p>只分享虚构题目。链接不带你的原文、文件名或回答。</p>
+      <div class="row"><button id="share" class="text">复制练习链接 ↗</button><a id="cardLink" href="@URL@cards/vision.png" rel="noopener noreferrer" target="_blank">取题卡 ↗</a><button id="shuffle" class="text">换一题</button></div>
+      <p role="status" id="shareStatus"></p></article>
+  </section>
+  <section class="install" id="install">
+    <div><p class="eyebrow">03　继续改稿</p><h2>让竞赛助手核对原始记录</h2>
+      <p>在支持 Skill 的助手里打开项目文件夹，用自己的表格、照片和申报要求复核这三问。先确认赛事允许的 AI 协助范围。</p>
+      <button id="copyPrompt" class="text">复制改稿指令 ↗</button><span id="promptStatus" role="status"></span></div>
+    <div><p>安装竞赛助手</p><div class="command"><code id="cmd">npx skills add 2011185725jk-ctrl/write-competition-application --skill write-competition-application</code><button id="copyCommand">复制</button></div>
+    <div class="row"><a href="@REPO@#安装">安装说明 ↗</a><a href="@URL@practice.zip" id="kit" download>下载离线练习包 ↓</a></div></div>
+  </section>
+  <details class="privacy"><summary>本页怎么出题，哪些内容会保留？</summary>
+    <p>题目来自本地规则和练习题库，按少量数字写法与关键词选择，不调用在线模型，也不核实数据真假或预测得奖。案例按公开索引匹配，建议仅供排练。使用前请核对原记录和本届赛事要求。</p>
+    <p>支持普通未加密的 .docx 和 UTF-8 的 .txt，Word 文件上限 12 MB。仅取部分可读正文，优先定位“摘要”等小标题，最多 3000 字符。可能漏掉文本框、公式、图片或修订，也可能读到表格，请在生成前核对。网页不使用统计脚本，不主动存储草稿。刷新或关闭可能丢失笔记，离开共用设备前点「清空」。</p>
+    <p>下载的 Word 含你的笔记，勾选后可能含原句和计算结果。对外分享前请自行检查。复制练习链接、取题卡和离线练习包只会用公开示例。外部链接遵循目标网站的隐私条款。使用联网助手前请先脱敏。</p>
+  </details>
+</main>
+<footer><div class="wrap bar"><span>竞赛助手　独立开源项目</span><a href="@REPO@/issues/new?template=feedback.yml" target="_blank" rel="noreferrer noopener">反馈体验（公开，勿发原稿）↗</a></div></footer>
+<script id="formats" type="application/json">@FORMATS@</script>
+<script id="entries" type="application/json">@ENTRIES@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

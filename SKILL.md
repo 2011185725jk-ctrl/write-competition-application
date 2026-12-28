@@ -1,6 +1,6 @@
 ---
 name: write-competition-application
-description: Find past winning entries and official templates, prepare illustrated contest submissions, and draw original cutaways, device concepts, test setups and data graphics. 用于挑战杯、国创赛、数模等国内外比赛。查获奖原稿与规则，建案例库，写申报书、商业计划书，按项目绘制技术剖面图、设备效果图、实验场景示意和信息图，排版 Word 或审稿。仅在竞赛、评奖或征集任务中使用。
+description: Find past winning entries and official templates, prepare illustrated contest submissions, and draw original cutaways, device concepts, test setups and data graphics. 用于挑战杯、国创赛、数模等国内外比赛。查获奖原稿与规则，建案例库，写申报书、商业计划书，按项目绘制技术剖面图、设备效果图、实验场景示意和信息图，排版 Word、模拟答辩、核对申报数字或审稿。仅在竞赛、评奖或征集任务中使用。
 ---
 
 # 全球竞赛材料助手 · Competition submissions worldwide
@@ -12,6 +12,8 @@ Before running a bundled workflow, check its script and required resources in th
 先弄清**比赛评什么、收什么、允许参赛者借助什么**。以当届规则和用户目标为准。只找素材就直接交付可用素材和出处，只改一段就给可粘贴文本和实际计数。不要把小任务扩成全套文档。
 
 ## 按任务选择路径
+
+- **模拟答辩、核对摘要数字**。按[答辩三问](references/defense.md)先读原始记录，分清实测、估算和意向。要求互动时每次问一题，等用户作答。需要可编辑清单时可运行 `node scripts/review.cjs --defense --brief ../summary.txt --omit-brief --out ../new-rehearsal`。本地规则只给线索，勿套用虚构例子或替评委打分。
 
 - **按项目画图、提升整篇文档的可读性**。按[原创配图指南](references/original-graphics.md)先读本项目的材料和赛事限制。梳理哪些结构、装置、对照和数值需要图解。正文直接用 `python scripts/prepare_submission.py 项目.md --out ../图文稿`。已有团队 Word 用 `python scripts/illustrate_docx.py 项目.docx --out ../配图`。确认允许自由插图时可加 `--free-layout` 生成新副本。处理私有稿件时在本地绘图，不把文稿发送给搜索引擎或外部画图服务。
 - 把项目的部件、顺序、遮挡、试验组、单位和数字与原文一一核对。句式不标准时由你整理 `visual` 参数，按项目重新组合几何部件。明确的层厚可以标注，不能由外观推测内部或尺寸。先用已有授权原图，空缺处才绘制原理和方案。保留“概念图”“方案示意”和模拟数据说明。照片、检测报告、既有成果和证明页只用真实且获准的材料。

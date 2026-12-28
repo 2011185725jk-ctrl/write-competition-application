@@ -88,6 +88,7 @@
     const tools=add(a,'div',null,'actions');
     const original=link(tools,'名单第 '+row.page+' 页 ↗',row.file);
     original.title=row.source+' · PDF 文件页码';
+    if(/^(g25|r25)-/.test(row.id))link(tools,'教育部通知 ↗','https://www.moe.gov.cn/srcsite/A08/s7056/202602/t20260227_1429516.html');
     if(row.profile)link(tools,'项目介绍 ↗',row.profile);
     add(tools,'small',row.source);
     const save=button(tools,'',()=>toggle(row),'pick');

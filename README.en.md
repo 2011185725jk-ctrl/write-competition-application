@@ -6,6 +6,8 @@
   <strong><a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/">Try a brief</a></strong> &ensp; / &ensp; <a href="https://2011185725jk-ctrl.github.io/write-competition-application/en/#try-speed">View a match</a> &ensp; / &ensp; <a href="#installation">Install</a> &ensp; / &ensp; <a href="README.md">中文</a>
 </p>
 
+[Try a three-question defense rehearsal in Chinese](https://2011185725jk-ctrl.github.io/write-competition-application/defense/). Practice on a fictional case or use a short excerpt from a local Word file. The page uses offline rules and exports an editable checklist.
+
 **Competition Assistant** matches a project idea to past winners and points you to a specific chart, passage or comparison. Download an editable Word worksheet to check the evidence for your own project.
 
 > Our robot can climb a flat wall but loses contact at corners. What should we measure after changing the joint?

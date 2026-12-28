@@ -163,6 +163,10 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
 }
 @media(max-width:400px){.guides span,nav .repository{display:none}nav .actions{gap:10px}}
 @REVIEW_STYLE@
+.rehearse{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;color:#dcf7fe;font-size:14px;line-height:1.55;margin:0 0 16px}
+.rehearse b{border-radius:4px;padding:3px 7px;background:#d9f78b;color:#0e3044;font-size:13px;white-space:nowrap}
+.rehearse:hover span{text-decoration:underline}
+@media(max-width:480px){.rehearse{font-size:13px;margin:0 0 13px}.rehearse b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -179,6 +183,7 @@ footer .actions{flex-wrap:wrap;gap:8px 16px}
 <div class="hero wrap">
   <div class="intro">
     @INTRO@
+    <a class="rehearse" href="https://2011185725jk-ctrl.github.io/write-competition-application/defense/"><b>答辩三问</b><span>用自己的摘要练一轮，带走 Word 排练单 →</span></a>
     @REVIEW_BOX@
     <div class="ask" role="search">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
